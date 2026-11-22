@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Right-wing consolidation under tech-nationalist security frameworks.</strong> Spain's right-extreme coalition (Cluster 17 poll projects absolute majority) mirrors Israel's coalition-building struggles and US Pentagon posturing toward Canada—signaling a global realignment where defense, tech sovereignty, and immigration redraw the political map. For NASDAQ/SPX portfolios: defense contractors and AI chip suppliers (esp. those with US-only export channels) face tailwinds; consumer-facing tech exposed to regulatory fragmentation faces headwinds.</p>
+</li>
+<li>
+<p><strong>Chip supply crisis mutating into geopolitical rent-seeking.</strong> China's systematic AI chip espionage (ongoing since before Nvidia scandal), Nvidia's SEC probe into Asia accounting, and California's criminal investigation into chip sales reveals a structural bottleneck: AI compute scarcity is now a state-level security priority, not a market problem. This locks in premium valuations for verified US-allied suppliers but creates execution risk for anyone selling across borders.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Spain's right-extreme coalition on track for absolute majority; vote in one week.
+- China's spies ran multi-year campaign acquiring AI chips; Nvidia faces SEC + state probes.
+- Mexico arrests "Chapo Isidro" Meza Flores (FBI's 10 most-wanted); gang violence erupts.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Spain: Right-Extreme Coalition Poised for Absolute Majority</h3>
+<p>Cluster 17 polling (exclusive, pre-vote) projects an outright majority for Spain's rightwing-Vox alliance ahead of next week's election. No candidate has yet formed a government, leaving coalition negotiations uncertain but rightward momentum visible. This follows Italy's earlier rightist turn and complicates EU consensus on migration and defense spending. <strong>Source:</strong> <a href="https://legrandcontinent.eu/fr/2026/11/22/en-espagne-vox-est-aux-portes-du-pouvoir/">Le Grand Continent</a></p>
+<h3>China's Espionage Campaign Targeted AI Chips Years Before Nvidia Became Public</h3>
+<p>China's state security apparatus has orchestrated a sustained operation to help domestic firms acquire advanced AI chips and gather sector intelligence, according to US officials. The campaign predates recent Nvidia revelations, indicating systematic rather than opportunistic theft. Beijing's dependency on foreign semiconductor infrastructure remains critical vulnerability—and driver of current US export restrictions. <strong>Source:</strong> <a href="https://www.nytimes.com/2026/11/21/world/asia/china-nvidia-spy-chips-state-security.html">New York Times</a></p>
+<h3>Iran Strikes Bahrain Industrial Site; Retaliatory Cycle Accelerates</h3>
+<p>Iran claimed it intercepted a US drone over the Strait of Hormuz and subsequently targeted American installations in Bahrain multiple times this week. Bahrain accused Iran of hitting one of its industrial sites. The tit-for-tat signaling escalates regional volatility without clear off-ramps and complicates oil/gas markets already sensitive to geopolitical shocks. <strong>Source:</strong> <a href="https://www.lemonde.fr/guerre-au-proche-orient/article/2026/11/21/bahrein-accuse-l-iran-d-avoir-frappe-l-un-de-ses-sites-industriels_6814069_6325529.html">Le Monde</a></p>
+<h3>Mexico Arrests "Chapo Isidro" Meza Flores; Sinaloa Violence Erupts</h3>
+<p>US and Mexican authorities jointly tracked Fausto Isidro Meza Flores—ranking as the FBI's 10 most-wanted—using intelligence sharing and drone surveillance. His arrest triggered immediate cartel retaliation across Sinaloa. The capture marks a rare joint victory but underscores fragility of security gains in Mexico's drug war. <strong>Source:</strong> <a href="https://www.nytimes.com/2026/11/21/world/americas/mexico-captures-drug-kingpin.html">New York Times</a></p>
+<h3>French Police Leaks to National Rally Under Investigation</h3>
+<p>A Center-Val de Loire prefecture official (Hugues Moutouh) requested suspension following allegations he leaked classified interior ministry information to Marine Le Pen's Rassemblement National. Inquiry traces to emails discovered at an associate's residence. The case exposes civil service vulnerabilities to far-right infiltration and complicates French domestic stability ahead of 2027. <strong>Source:</strong> <a href="https://www.lemonde.fr/societe/article/2026/11/21/fuites-de-beauvau-vers-le-rn-d-un-email-trouve-au-domicile-d-un-ami-de-marine-le-pen-aux-suspicions-visant-le-prefet-moutouh-itineraire-d-une-enquete-sensible_6814067_3224.html">Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>French Tech Raises €526M This Week; Genesis AI Leads</h3>
+<p>French startups aggregated €526 million in disclosed funding for the week, buoyed by Genesis AI's round. Deals span deeptech and infrastructure, reflecting ongoing capital availability despite macro uncertainty. The figure positions French venture activity in line with European top-tier weeks, though trailing US/China cohorts on mega-round frequency. <strong>Source:</strong> <a href="https://www.maddyness.com/2026/11/21/genesis-ai-propulse-les-levees-de-la-french-tech-a-526-millions-deuros-cette-semaine/">Maddyness</a></p>
+<h3>Deutsche Telekom Invests €100M in Mistral; German Industry Bet</h3>
+<p>Germany's dominant telecom committed €100 million to Mistral (French LLM startup) targeting German industrial/enterprise AI adoption. The strategic investment signals European consolidation around native LLM champions and de-risks French-German deeptech alignment amid broader US-China competition. Mistral secures anchor customer and regulatory legitimacy in DAX-listed partner. <strong>Source:</strong> <a href="https://www.frenchweb.fr/breaking-news/deutsche-telekom-investit-100-millions-d-euros-dans-mistral-et-vise-l-industrie-allemande/71be0e22-73c5-4208-b9ec-90033141d1cb">FrenchWeb</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Goldman Sachs Structures $32B SpaceX Bonds for AI Chip Capex</h3>
+<p>Goldman and Apollo priced SpaceX debt specifically to fund AI semiconductor purchases, solving a core pain point: how tech firms finance massive chip capacity without destabilizing balance sheets. The structure signals institutionalization of AI infrastructure finance and validates that chip scarcity will remain a capital-intensive, debt-fueled race. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-11-21/goldman-s-spacex-pitch-helps-solve-ai-debt-puzzle-credit-weekly">Bloomberg</a></p>
+<h3>China's $1.7T AI Trade Rout: Hot Bet Becomes Losing Strategy</h3>
+<p>Chinese AI stocks—once a momentum trade as domestic tech firms chased US parity—have reversed sharply. Capital redeployment and competitive pressure from US sanctions reveal structural fragility in Beijing's AI ecosystems without direct access to cutting-edge chips. Portfolio implications: rally in NASDAQ-heavy AI winners may persist while Chinese ADRs face persistent headwinds. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-11-22/china-s-1-7-trillion-ai-rout-turns-hot-trade-into-losing-bet">Bloomberg</a></p>
+<h3>Nvidia Faces SEC Probe into Accounting; California Eyes Criminal Violations</h3>
+<p>The SEC inquiry expands beyond Asia chip sales to examine potential misrepresentation of conduct. California's parallel probe explicitly examines criminal violations of state law, raising stakes materially. Combined scrutiny signals sustained regulatory pressure on Nvidia's export practices and disclosure—a leading indicator for the entire semiconductor export control regime. <strong>Source:</strong> <a href="https://www.nytimes.com/2026/11/20/business/nvidia-sec-accounting.html">New York Times</a>; <a href="https://www.bloomberg.com/news/articles/2026-11-21/california-nvidia-probe-covers-potential-criminal-law-violations">Bloomberg</a></p>
+<h3>India's $126B Insurance Sector Opposes Commission Cap Regulation</h3>
+<p>India's insurance industry—valued at $126 billion and recently opened to full foreign participation—has mobilized against proposed commission ceilings, arguing caps will suppress growth and foreign investor appetite. Regulatory tension threatens to slow India's insurance expansion at a moment of demographic tailwinds and rising middle-class premiums. <strong>Source:</strong> <a href="https://www.ft.com/content/2e67313b-d6c5-4e62-bd50-14639fe5ef95">Financial Times</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Three Japanese Automakers Standardize Parts to Cut Costs</h3>
+<p>Toyota, Nissan, and Honda announced joint platform standardization—a rare collaborative move to reduce manufacturing complexity and lower component costs. The initiative addresses structural margin pressure in EV transition and signals that capital intensity of automotive electrification favors consolidation and shared infrastructure. <strong>Source:</strong> <a href="https://www.caranddriver.com/news/a74490092/toyota-nissan-honda-standardize-parts-lower-costs/">Car and Driver</a></p>
+<h3>Australia's Spy Chief Warns Data Centers, AI Pose Foreign Interference Risks</h3>
+<p>Australia's intelligence leadership flagged data centers and AI systems as vectors for state-sponsored interference and malicious actor access. The warning precedes anticipated regulation around data sovereignty and suggests Five Eyes nations are synchronizing defensive posture around critical compute infrastructure. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-11-22/australia-spy-chief-warns-of-data-center-ai-risks-age-reports">Bloomberg</a></p>
+<h3>UN Fails to Establish Autonomous Weapons Regulations</h3>
+<p>Diplomats in Geneva concluded a week-long session on "killer robots" (autonomous weapons systems) with agreement only to "start discussing options." No substantive rules emerged, leaving autonomous lethal systems in a governance vacuum as military innovation accelerates. The failure reflects state-level unwillingness to constrain military AI development. <strong>Source:</strong> <a href="https://www.theverge.com/tech/1039554/un-regulations-killer-robots">The Verge</a></p>
+<h3>Signal Restricts Screenshots as Defense Against AI Surveillance</h3>
+<p>Signal's latest app update blocks screenshot capture on both Android and iOS, framing the move as protection against AI-driven threat extraction. The measure suggests messaging platforms now assume adversaries will deploy vision models to exploit screenshots at scale—a tacit admission that client-side security alone is insufficient. <strong>Source:</strong> <a href="https://techcrunch.com/2026/11/21/signal-restricts-mobile-screenshots-as-it-confronts-existential-threat-of-ai-surveillance/">TechCrunch</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Chip Espionage-to-Litigation Pipeline Now Spans Three Oversight Bodies</strong></p>
+<p>China's multi-year campaign to acquire advanced AI chips—now publicly revealed—operated in parallel with Nvidia's undisclosed Asia sales, SEC accounting review, and California's criminal investigation. No single authority detected or interdicted the systematic theft; instead, US enforcement is now distributed across federal regulators, state prosecutors, and bilateral intelligence agencies. This fragmentation reveals a critical vulnerability: espionage moves faster than bureaucratic coordination.</p>
+<p>For founders and operators, the signal is structural. The US government has effectively declared AI chip supply a national security asset requiring wartime-grade controls. This means: (1) export licensing will tighten further; (2) any firm touching Asia-bound chip sales now faces multi-jurisdictional risk; (3) compliance infrastructure (audit, legal, export counsel) has become a table-stake capex item, not an optional overhead.</p>
+<p>Entrepreneurs positioning around this bottleneck should focus on three vectors: (a) design tools and architectures that run on restricted (non-cutting-edge) chips, reducing demand for US exports; (b) domestic supply chain infrastructure for allied nations (EU, Japan, South Korea, Canada, UK) so they can gradually reduce US dependency; (c) secondary markets and refurbishment ecosystems that extend lifecycle of existing chips without triggering export regs. The next decade of hardware startup success lies in <em>working around</em> scarcity, not in accessing it directly.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li>
+<p><strong>"How the U.S. Economy Is Tied to A.I."</strong> — New York Times economic analysis on AI's outsized share of S&amp;P 500 growth and concentration risk in tech; relevant for portfolio stress-testing. <a href="https://www.nytimes.com/video/business/100000011293737/how-the-us-economy-is-tied-to-ai.html">Link</a></p>
+</li>
+<li>
+<p><strong>"A Tale of Two Nvidias"</strong> — TechCrunch piece reconciling Nvidia's strong earnings guidance vs. tech exec calls for leadership change; clarifies market vs. sentiment divergence. <a href="https://techcrunch.com/2026/11/21/a-tale-of-two-nvidias/">Link</a></p>
+</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Sunday, November 22 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
