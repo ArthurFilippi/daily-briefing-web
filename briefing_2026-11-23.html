@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>COP31 climate talks collapse; fossil fuel exit blocked by OPEC.</li><li>Russian strikes kill 10+ in Ukraine's Kyiv region; child rescued.</li><li>AI semiconductor selloff cascades through Taiwan, South Korea equity markets.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>COP31 ends without agreement on fossil fuels</h3>
+<p>The UN climate summit in Turkey concluded with no binding accord after European nations and vulnerable countries rejected a proposal that failed to mention phasing out coal, oil, and gas. Saudi Arabia and other OPEC members blocked any fossil-fuel language. Australia's co-hosting prime minister attributed collapse to "difficult geopolitical times." The outcome marks a historic breakdown in the consensus model that has underpinned climate diplomacy for three decades. <a href="https://www.bbc.co.uk/news/articles/cqwy06zrd26lo">Source: BBC, NYT, Le Grand Continent</a></p>
+<h3>Russian strikes on Kyiv region kill at least 14</h3>
+<p>A residential building in Dymer, 40 km north of Kyiv, was struck by Russian forces, killing at least 10 people; rescue crews extracted a 7-year-old boy and 79-year-old woman alive from the rubble. The strike reflects intensifying civilian targeting as Russia maintains pressure across Ukrainian territory. Rescue operations remain ongoing. <a href="https://www.bbc.co.uk/news/articles/cqdr15l32d3go">Source: BBC, Le Monde</a></p>
+<h3>China fears AI acceleration threatens nuclear deterrent</h3>
+<p>Chinese military researchers are studying how to harness artificial intelligence for weapons systems, but worry the technology makes China's nuclear forces more vulnerable to attack. The concern reflects China's asymmetric position: the US maintains AI development advantages while China races to close a gap in military applications. <a href="https://www.nytimes.com/2026/11/23/world/asia/china-us-nuclear-ai.html">Source: NYT</a></p>
+<h3>French domestic politics fractured ahead of 2027 presidential race</h3>
+<p>Marine Le Pen, Rassemblement National candidate, declared her candidacy hours after a court convicted her of embezzling public funds. She continues to campaign despite multiple judicial investigations into her party's finances. Emmanuel Macron held a "Choose France" investment summit to highlight €42.5 billion in domestic corporate commitments, though economists note French business morale remains weak. <a href="https://www.lemonde.fr/politique/article/2026/11/23/presidentielle-2027-marine-le-pen-une-campagne-au-defi-de-la-justice_6814312_823448.html">Source: Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Libya's oil output collapses as Sharara field pipeline shut down</h3>
+<p>Production plunged after a group disrupted a pipeline carrying crude from Libya's largest field. The incident is the latest in a series of outages that have curbed supply from the OPEC member amid geopolitical tensions. Output impacts are compounding energy-market volatility stemming from the US-Iran war. <a href="https://www.bloomberg.com/news/articles/2026-11-23/libya-oil-output-pipeline-shutdown-biggest-sharara-field-opec">Source: Bloomberg</a></p>
+<h3>Vietnam's electric-two-wheeler revolution spearheaded by informal homeowner charging networks</h3>
+<p>The Iran war-driven oil shock has accelerated Vietnam's shift from motorbikes to e-bikes, creating an informal charging economy led by entrepreneurial homeowners. Domestic manufacturers are challenging global motorcycle giants (Honda, Yamaha) for market share as supply-chain disruption and fuel costs favor local EV production. <a href="https://www.nytimes.com/video/world/asia/100000011212632/vietnam-electric-bike-ebikes-charging-stations.html">Source: NYT</a></p>
+<h3>Taiwan equities experience largest leverage unwind in 30 years</h3>
+<p>On Friday, Taiwan's stock market saw forced liquidations of leveraged positions at their highest scale since at least the mid-1990s, explaining why government stabilization measures have had limited impact on sentiment. South Korea's Kospi fell a further 5% on Monday despite official market support; foreign flows are reversing. <a href="https://www.bloomberg.com/news/articles/2026-11-23/taiwan-stocks-see-biggest-leverage-unwind-in-at-least-30-years">Source: Bloomberg</a></p>
+<h3>India's equity benchmark climbs as global equities, gold suffer rare joint 5%+ rout</h3>
+<p>The Nifty index gained while the S&amp;P 500, MSCI All-Country Asia, and gold each fell more than 5% last week. Foreign capital is redeploying into India as a hedge against AI-trade fallout and US export-control uncertainty. India's isolation from semiconductor-dependent valuations is driving renewed investor interest. <a href="https://www.bloomberg.com/news/newsletters/2026-11-23/india-s-nifty-stands-apart-as-global-stocks-gold-suffer-rare-joint-selloff">Source: Bloomberg</a></p>
+<h3>European gas prices surge on cold-snap risk to inventory levels</h3>
+<p>Natural gas futures jumped sharply as weather forecasts shifted materially colder, threatening already-depleted storage caused by export disruptions tied to the US-Iran war. Energy-intensive European industries face margin compression if heating demand accelerates through winter. <a href="https://www.bloomberg.com/news/articles/2026-11-23/european-gas-surges-as-cold-snap-threatens-tight-inventories">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>US AI chip export controls destabilize Southeast Asia data-center buildout</h3>
+<p>Washington's new rulebook for semiconductor export controls is testing a multibillion-dollar cloud infrastructure expansion across Southeast Asia. While some analysts argue AI chip demand is unlikely to crash entirely, uncertainty around which equipment is permissible is forcing companies to reconsider regional compute strategies and may accelerate data-center projects in non-restricted zones. <a href="https://www.bloomberg.com/news/videos/2026-11-23/us-ai-chip-curbs-test-southeast-asia-data-center-boom-video">Source: Bloomberg</a></p>
+<h3>Pharma rejects AI industry timelines for cancer cures</h3>
+<p>Novartis CEO publicly challenged recent claims from Anthropic and DeepMind researchers that AI could cure cancer within 5–10 years, signaling skepticism about hype-driven timelines in biopharma applications. The pushback reflects mounting pressure within enterprise AI adoption to deliver measurable clinical results rather than speculative breakthroughs. <a href="https://www.ft.com/content/1e5a9d70-221d-461d-ae03-dc235b1db340">Source: FT</a></p>
+<h3>Ant Group bets $100M on Simplexity Robotics for humanoid race</h3>
+<p>Jack Ma-backed Ant Group led a funding round for Simplexity Robotics, a Chinese physical AI startup, to compete against larger established robotics players. The investment signals venture capital conviction in humanoid automation even as AI hardware sentiment faces broader headwinds. <a href="https://www.bloomberg.com/news/articles/2026-11-22/ant-group-bets-on-simplexity-to-thrive-in-china-s-humanoid-race">Source: Bloomberg</a></p>
+<h3>Emerging-market stocks on track to erase 2026 gains as AI selloff persists</h3>
+<p>Equities across developing markets are erasing year-to-date gains as concerns mount over the sustainability of AI-driven valuations. The retrenchment is particularly acute in Asia, where leverage unwinds and government interventions have failed to stabilize sentiment. <a href="https://www.bloomberg.com/news/articles/2026-11-23/emerging-market-stocks-set-to-erase-2026-gains-on-ai-selloff">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>When Oil Shocks Rewire Supply Chains: Vietnam's E-Bike Leap</strong></p>
+<p>The Iran war's fuel-price spike has triggered a compressed industrial transition in Vietnam, where homeowners are now operating informal charging networks and domestic manufacturers are displacing Japanese motorcycle incumbents in real time. This is not a gradual policy-driven EV adoption story; it's a bottom-up supply-shock pivot driven by cost pressure on consumers and arbitrage opportunities for local entrepreneurs.</p>
+<p>What this reveals is that deeptech adoption often happens not through top-down innovation pipelines but through crisis-induced market clearing. When fuel becomes unaffordable or unreliable, capital and consumer preference reorient overnight toward whatever alternative exists locally—even if that alternative is immature, informal, and unfinanced. The charging-network model (homeowners monetizing garage space) mirrors the informal power-distribution systems that powered early smartphone adoption in rural India and Africa.</p>
+<p>For you as an entrepreneur: watch for markets experiencing sudden input-cost shocks (energy, semiconductors, rare earths). These moments create 18–36-month windows where rapid supply-chain substitution becomes possible, and incumbents lose pricing power. Vietnam's case suggests that the winning plays are not new technologies but distribution, trust-building, and unit economics at the household level. If you're investing or founding in energy, logistics, or infrastructure, geopolitical instability creating scarcity is your signal to reposition.</p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong>COP31 collapse and fossil-fuel negotiation mechanics:</strong> <a href="https://www.ft.com/content/32f7f678-1037-4922-860b-4b7f3c9f6de7">FT analysis of consensus-model breakdown</a></li>
+<li><strong>US export controls and semiconductor supply-chain reallocation:</strong> <a href="https://www.bloomberg.com/news/features/2026-11-22/trump-s-ai-chip-crackdown-on-china-after-nvidia-crisis-squeezes-southeast-asia">Bloomberg feature on Trump's post-Nvidia rulebook</a></li>
+<li><strong>Taiwan leverage unwind and Asian market stabilization limits:</strong> <a href="https://www.bloomberg.com/news/articles/2026-11-23/taiwan-stocks-see-biggest-leverage-unwind-in-at-least-30-years">Bloomberg deep-dive on 30-year liquidation event</a></li>
+</ul>
+<hr />
+<p><em>Sources: Reuters, Bloomberg, FT, BBC, NYT, Le Monde, Le Grand Continent — Monday, November 23 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
