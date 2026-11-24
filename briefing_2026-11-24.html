@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>Jensen Huang reinstated as Nvidia CEO after 11-day removal; Trump intervention cited.</li><li>France records €10 billion Livret A withdrawals, highest in decade.</li><li>NATO chief warns of Russian space-based nuclear weapons threat.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>NATO Vows Defence Against Space-Based Russian Nuclear Threat</h3>
+<p>NATO leadership signaled heightened readiness after German media reported Russia plans imminent deployment of a satellite carrying a nuclear warhead. The escalation reflects a shift in Cold War-era doctrine: weaponization of orbital space. This marks a critical test of NATO's space surveillance and deterrence posture, with implications for European defence budgets and US commitment to allied protection. <a href="https://www.bbc.co.uk/news/articles/c9x2er1ry2mzo">Source: BBC</a></p>
+<h3>Four Men Detained Over Normandy Train Sabotage; 44 Injured</h3>
+<p>French authorities arrested four individuals—including a 45-year-old father and twin sons, 22—suspected of deliberately placing rail fragments on tracks near Rouen, causing September 11 rail derailment that injured 44 passengers. Custody can extend 96 hours. The incident highlights vulnerability of critical infrastructure to small-scale coordinated sabotage and underscores rising domestic security concerns in France. <a href="https://www.lemonde.fr/societe/article/2026/11/24/deraillement-d-un-ter-en-normandie-quatre-hommes-interpelles-pour-acte-de-malveillance-presume_6814711_3224.html">Source: Le Monde</a></p>
+<h3>Ukraine Weaponizes Radio Psychological Operations Against Russian Troops</h3>
+<p>Ukrainian forces are operating clandestine radio stations mimicking Russian frontline broadcasts, broadcasting classic rock and surrender appeals to demoralize Kremlin soldiers. The tactic exemplifies asymmetric information warfare—leveraging cultural familiarity to bypass conventional propaganda filters. This low-cost psychological operation reflects resource constraints and shifting conflict dynamics away from kinetic superiority. <a href="https://www.nytimes.com/2026/11/24/world/europe/ukraine-russia-psyops-radio-izium.html">Source: New York Times</a></p>
+<h3>Trump Demands Death Penalty Acceleration for Child Murderers</h3>
+<p>US President Trump ordered the Department of Justice to pursue capital punishment for child killers, rapists, and human traffickers responsible for deaths, and to expedite federal death sentence executions. The directive reflects hardline law-and-order positioning and signals potential reversals of prior clemency protocols, with implications for federal criminal justice timelines. <a href="https://www.lemonde.fr/international/article/2026/11/24/donald-trump-demande-au-ministere-de-la-justice-de-requerir-la-peine-de-mort-pour-les-meurtriers-d-enfants_6814537_3210.html">Source: Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Hexa Launches €200-Entrepreneur Brussels Hub to Consolidate European Tech Ecosystem</h3>
+<p>Thibaud Elzière (Hexa co-founder) announced a program to bring 200 European entrepreneurs to Brussels via shared workspace WAT, explicitly targeting talent that might otherwise build elsewhere in Europe. The initiative attempts to position Belgium's capital as a consolidated tech hub amid fragmentation between Paris, Berlin, and Amsterdam. Hexa's backing signals venture capital recognition of Brussels as an undervalued talent arbitrage. <a href="https://www.maddyness.com/2026/11/23/thibaud-elziere-hexa-lance-un-programme-pour-accompagner-200-entrepreneurs-europeens-a-bruxelles/">Source: Maddyness</a> / <a href="https://www.frenchweb.fr/thibaud-elziere-veut-faire-de-bruxelles-une-place-forte-de-la-tech-europeenne/900000064">FrenchWeb</a></p>
+<h3>Defence AI Startup Agon Raises €63.98 Million at €411M Valuation</h3>
+<p>London-based Agon closed a Series A round led by Northzone (with Lakestar) to build sovereign autonomous military systems infrastructure for Europe. This €70 million+ injection reflects acute geopolitical demand for European defence tech independence post-Russia sanctions and NATO rearmament mandates. Valuation of €411 million places it among top-tier European defence deeptech. <a href="https://www.eu-startups.com/2026/11/uk-based-agon-raises-e63-98-million-at-e411-3-million-valuation-to-build-europes-sovereign-defence-ai-infrastructure/">Source: EU Startups</a> / <a href="https://sifted.eu/articles/agon-raise-northzone-lakestar-defence/">Sifted</a></p>
+<h3>Paris Solar Manufacturer HoloSolis Raises €15M+ for €1B Gigafactory</h3>
+<p>HoloSolis secured Series A funding (€15M+) from Crédit Agricole regional banks, Algebris, and solar investors to accelerate construction of Europe's next solar production megafactory. The investment signals institutional confidence in onshoring EU renewable energy manufacturing and reducing Chinese supply chain dependency—a macro policy priority. <a href="https://www.eu-startups.com/2026/11/paris-based-holosolis-raises-over-e15-million-to-advance-e1-billion-solar-gigafactory-in-france/">Source: EU Startups</a></p>
+<h3>Munich Pharma AI Startup Playbook Raises €8M for Compliance Automation</h3>
+<p>Playbook, developing neurological AI to enforce rule-based compliance in pharmaceutical workflows, closed €8 million Series A (Heal Capital lead, Bayern Kapital, Capnamic returning). The focus on document-to-data conversion without human alteration addresses a critical regulatory pain point in pharma digitization—a market European startups are positioning themselves to dominate. <a href="https://www.eu-startups.com/2026/11/german-startup-playbook-secures-e8-million-to-help-pharma-companies-deploy-ai-safely/">Source: EU Startups</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Jensen Huang Reinstated as Nvidia CEO; $1 Trillion Market Cap Surge</h3>
+<p>Nvidia's board reinstated Jensen Huang as CEO and president after 11 days, following dismissal tied to extramarital affairs including contact with a woman suspected of transmitting secrets to Chinese intelligence. Trump publicly declared he "convinced" the board to restore him. Huang's return triggered immediate euphoria: Nvidia added approximately $1 trillion in stock value, with Asian and US markets surging on AI trade revival. The move sidelines formal national security review completion and raises questions about governance versus geopolitical/market expediency. <a href="https://www.bbc.co.uk/news/articles/cq5y1k8ez407">Source: BBC</a> / <a href="https://www.bloomberg.com/news/articles/2026-11-24/jensen-huang-reinstatement-nvidia-stock-surge">Bloomberg</a> / <a href="https://www.lemonde.fr/economie/article/2026/11/24/le-come-back-spectaculaire-de-jensen-huang-a-la-tete-de-nvidia-sous-la-pression-de-donald-trump-et-des-marches-financiers_6814669_3234.html">Le Monde</a></p>
+<h3>US Blacklists Megaspeed, Alibaba Subsidiary Over AI Chip Diversion</h3>
+<p>Trump administration added Megaspeed International and an Alibaba-owned Singaporean subsidiary to the entity list (trade blacklist) after weeks of internal friction. Megaspeed stands accused of funneling Nvidia chips to China; the Alibaba unit faced similar concerns. The dual action signals coordinated effort to tighten semiconductor export enforcement while simultaneously reinstating Huang—a contradiction raising questions about consistency of national security policy. <a href="https://www.nytimes.com/2026/11/24/business/trump-administration-megaspeed-trade-blacklist-nvidia.html">Source: New York Times</a> / <a href="https://www.bloomberg.com/news/articles/2026-11-24/us-blacklists-alibaba-owned-company-in-setback-to-ai-ambitions">Bloomberg</a></p>
+<h3>French Savers Withdraw Record €10B from Livret A Accounts Year-to-Date</h3>
+<p>French households pulled approximately €10 billion from Livret A savings accounts since January—the highest annual outflow in 10 years—amid government discussions to raise the account ceiling and potentially increase interest rate from 1.7% to 2.8% by February. The mass withdrawal signals loss of confidence in domestic financial instruments and may reflect capital reallocation toward equity markets or hard assets. <a href="https://www.lemonde.fr/argent/article/2026/11/24/les-epargnants-ont-retire-pres-de-10-milliards-d-euros-de-leurs-livret-a-depuis-janvier-un-record-depuis-dix-ans_6814708_1657007.html">Source: Le Monde</a></p>
+<h3>Energy Price Surge Stalls Cascading into French Inflation</h3>
+<p>Despite sharp rises in oil and gas prices globally, French inflation remains muted due to weak domestic demand and rising unemployment. Economic atonia is insulating producers from passing through energy cost increases to consumers—a deflationary dynamic that may delay ECB tightening. However, the analysis notes conditions could shift if activity rebounds, creating binary inflation risk. <a href="https://www.lemonde.fr/economie/article/2026/11/24/inflation-pourquoi-la-hausse-des-cours-de-l-energie-tarde-a-se-repercuter-sur-l-ensemble-des-prix-en-france_6814604_3234.html">Source: Le Monde</a></p>
+<h3>European Auto Sales Extend Nine-Month Gains on EV Surge</h3>
+<p>October European vehicle sales rose for a ninth consecutive month, driven by strong electric vehicle demand despite elevated fuel prices and household budget pressures. The trend reflects accelerating EV adoption offsetting internal combustion weakness—a structural shift reshaping automotive supply chains and benefiting EV-exposed ETFs. <a href="https://www.bloomberg.com/news/articles/2026-11-24/ev-surge-helps-europe-auto-sales-gains-to-nine-month-run">Source: Bloomberg</a></p>
+<h3>Pentagon Delays Patriot Missile Shipments to Ukraine</h3>
+<p>US Defence Secretary Pete Hegseth has not yet signed off on 60 Patriot interceptors destined for Kyiv, including units from European arsenals. The delay signals potential policy recalibration on Ukraine military support and constrains near-term battlefield dynamics. <a href="https://www.ft.com/content/02db16f6-808f-44b4-98dc-fe47f6a04d33">Source: Financial Times</a></p>
+<h3>Britain Purchased Counterfeit C4 Explosives for Ukraine</h3>
+<p>UK procurement officials paid a part-time US police officer for tonnes of plastic explosives lacking detectable RDX (the core ingredient in military C4), according to Financial Times. The fraud underscores fragility of emergency supply chains and raises accountability questions about oversight mechanisms in wartime procurement. <a href="https://www.ft.com/content/b5873050-2b90-4889-bbf6-902234e51e9f">Source: Financial Times</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>OpenAI Engineer Possessed Dozens of Confidential Meeting Recordings</h3>
+<p>US prosecutors say a former OpenAI engineer (Saudi national) captured trade secrets via hidden conference room audio bugs and possessed photographs of strategic partnership term sheets. The case underscores rising insider-threat risks at AI firms handling sensitive competitive data and signals escalating counterintelligence scrutiny of foreign nationals in key technical roles. <a href="https://www.ft.com/content/f860152a-6bd6-43f7-8ba1-4a6ae94d6565">Source: Financial Times</a> / <a href="https://www.bloomberg.com/news/articles/2026-11-23/openai-staffer-likely-captured-secrets-on-hidden-bug-us-says">Bloomberg</a></p>
+<h3>Raghuram Rajan Warns AI Boom Faces "Reckoning on Returns"</h3>
+<p>University of Chicago finance professor Rajan flagged that the core vulnerability of the AI investment cycle is whether massive compute deployments can generate returns sufficient to justify capital deployment. As supply expands and returns compress, he argues, rationalization pressures will mount. His warning reflects growing skepticism among mainstream economists about whether AI capex is sustainable. <a href="https://www.bloomberg.com/news/videos/2026-11-24/rajan-warns-ai-boom-faces-a-reckoning-on-returns-video">Source: Bloomberg</a></p>
+<h3>Kagi Launches Gmail Alternative with Privacy-First Email Service</h3>
+<p>Kagi (offering paid Google Search and Orion browser alternatives) launched public beta of Kagi Mail, positioning it as surveillance-free, ad-free email with open standards and no lock-in. The product extends Kagi's privacy-centric strategy into communications infrastructure—a niche but expanding market as regulatory scrutiny on US tech grows. <a href="https://www.theverge.com/tech/1041000/kagi-mail-email-google-gmail-alternative">Source: The Verge</a></p>
+<h3>Malaysia Directs Data Centers to Cut Blacklisted Firms</h3>
+<p>Malaysian authorities instructed data center operators to cease hosting, leasing space to, or servicing seven newly blacklisted US-sanctioned companies (including Megaspeed affiliates). The directive aims to prevent circumvention of US export controls via Southeast Asian infrastructure. It signals mounting coordinated enforcement of AI chip restrictions across allied jurisdictions. <a href="https://www.bloomberg.com/news/articles/2026-11-24/malaysia-tells-data-centers-to-cut-off-firms-on-us-blacklist">Source: Bloomberg</a></p>
+<h3>Singapore Raises GDP Growth Forecast to ~6% on AI Boom</h3>
+<p>Singapore revised upward full-year 2026 growth expectations to approximately 6% (from prior guidance), citing outsized contribution from the artificial intelligence sector. The upgrade reflects acceleration of data center, semiconductor packaging, and AI infrastructure investment flowing into the city-state as a neutral node in US–China tech competition. <a href="https://www.bloomberg.com/news/articles/2026-11-24/singapore-raises-gdp-growth-outlook-to-around-6-on-ai-boom">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>Corporate Governance Surrenders to State Intervention: What Huang's Return Means for Tech Founders</strong></p>
+<p>Jensen Huang's reinstatement as Nvidia CEO after 11 days—overriding standard governance procedures and completed disciplinary review—signals a structural shift in how tech leadership is managed. Trump publicly announced he had "convinced" the board to reverse course, breaking an unspoken rule that executive discipline operates independently of political pressure. The board, recognizing that Huang's departure threatened $1 trillion in market value and the broader AI supply chain upon which US defence strategy depends, capitulated.</p>
+<p>This reveals a broader pattern: tech executives at critical infrastructure firms no longer operate purely under shareholder discipline. They now face a triple hierarchy: shareholders (classical), regulators/national security apparatus (post-2016), and direct political intervention (newly normalized under Trump). The scandal itself—alleged contact with a woman transmitting secrets to Chinese intelligence—would ordinarily be terminal for a CEO. That it was reversible within 11 days demonstrates that geopolitical asset value trumps governance integrity.</p>
+<p><strong>For a 21-year-old entrepreneur:</strong> This is not a cautionary tale about dating. It's a warning that tech founders building critical infrastructure (chips, AI, defence systems) have surrendered autonomy. If you raise capital and reach strategic importance, expect state actors to treat your company as an extension of foreign policy rather than a private entity. Plan for it: retain board control via dual-class shares if possible, resist proximity to foreign nationals in sensitive roles (not because of prejudice, but because scrut</p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
