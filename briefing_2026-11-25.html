@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>Huawei convicted of sanctions violations, trade secret theft; appeals imminent.</li><li>Solomon Islands pivots to Australia security treaty, blocking Chinese military bases.</li><li>Bcomp secures €20M EIB funding for bio-composite manufacturing in Romania.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Huawei Convicted on Sanctions and Trade Secret Charges</h3>
+<p>US jury found Huawei guilty on 10 of 12 counts, including money laundering, conspiracy to steal trade secrets, and sanctions violations tied to Iran and North Korea operations. The company faces potential penalties affecting its remaining global supply chain relationships and signals continued US resolve on technology decoupling. Huawei has signaled an appeal. <a href="https://www.dw.com/en/us-jury-convicts-huawei-of-violating-sanctions-stealing-trade-secrets/a-80042172">Source: Bloomberg, BBC</a></p>
+<h3>Solomon Islands Security Treaty Forecloses Chinese Military Expansion</h3>
+<p>Solomon Islands signed a bilateral security pact with Australia, explicitly precluding Chinese military bases—a direct response to the 2022 China security agreement that had triggered regional alarm. The agreement underscores Australia's pivot toward Pacific containment and tightens the noose on Beijing's island-hopping strategy in the South Pacific. <a href="https://www.nytimes.com/2026/11/24/world/asia/solomon-islands-security-treaty-australia-china.html">Source: NYT</a></p>
+<h3>Winter Gas Prices Hostage to Weather in France, Germany, Italy</h3>
+<p>Temperature volatility explains ~90% of gas consumption swings across the three largest European economies, amplifying price risk as forecasts remain uncertain into December. This dependency structure forces central banks and industrial policymakers into reactive postures and raises hedging costs for manufacturers reliant on stable input costs. <a href="https://legrandcontinent.eu/fr/2026/11/25/lincertitude-meteorologique-pourrait-faire-grimper-les-prix-du-gaz-en-europe-cet-hiver/">Source: Le Grand Continent</a></p>
+<h3>Russia's Ukraine Casualty Count Reaches ~500,000 According to Leaked Internal Data</h3>
+<p>Classified Russian mortality data, partially leaked, documents roughly 500,000 Russian deaths/wounded since full invasion onset—a figure materially higher than prior public estimates and reshaping Moscow's domestic recruitment calculus. Historian Martin Schulze Wessel argues that European support costs remain trivial against the damages of Russian victory, yet German political fragmentation now questions this premise. <a href="https://www.bbc.co.uk/news/articles/cmx27g533zwyo">Source: BBC</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Bcomp Raises €20M from EIB for Bio-Composite Scale-Up</h3>
+<p>Fribourg-based cleantech startup secured European Investment Bank funding to build high-volume manufacturing in Timișoara (Romania) while expanding R&amp;D in Switzerland. The biofiber-based composites target carbon fiber, glass fiber, and plastics replacement—positioning Europe as a materials-alternative hub as supply-chain localization accelerates. <a href="https://www.eu-startups.com/2026/11/bcomp-secures-e20-million-from-eib-to-scale-flax-fibre-based-alternatives-to-carbon-fibre-glass-fibre-and-plastics/">Source: eu-startups</a></p>
+<h3>Good Heat Closes €2M Round for Industrial Heat-as-a-Service</h3>
+<p>Amsterdam startup raised Series A led by SET Ventures (Europe's energy-focused VC) to replace gas-fired steam boilers with heat battery technology. Shell Ventures participated, underscoring oil majors' hedged exposure to industrial decarbonization solutions. <a href="https://www.eu-startups.com/2026/11/amsterdams-good-heat-raises-e2-million-to-replace-industrial-gas-fired-steam-boilers-with-heat-batteries/">Source: eu-startups</a></p>
+<h3>CommerzVentures Closes €50M Fund IV for Early-Stage FinTech/AI</h3>
+<p>Frankfurt-based venture arm anchored by Commerzbank deliberately sized Fund IV smaller than predecessors (prior €550M AUM across earlier funds), focusing on EU fintech and AI startups amid tightening regulatory scrutiny and capital discipline. <a href="https://www.eu-startups.com/2026/11/frankfurt-based-commerzventures-closes-e50-million-fund-iv-betting-on-early-stage-fintech-and-ai/">Source: eu-startups</a></p>
+<h3>Adyen Co-Founder Steps Down; Ingo Uytdehaage Becomes Sole CEO</h3>
+<p>Pieter van der Does exits executive role after 20 years as co-founder and co-CEO of Adyen, Europe's leading fintech-as-infrastructure player. Transition marks a leadership refresh at a scale-stage company facing macro headwinds and regulatory complexity. <a href="https://www.eu-startups.com/2026/11/adyens-co-founder-pieter-van-der-does-to-retire-as-co-ceo-ingo-uytdehaage-to-become-sole-ceo/">Source: eu-startups</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Indian Stocks Extend November Rally as Global AI Selloff Resumes</h3>
+<p>Nifty 50 and BSE indices surged Wednesday, extending their world-beating 2026 gains as NVIDIA/TSMC/SK Hynix declined amid renewed AI correction concerns. India's low semiconductor/AI exposure drives anti-correlation, attracting rotation capital from developed-market tech. <a href="https://www.bloomberg.com/news/articles/2026-11-25/indian-stocks-extend-world-beating-run-as-ai-selloff-resumes">Source: Bloomberg</a></p>
+<h3>Nvidia Faces Key-Man Risk; Huang's Reinstatement Does Not Resolve Succession Gap</h3>
+<p>Jensen Huang's promotion from executive chairman back to CEO reduces organizational friction but masks structural weakness: his exacting management (60+ direct reports vs. tech peer average of 15–20) and lack of documented succession plan remain material risks. <a href="https://www.bloomberg.com/news/videos/2026-11-25/nvidia-still-faces-key-man-risk-in-huang-professor">Source: Bloomberg</a></p>
+<h3>Starbucks Engages Advisers for Potential Multi-Billion Dollar Japan Divestiture</h3>
+<p>Starbucks has retained banks to explore sale of its Japan business, one of the company's most profitable international markets. Such a move signals either capital reallocation toward higher-return segments or pressure on profitability in a deflationary market. <a href="https://www.bloomberg.com/news/articles/2026-11-25/starbucks-is-said-to-engage-banks-for-sale-of-japan-business">Source: Bloomberg</a></p>
+<h3>Rakuten's Credit Spreads Widen After Yen Bond Offering Cancelled</h3>
+<p>Rakuten Group abandoned ~¥150 billion (~$942M) yen bond issuance, triggering a credit risk spike—the largest since April 2025. The pullback signals either refinancing stress or deteriorating funding conditions for the Japanese conglomerate. <a href="https://www.bloomberg.com/news/articles/2026-11-25/rakuten-credit-risk-surges-after-yen-bond-offering-scrapped">Source: Bloomberg</a></p>
+<h3>Dangote Refinery Set to Become Africa's Largest Listed Company</h3>
+<p>Once listed in Lagos, the Nigerian refinery will eclipse all other African primary listings in market cap, reflecting Nigeria's oil infrastructure consolidation and capital market ambitions. The IPO timing suggests confidence in upstream demand and ramp curves. <a href="https://www.bloomberg.com/news/articles/2026-11-25/dangote-refinery-set-to-become-africa-s-biggest-listed-company">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>OpenAI Mathematical Result: Matrix Multiplication Exponent = 2.25</h3>
+<p>OpenAI released preprint claiming proof that fast matrix multiplication exponent is Θ(n^2.25)—closing a ~50-year open problem in computational complexity. If peer-reviewed and confirmed, the result has implications for large-scale AI training efficiency and dense linear algebra. The paper generated 357 upvotes and 170 comments on Hacker News. <a href="https://github.com/openai/math/blob/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf">Source: GitHub/OpenAI</a></p>
+<h3>FinCEN Discloses Cybersecurity Incident at US Treasury</h3>
+<p>US Financial Crimes Enforcement Network confirmed unauthorized access to a "limited subset of systems"—raising questions about continuity of AML/sanctions enforcement and Treasury data hygiene. No details on scope, duration, or remediation timeline disclosed. <a href="https://www.theverge.com/policy/1041957/fincen-treasury-cybersecurity-incident">Source: The Verge</a></p>
+<h3>South Korea's Won Strengthens on AI Chip Windfall</h3>
+<p>Korean semiconductor export surge (driven by NVIDIA/AI demand) is unleashing year-end currency inflows, pushing KRW toward its next multi-year gains. South Korea's AI chip advantage—if sustained—could anchor regional capital flows and bolster export valuations. <a href="https://www.bloomberg.com/news/articles/2026-11-25/ai-chip-boom-to-see-won-build-on-best-year-in-almost-a-decade">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>Chip Export Controls Are Cracking the Global AI Infrastructure Model</strong></p>
+<p>The Huawei verdict (10 convictions on sanctions + trade secrets), the Justice Department's ongoing Nvidia investigation (illegal diversions to China), and imminent US tariff escalation on 16+ economies collectively signal the end of a unified, cost-optimized AI supply chain. For 18 months, the narrative was: "AI chips are too expensive and concentrated at NVIDIA; everyone will pay premium prices and compete fairly." Today's data reveals a parallel reality: firms and governments are systematically circumventing export controls, and enforcement is now tightening retroactively.</p>
+<p>What this reshapes: (1) <strong>Regional fragmentation accelerates.</strong> Europe (via EIB-backed Bcomp and cleantech), South Korea (semiconductor windfall), and India (AI-averse equities attracting capital) are repositioning around non-US supply chains. (2) <strong>Profitability decouples from scale.</strong> Companies that bet on global cost curves (Starbucks Japan divestiture, Alibaba's offshore bond exploration) are now recalibrating for fragmented, higher-friction markets. (3) <strong>Defense and geopolitical arbitrage become permanent portfolio hedges.</strong> For an Polytechnique founder, this means: raising capital now increasingly requires a "geopolitical resilience narrative"—supply-chain redundancy, non-US cloud partnerships, and transparent value-chain localization matter more than pure margin.</p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong>OpenAI's matrix multiplication proof</strong>: <a href="https://github.com/openai/math/blob/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf">Preprint on GitHub</a> — potential implications for AI training cost curves and hardware acceleration efficiency.</li>
+<li><strong>Huawei verdict and US export control enforcement</strong>: <a href="https://www.bloomberg.com/news/videos/2026-11-25/huawei-found-guilty-of-us-charges-in-landmark-case-video">Bloomberg coverage</a> — landmark conviction reshaping tech M&amp;A and supply-chain risk modeling.</li>
+<li><strong>European cleantech VC pivot</strong>: <a href="https://www.eu-startups.com/2026/11/bcomp-secures-e20-million-from-eib-to-scale-flax-fibre-based-alternatives-to-carbon-fibre-glass-fibre-and-plastics/">Bcomp €20M EIB round</a> — signals institutional capital acceleration toward materials-alternative incumbents.</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Wednesday, November 25 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
