@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul><li><strong>Geopolitical fragmentation is fracturing semiconductor access.</strong> Washington's AI chip export controls now hit Southeast Asia directly—Singapore, Malaysia, Thailand, Indonesia all blocked from Nvidia shipments—forcing regional governments into urgent bilateral negotiations with the US. This splinters the unified post-WWII trade architecture and raises hedging costs for tech supply chains across your NASDAQ holdings (ETZ, PAEEM, ESE exposure to chip/software disruption risk).</li><li><strong>European political instability is collapsing budget consensus.</strong> Macron cut short the EU summit over French election calendars; Le Pen's far-right bloc rejects multilateral fiscal negotiation as "political theater"; UK judges may drop Netanyahu corruption charges on procedural grounds. Trust in supranational institutions is hollowing out—a structural condition favoring decentralized tech, renewables, and defense contracting.</li></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>Nvidia halts Southeast Asia chip sales; Singapore negotiates US exemption bilaterally.</li><li>Brazil names banker to Finance Ministry post; Lula attempts market reassurance.</li><li>Korben raises €10.2M for multi-brand robot operating system platform.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Nvidia halts Southeast Asia shipments; Singapore seeks bilateral carve-out</h3>
+<p>The US has tightened AI semiconductor restrictions to four Southeast Asian nations—Malaysia, Singapore, Thailand, Indonesia—forcing Nvidia to pause server shipments. Singapore's Deputy PM Gan Kim Yong confirmed talks with Washington to retain access to advanced chips. This marks a shift from multilateral trade rules toward bilateral negotiation, fragmenting supply chains and signaling that chip-access denial is now a primary geopolitical lever. <a href="https://www.bloomberg.com/news/articles/2026-11-27/singapore-talking-to-us-to-keep-ai-chip-access-deputy-pm-says">Source: Bloomberg</a></p>
+<h3>EU budget collapse amid French electoral calendar</h3>
+<p>Macron cut short the EU summit, refusing to extend budget talks past year-end due to French presidential timelines. Marine Le Pen's Rassemblement National denounced multilateral fiscal talks as "political theater." The impasse signals that European consensus-building on fiscal policy is breaking down under domestic political pressure, fragmenting the bloc's ability to coordinate on spending, digital regulation, or defense. <a href="https://www.lemonde.fr/international/article/2026/11/27/les-discussions-sur-le-budget-de-l-union-europeenne-menacees-par-les-echeances-electorales-francaises_6815793_3210.html">Source: Le Monde</a></p>
+<h3>Brazil appoints banker to Finance Ministry for market confidence</h3>
+<p>President Lula named Luiz Carlos Trabuco—a career banker—to lead Finance starting January, following October's sharp equity selloff and real depreciation after his surprise election. The appointment signals a pivot toward orthodox monetary stewardship to stabilize currency and attract foreign capital. <a href="https://www.lemonde.fr/international/article/2026/11/27/au-bresil-lula-nomme-un-banquier-au-ministere-des-finances-pour-tenter-de-rassurer-les-marches_6815796_3210.html">Source: Le Monde</a></p>
+<h3>New Zealand election yields hung parliament; NZD gains despite uncertainty</h3>
+<p>Final vote counts confirmed neither the center-right bloc nor opposition left achieved a majority. The NZD rose on renewed global risk appetite despite political stalemate, suggesting markets are pricing coalition dynamics as manageable rather than destabilizing. <a href="https://www.bbc.co.uk/news/articles/c670278qk879o?at_medium=RSS&amp;at_campaign=rss">Source: BBC</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Korben raises €10.2M for unified robot operating system</h3>
+<p>Paris-based Korben closed funding to build a software layer that pilots service robots from different manufacturers (cleaning, logistics, reception) via a single interface. The raise positions the firm as infrastructure for multi-vendor robotics deployment—a classic European B2B play that sidesteps hardware lock-in. No other European robotics OS platform at this stage has equivalent cross-brand interoperability; this fills a market gap before robot density reaches critical mass. <a href="https://www.maddyness.com/2026/11/26/korben-leve-10-millions-deuros-pour-devenir-le-cerveau-europeen-de-la-robotique/">Source: Maddyness</a></p>
+<h3>BNP Paribas takes full control of Mūcho, the salary-benefits platform</h3>
+<p>The banking giant consolidated ownership of Mūcho, a fintech born in 2024 from startup studio 321founded, into a subsidiary. BNP had backed its SME-focused employee perks distribution strategy. The move shows large European banks using M&amp;A of early-stage fintechs to build internal stacks rather than partnering—a retreat from open APIs toward vertical integration. <a href="https://www.frenchweb.fr/bnp-paribas-prend-le-controle-de-mucho-nee-au-sein-du-startup-studio-321founded/900000073">Source: FrenchWeb</a></p>
+<h3>ElevenLabs in talks to raise at $33B valuation</h3>
+<p>The EU-backed AI voice platform (UK-US hybrid, founder Russian-born) is in fundraising discussions at a $33B implied valuation. This price tag reflects no concrete revenue milestones but investor appetite for AI audio infrastructure. It signals that European founders can command US-scale multiples if they build in AI, though at high dilution risk. <a href="https://sifted.eu/articles/elevenlabs-funding-round-raise-33-bn-latest/">Source: Sifted</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Tech stocks on worst month in four years; AI trade eclipsed by valuation whipsaws</h3>
+<p>November is shaping toward the worst month for technology equities since 2022, as the dominant AI narrative lost clarity and earnings multiples compressed. Wild volatility replaced algorithmic conviction—a signal that the market is struggling to price frontier AI monetization timelines and capital efficiency. Your NASDAQ-tilted ETFs (WPEA, ESE) face continued repricing pressure unless earnings revisions stabilize. <a href="https://www.ft.com/content/b80e6259-dca8-4da3-962d-402106a3cd81">Source: Financial Times</a></p>
+<h3>China's Cabinet reaffirms market support; stocks rally on midday statement</h3>
+<p>Beijing's State Council issued a rare midday policy signal pledging capital market support and rolling out additional stimulus. Chinese equities rallied sharply. The intervention suggests authorities view equity weakness as a threat to confidence and are willing to deploy non-traditional signaling to prop sentiment. This is a circuit-breaker move, not a structural fix. <a href="https://www.bloomberg.com/news/articles/2026-11-27/china-s-cabinet-stresses-market-support-in-midday-release">Source: Bloomberg</a></p>
+<h3>Chinese households shed consumer debt; three-year mortgage decline spreads to other lending</h3>
+<p>Chinese household mortgage originations fell for a third consecutive year, and consumer loans are now contracting alongside mortgages. This deleveraging cycle signals eroding confidence in future income and willingness to consume. With real estate still depressed, domestic demand will remain structurally weak, pressuring commodity prices and EM currency strength. <a href="https://www.ft.com/content/8c5e0298-58f0-47e9-a843-513178d9fa2e">Source: Financial Times</a></p>
+<h3>India's civil service wage review threatens fiscal consolidation</h3>
+<p>New Delhi's planned review of government employee salaries and pensions will add spending pressure at a time when deficit reduction is a policy priority. Analysts warn this will complicate debt reduction targets while constraining discretionary spending on infrastructure or defense. <a href="https://www.bloomberg.com/news/articles/2026-11-27/india-s-salary-review-to-exacerbate-fiscal-strains-analysts-say">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>China hedge fund founder launches AI-native operating system kernel</h3>
+<p>An artificial intelligence startup founded by one of China's most successful hedge fund managers is preparing to release an OS kernel designed for AI agents rather than traditional human-interface systems. This represents a leap from language models toward autonomous software stacks—a downstream play that sidesteps Nvidia GPU constraints by optimizing for inference on constrained hardware. <a href="https://www.bloomberg.com/news/articles/2026-11-27/china-hedge-fund-star-builds-operating-system-kernel-for-ai">Source: Bloomberg</a></p>
+<h3>China's industrial profits jump at fastest five-month pace</h3>
+<p>October earnings at Chinese industrial enterprises surged at their quickest rate in five months, driven by higher commodity costs and demand for AI-related hardware and semiconductors. This shows AI capex is offsetting weakness in real estate and consumer spending. <a href="https://www.bloomberg.com/news/articles/2026-11-27/china-s-industrial-profits-jump-at-fastest-pace-in-five-months">Source: Bloomberg</a></p>
+<h3>TDK bets on sensor growth via AI data centers and robotics</h3>
+<p>The Japanese component maker is ramping production of high-end magnetic sensors for use in cars, humanoid robots, and AI data center cooling systems. This is a pick-and-shovel play on the robotics and distributed compute infrastructure buildout. <a href="https://www.bloomberg.com/news/articles/2026-11-26/tdk-bets-on-ai-data-centers-and-robots-to-fuel-sensor-growth">Source: Bloomberg</a></p>
+<h3>Google exposes solo Android developers' phone numbers and addresses</h3>
+<p>Google Play's upcoming policy will display contact details of individual app developers on store listings. This privacy shift raises concerns about doxxing, targeting, and harassment of independent builders—a friction point for European solo developers subject to GDPR. <a href="https://support.google.com/googleplay/android-developer/answer/17594752">Source: Google Support</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The robotics OS layer is becoming the critical European deeptech bet.</strong></p>
+<p>Korben's €10.2M raise in a multi-vendor robot control platform signals that European capital is rotating toward <em>infrastructure</em> rather than consumer-facing AI. Unlike chatbots (saturated, US-dominated), the robotics stack is fragmented: Boston Dynamics, Tesla, Unitree, and others ship incompatible hardware with proprietary APIs. A European player that offers interoperability—especially for SMEs across logistics, cleaning, manufacturing—captures a network-effect moat.</p>
+<p>This mirrors the broader pattern: when hardware and chips become contested (US export controls, China caught in restrictions), software-defined orchestration layers become premium. Korben doesn't require 7nm fab access or geopolitical supply-chain workarounds. It sits atop existing robots and monetizes through licensing.</p>
+<p>For an aspiring founder, the lesson is clear: <em>don't compete on chips or foundational models in 2027</em>. Compete on the application or middleware layers where European teams have talent (robotics in Switzerland, logistics in Germany, fintech in Paris) and where fragmentation creates arbitrage. Korben's round validates that thesis in deeptech.</p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong><a href="https://www.bloomberg.com/news/articles/2026-11-27/singapore-talking-to-us-to-keep-ai-chip-access-deputy-pm-says">Chip Export Controls Are Fragmenting Supply Chains</a></strong> — How bilateral negotiations are replacing multilateral trade rules (Bloomberg, real-time)</li>
+<li><strong><a href="https://www.lemonde.fr/international/article/2026/11/27/les-discussions-sur-le-budget-de-l-union-europeenne-menacees-par-les-echeances-electorales-francaises_6815793_3210.html">Why European Budget Talks Collapsed</a></strong> — Macron's electoral calendar vs. Lund consensus-building (Le Monde, FR)</li>
+<li><strong><a href="https://www.maddyness.com/2026/11/26/korben-leve-10-millions-deuros-pour-devenir-le-cerveau-europeen-de-la-robotique/">Korben's Multi-Brand Robotics Play</a></strong> — Why interoperability is the European robotics bet (Maddyness, FR)</li>
+</ul>
+<hr />
+<p><em>Sources: Bloomberg, BBC, Le Monde, FrenchWeb, Sifted, Financial Times — Friday, November 27 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
