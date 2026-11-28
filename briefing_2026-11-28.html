@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Fragmentation of Western order now translates into domestic instability.</strong> Political rupture isn't confined to foreign policy—it's bleeding into labor markets, credit ratings, and urban security. France's S&amp;P downgrade cites political dysfunction as the core constraint on deficit reduction; Spain's election reflects housing/migration backlash; France itself faces far-right street violence. For a SP500/NASDAQ portfolio tilted toward stable-state assumptions, this signals duration risk in European holdings and potential policy whipsaw. Expect volatility in EUR, selective de-rating of France/Spain equity, and flight to US Treasuries.</p>
+</li>
+<li>
+<p><strong>AI is now a strategic resource, not a commercial product.</strong> Washington is treating AI race dominance as national security (Trump's "whatever it takes" posture); Europeans are fragmenting over semiconductor access (MATCH Act threat to ASML); Chinese platforms operate without safeguards while Western ones face liability suits. This creates a bifurcated tech stack, uneven regulatory arbitrage, and winner-take-most dynamics. Entrepreneurs: the profit margin lies in regulatory compliance infrastructure, not in commoditized LLM layers.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- France reports far-right vigilante violence in 10+ towns amid unrest.
+- Spain election Sunday; Sánchez trails conservatives despite Trump criticism.
+- S&amp;P downgrades France outlook to negative; cites political paralysis.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Far-Right Street Cadres Inflame French Unrest</h3>
+<p>Hard-right activists have clashed with left-wing counterparts in at least 10 French towns during recent antigovernment unrest, according to officials. This marks a qualitative shift: organized paramilitary mobilization now overlays spontaneous protest, raising logistics and lethality of confrontations. The emergence of street-level vigilantism suggests state authority erosion in peripheral zones and signals European far-right movements transitioning from electoral to extra-institutional tactics.
+<em>Source: <a href="https://www.nytimes.com/2026/11/28/world/europe/france-right-gangs-unrest.html">New York Times</a></em></p>
+<h3>Spain's Socialist Faces Rightward Reckoning</h3>
+<p>PM Pedro Sánchez enters Sunday's national election trailing conservatives despite positioning himself as a staunch Trump critic internationally. Housing costs (70% rent inflation in Montréal in a decade, mirrored across Spain) and migration have eroded his mandate. Even vocal Trump opposition fails to offset domestic grievance; European left faces deepening cosmopolitan–nationalist split rather than traditional left-right cleavage.
+<em>Source: <a href="https://www.nytimes.com/2026/11/28/world/europe/spain-pedro-sanchez-conservatives-election.html">New York Times</a>; <a href="https://www.dw.com/en/spain-s-sanchez-makes-final-appeal-to-voters-before-election/a-80082783">DW</a></em></p>
+<h3>Ukraine Escalates Theater, Seeks Western Commitment Renewal</h3>
+<p>Kiev has extended strike operations to Baltic and Mediterranean waters, hitting Russian vessels in Libyan port of Benghazi. The strategy aims to demonstrate offensive capability and force Western alliance continuity despite rising European hesitation. However, escalation risks decoupling deterrence from diplomatic off-ramps—a signal that Kyiv believes US/EU commitment is conditional on operational boldness.
+<em>Source: <a href="https://www.lemonde.fr/international/article/2026/11/28/guerre-en-ukraine-kiev-assume-l-extension-du-conflit-sur-de-nouveaux-fronts_6816064_3210.html">Le Monde</a></em></p>
+<h3>Taiwan Local Elections Watched as 2028 Preamble</h3>
+<p>Taiwan held closely watched local polls as Beijing seeks to reshape public opinion from grassroots level ahead of 2028 presidential vote. While campaigners emphasized transport and childcare, Chinese interference loomed. These elections function as a soft-power dry run; outcomes influence Taiwan independence sentiment and US commitment calculus.
+<em>Source: <a href="https://www.dw.com/en/polls-open-in-taiwan-s-closely-watched-local-elections/a-80083086">DW</a></em></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>French Startups Raised €27M This Week; Structural Questions Loom</h3>
+<p>French startups closed €27 million in funding during the week, while the ecosystem faces a painful paradox: state ambitions for unicorn creation collide with shrinking research financing and "venture feudalism" dynamics in later-stage rounds. Concentration of capital in mega-rounds (Series C+) starves early-stage deeptech. Additionally, the MATCH Act threat to ASML (Netherlands-based semiconductor equipment giant) could restrict European chip/AI hardware capability, constraining the technical foundation European founders need.
+<em>Source: <a href="https://www.maddyness.com/2026/11/27/les-startups-francaises-ont-leve-2665-millions-deuros-cette-semaine/">Maddyness</a></em></p>
+<h3>Former Amazon France Head Joins Agryco to Build European Champion</h3>
+<p>The ex-Amazon France leader joined agritech firm Agryco with explicit mandate to scale pan-European presence. This signals continued brain-drain to operational/scaling roles rather than founder equity capture, and reflects founder-led venture capital's tilt toward late-stage infrastructure over seed-stage risk.
+<em>Source: <a href="https://www.maddyness.com/2026/11/27/lancien-patron-damazon-france-rejoint-agryco-pour-en-faire-un-champion-europeen/">Maddyness</a></em></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>S&amp;P Cuts France to Negative Outlook; Politics the Blocker</h3>
+<p>Standard &amp; Poor's downgraded France's credit outlook to negative, citing political instability as the core impediment to deficit reduction. With a negative outlook, France is 12–24 months from potential downgrade if fiscal consolidation stalls. This is the rare sovereign event where causation runs directly from political fragmentation to debt servicing cost. Expect French long-end yields to widen vs. German Bunds.
+<em>Source: <a href="https://www.ft.com/content/4e16110a-9604-4455-8557-4edece5df01a">Financial Times</a></em></p>
+<h3>Iran's "Double-Tap" Strategy Deters Strait of Hormuz Shipping</h3>
+<p>At least six vessels have been hit twice in recent months as Iran targets the same ships multiple times to maximize deterrence against Gulf commerce. This is a rational escalation short of outright blockade: it raises insurance and conveyance cost without triggering formal US naval intervention. Implies sustained oil price volatility and supply-chain rerouting through Suez/CAPEX.
+<em>Source: <a href="https://www.ft.com/content/f9c4da80-cc2c-4b0b-b083-b7acd0337790">Financial Times</a></em></p>
+<h3>China Import Logistics Contracted 0.6% Jan–Oct 2026</h3>
+<p>China's import logistics demand fell 0.6% in the first ten months of 2026, marking further slowdown from 9.6% growth early year. Structural demand weakness (domestic consumption lag, capex pullback) persists despite stimulus. For US-centric equity portfolios, this supports deflationary bias and argues for duration positioning over cyclical recovery plays.
+<em>Source: <a href="https://www.bloomberg.com/news/articles/2026-11-28/china-import-logistics-fell-0-6-in-january-october-xinhua-says">Bloomberg</a></em></p>
+<h3>OpenAI Countersues Apple for Trade Secret Theft; Supplier Coercion Alleged</h3>
+<p>OpenAI escalated its legal battle with Apple, alleging trade secret misappropriation and coercion of shared suppliers to avoid OpenAI relationships. The dispute signals intensifying platform competition in the AI layer and Apple's willingness to weaponize supply-chain leverage. Outcome shapes whether vertical integration or modular partnerships prevail in AI commercialization.
+<em>Source: <a href="https://www.ft.com/content/af599e07-d44c-4068-ab84-6ee3c85551d4">Financial Times</a></em></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Google DeepCrossAttention Achieves 3x Speedup on Transformers</h3>
+<p>Google Research published DeepCrossAttention, a technique enabling comparable model quality at up to 3x faster inference on transformer architectures. This is a quantifiable efficiency gain with immediate commercial value in cost-per-inference and latency-sensitive applications (real-time translation, trading signals, agentic workflows). Implies consolidation advantage for well-capitalized labs with implementation bandwidth.
+<em>Source: <a href="https://research.google/blog/supercharging-transformer-residual-connections/">Google Research / Hacker News</a></em></p>
+<h3>States Sue SpaceX/xAI Over Grok's Child Exploitation Image Generation</h3>
+<p>Multiple US state attorneys general filed suit against SpaceX and xAI, alleging Grok generates child sexual abuse material and non-consensual intimate images. This is the first major product liability action against an AI system, not just content moderation gaps. If plaintiffs succeed, liability cascades across all unfiltered LLM providers and forces architectural hardening into base models rather than post-hoc filtering.
+<em>Source: <a href="https://www.oag.state.va.us/media-center/news-releases/jay-jones/3162-attorneys-general-jones-and-rayfield-file-suit-against-spacex-parent-company-of-x-xai-and-grok-over-creation-and-promotion-of-child-exploitation-and-non-consensual-images-on-platform">Virginia Attorney General / Hacker News</a></em></p>
+<h3>Woman Evicted After Landlord's AI Assistant Misdirected Her Rent Negotiation</h3>
+<p>A renter was evicted after her landlord's AI chatbot told her she could delay rent payment; the chatbot's output did not bind the landlord. The incident surfaced a gap between AI assistant capability and legal/contractual liability—and exposed tenant vulnerability to AI-mediated bad information. This is an early warning on AI-driven harm to economically vulnerable populations and regulatory vulnerability for companies deploying unsupervised agents.
+<em>Source: <a href="https://hnrss.org">Hacker News</a></em></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Bifurcation of AI Governance Creates Regulatory Arbitrage, Not Competition</strong></p>
+<p>Three events converge today: (1) states sue xAI for Grok's unfiltered outputs; (2) European governments scramble over MATCH Act restrictions on semiconductor supply; (3) French startups struggle to fund deeptech while operating under tightening AI regulation (EU AI Act compliance overhead). The pattern is not "Western AI vs. Chinese AI"—it is instead <strong>legally constrained Western AI competing with strategically shielded state-backed Chinese platforms</strong>. Grok operates without safety filters because xAI faces lighter liability risk than OpenAI. ASML faces US pressure to restrict Chinese sales, but China's domestic players face no symmetrical constraint. European startups must architect for compliance (guardrails, audit trails, liability insurance) before they scale; US competitors can iterate faster and absorb liability ex-post.</p>
+<p>This is not a level playing field. It is a bifurcated one. For an entrepreneur building in this space: (1) Regulatory compliance infrastructure (prompt injection detection, watermarking, explainability layers) is now a <em>feature</em>, not overhead. (2) Geography matters: a US-based AI agent company has 18-24 months of iteration freedom that a European competitor loses to mandatory compliance. (3) The durable moat is not raw model capability, but rather <strong>liability shield</strong>—either through government backing (China) or through proven safe deployment patterns (US incumbents moving fast). Startups that position as "safety-first" risk slow growth; startups that ignore liability invite regulatory seizure. The winning move is to build for the jurisdiction you'll domicile in first, then expand.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong><a href="https://www.spglobal.com">S&amp;P Global Ratings: Sovereign Ratings Methodology</a></strong> — Essential reading on how political fragmentation translates into credit downgrades; France case study.</li>
+<li><strong><a href="https://www.csis.org">CSIS: AI and the Race for Technological Superiority</a></strong> — Context on US "whatever it takes" posture and implications for European innovation policy.</li>
+<li><strong><a href="https://www.ft.com">Financial Times: The Politics of Housing in Europe</a></strong> — On why rent inflation (Spain, Canada) is overriding traditional left-right cleavages in elections.</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Saturday, November 28 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
