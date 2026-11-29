@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>Spain elections Sunday: conservative and far-right bloc pressures 8-year Sánchez premiership.</li><li>Netanyahu offers Eisenkot rotating premiership; talks resume with week-long deadline.</li><li>Rwanda motors F1 academy plan; jobs, engineering, tech focus partnered for funding assembly.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Spain's Far-Right Surge Challenges Eight-Year Socialist Hold</h3>
+<p>After eight years in office, Prime Minister Pedro Sánchez faces a critical test as Spain votes Sunday with the right and far-right bloc positioned for significant gains. The election reflects broader European vulnerability to populist pressure and economic discontent. Coalition arithmetic remains uncertain, but a rightward shift would reshape Spain's approach to fiscal policy, immigration, and EU alignment. <a href="https://www.nytimes.com/2026/11/29/world/europe/spain-election-what-to-know.html">Source: NYT</a></p>
+<h3>Crisis Fatigue Drives Appetite for Radical Solutions</h3>
+<p>Research shows persistent crises—economic, security, institutional—erode citizen confidence and create demand for outsider candidates promising swift, often authoritarian fixes. Rather than threatening democracy per se, the cycle of powerlessness fuels receptiveness to extremism and conspiracy narratives. Policy interventions that rebuild genuine agency and restore institutional competence are emerging as the most effective exit routes. <a href="https://www.dw.com/en/how-permanent-crisis-fuels-an-appetite-for-radical-change/a-80076740">Source: DW</a></p>
+<h3>Israel Coalition Talks Accelerate With Rotating Premiership Offer</h3>
+<p>Benjamin Netanyahu has offered Gadi Eisenkot a rotating prime minister arrangement—Eisenkot leads first—as a path to form a unity government. Eisenkot has seven days to assemble a majority; talks are progressing. The deal would end Netanyahu's three-decade political dominance if executed, reshaping Israeli defense and diplomatic posture. <a href="https://www.bloomberg.com/news/articles/2026-11-28/eisenkot-edging-closer-to-leading-israel-with-talks-progressing">Source: Bloomberg</a></p>
+<h3>French Senate Softens Local-Government Budget Cuts</h3>
+<p>The French Senate has reduced pressure on municipalities by rolling back a planned €2.1 billion cut to the TVA compensation fund, a core mechanism supporting local investment. The amendment signals political resistance to centralized austerity and may preface broader fiscal compromise as 2027 budgets solidify. <a href="https://www.lemonde.fr/politique/article/2026/11/29/budget-2027-le-senat-reduit-de-plusieurs-milliards-d-euros-l-effort-demande-aux-collectivites-locales_6816154_823448.html">Source: Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Rwanda Assembles F1 Motorsport Academy Ecosystem</h3>
+<p>Rwanda is building a motorsport academy alongside its Formula 1 circuit, targeting job creation in engineering, technology, and hospitality. Sports Minister Nelly Mukazayire confirmed partners and designs are secured; funding rounds follow. The move signals Africa's strategic pivot from pure tourism toward high-tech, capital-intensive sectors as GDP multipliers. <a href="https://www.bloomberg.com/news/videos/2026-11-29/rwanda-plans-motorsport-academy-alongside-f1-circuit-video">Source: Bloomberg</a></p>
+<h3>China Launches Real-Time Green Energy Trading Market</h3>
+<p>Beijing is building a national platform for live solar and wind power trading to accelerate coal displacement and optimize grid efficiency. The system allows producers and buyers to transact directly, cutting intermediaries and improving price discovery. This represents a structural shift in how China manages energy transitions and decarbonization targets. <a href="https://www.ft.com/content/7b8a9115-6d0a-4678-ac78-7fda5b8b7217">Source: FT</a></p>
+<h3>India's Parliament Expansion Nears Supermajority Threshold</h3>
+<p>Prime Minister Narendra Modi's government has gained a regional opposition party's support to expand the Indian parliament's seat count. The constitutional amendment is contentious but would unlock Modi's legislative agenda. It reflects asymmetric power consolidation and may accelerate privatization and labor reforms. <a href="https://www.bloomberg.com/news/articles/2026-11-28/modi-nears-majority-needed-to-increase-india-s-parliament-seats">Source: Bloomberg</a></p>
+<h3>South Korean Stocks Implode After 116% Rally</h3>
+<p>The Kospi has completed a stunning reversal within 2026—soaring 116%, then crashing to near-flat year-to-date with few precedents in modern markets. Sector rotation from semiconductors to cyclicals, then back, suggests institutional confusion over Korean growth durability. The volatility flags execution risk in Korean tech holdings and argues for geographic diversification. <a href="https://www.bloomberg.com/news/articles/2026-11-29/korean-stocks-116-run-gives-way-to-a-bust-with-few-parallels">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Binance Expands Into Hong Kong Equities and ETF Trading</h3>
+<p>The world's largest crypto exchange is adding Hong Kong-listed stocks and exchange-traded funds to its platform, deepening its pivot toward traditional finance. The move reduces regulatory single-asset-class exposure and positions Binance as a quasi-universal broker. It also tests whether centralized crypto exchanges can maintain custody and settlement credibility in regulated equity markets. <a href="https://www.bloomberg.com/news/articles/2026-11-29/binance-widens-stock-trading-in-push-into-traditional-finance">Source: Bloomberg</a></p>
+<h3>AI Office Demand Lifts Manhattan Real Estate to 2000 Peak</h3>
+<p>Artificial intelligence companies are absorbing Manhattan office space at a pace that could make 2026 the strongest year for commercial leasing since 2000. Despite tight supply, AI firms have used flexible lease terms and co-working arrangements to secure footprint. This suggests venture concentration in NYC is accelerating and will reshape talent density and operating costs for deeptech founders. <a href="https://www.nytimes.com/2026/11/28/business/ai-offices-nyc-perplexity.html">Source: NYT</a></p>
+<h3>PocketBase Project Exits GitHub Over Governance Concerns</h3>
+<p>The open-source backend-as-a-service platform PocketBase has migrated away from GitHub, citing governance and community control issues. The move reflects growing developer-community pushback against centralized platform dependency and mirrors broader open-source migration toward self-hosted, federated infrastructure. This decentralization pattern creates opportunities for European alternative-stack providers. <a href="https://github.com/pocketbase/pocketbase/issues/7872">Source: GitHub</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>When Infrastructure Becomes Contested Territory: Google, Ukraine, Rwanda</strong></p>
+<p>Three separate incidents this week expose a singular shift: physical infrastructure deployment is no longer insulated from real-time geopolitical and regulatory risk.</p>
+<p><strong>The fact:</strong> Google halted construction of its AI data centre in Belgium after legal pushback over environmental and planning violations; Ukraine is restricting media reporting on damage to critical infrastructure during Russian strikes (signaling that infrastructure damage is now strategically sensitive intelligence); Rwanda is bundling its F1 circuit with a motorsport academy (diversifying economic exposure from single-venue dependency). None of these are accidents.</p>
+<p><strong>Broader pattern:</strong> Governments and regulators now view large infrastructure projects as either assets to be defended or tools to be controlled. Environmental regulation is being weaponized selectively—Green infrastructure gets fast-tracked in aligned jurisdictions, delayed in contested ones. Conflict zones are erasing the distinction between civilian and military infrastructure reporting. And smaller economies are learning that singular flagship projects (sports, data centres) invite external pressure; bundled, multi-use ecosystems diffuse risk.</p>
+<p><strong>Implication for future entrepreneurs:</strong> If you're building data infrastructure, manufacturing hubs, or hard-asset ventures in Europe or Africa, assume 18–36 month permitting windows will compress or expand based on geopolitical alignment, not merit. Hedge by building modular, dispersed systems (federated data nodes, distributed manufacturing) rather than consolidated mega-sites. And diversify revenue streams within each site—single-use facilities are hostages to political pressure. The age of the pure-play mega-project is closing.</p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong><a href="https://www.ft.com/content/7b8a9115-6d0a-4678-ac78-7fda5b8b7217">China's Energy Transition Playbook</a></strong> — FT explainer on real-time grid trading's role in coal phase-out and implications for global energy market structure.</li>
+<li><strong><a href="https://www.dw.com/en/how-permanent-crisis-fuels-an-appetite-for-radical-change/a-80076740">Crisis, Populism, and Exit Strategies</a></strong> — DW synthesis of research on how institutional failure drives electoral radicalization and what interventions restore civic confidence.</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Sunday, November 29 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
