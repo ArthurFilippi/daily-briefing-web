@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>Spain's Vox gains majority role in government after Sánchez defeat.</li><li>India's Parliament eyes 850-seat expansion with 1/3 women guarantee.</li><li>North Korea's Kim Jong Un to visit China soon after rejecting Trump talks.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Spain's Conservatives and Far-Right Secure Coalition Majority</h3>
+<p>Pedro Sánchez's Socialist government fell to Alberto Núñez Feijóo's People's Party and Santiago Abascal's Vox party on Sunday, with voter turnout reaching 50-year highs. Vox promises "serene but profound and total change"—language signaling hard positions on immigration and state control. This marks the first time Spain's far-right enters governing coalition since the 1950s, emboldening similar movements across the EU before 2027 elections. <strong>Source: <a href="https://www.ft.com/content/f101d0d7-e80d-4d80-be8c-9eb175ad751a">FT</a></strong></p>
+<h3>India's Parliament Expansion Bill Heads to Vote</h3>
+<p>The Indian legislature will consider expanding its lower house from 543 to 850 seats while reserving one-third for women—a structural reform that reshapes representation but has reignited old regional rivalries. The amendment signals Modi's willingness to alter foundational democratic architecture to cement majority power. <strong>Source: <a href="https://www.nytimes.com/2026/11/29/world/asia/india-parliament-session-seats-bill-modi.html">NYT</a></strong></p>
+<h3>North Korea's Kim Accepts China Visit; Signals Pivot from US Talks</h3>
+<p>Kim Jong Un has accepted Xi Jinping's invitation for a state visit "soon," marking his second meeting with the Chinese leader this year after Xi's June trip to Pyongyang. The move explicitly signals rejection of Trump administration overtures and deepening Beijing alignment. <strong>Source: <a href="https://www.bbc.co.uk/news/articles/c6zjrp3lk84zo?at_medium=RSS&amp;at_campaign=rss">BBC</a></strong></p>
+<h3>Estonia Closes Russian Border for Six Months</h3>
+<p>Land and foot-traffic crossings shut Monday at 7 p.m. local time, citing security concerns amid Ukraine war escalation. The move reflects NATO's hardening posture and potential trigger for broader Baltic–Russian tensions. <strong>Source: <a href="https://www.lemonde.fr/international/live/2026/11/30/en-direct-guerre-en-ukraine-l-estonie-ferme-sa-frontiere-avec-la-russie_6816226_3210.html">Le Monde</a></strong></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Saudi Arabia's Vision 2030 Faces Houthi Pressure</h3>
+<p>Yemeni Houthi strikes on Saudi infrastructure have destabilized Mohammed bin Salman's diversification roadmap, with continued attacks threatening energy and investment targets. The escalation raises geopolitical risk premiums on Gulf-exposed sectors. <strong>Source: <a href="https://www.ft.com/content/704f876a-6a9e-4ddd-9f5c-c50d78eaa7eb?syn-25a6b1a6=1">FT</a></strong></p>
+<h3>Petrol Prices Near Iran War Lows as Refineries Surge Restocking</h3>
+<p>European refineries are well-stocked on crude with stable-to-attractive margins, pushing petrol toward levels last seen during peak Iran tensions. Output expansion indicates demand-side caution offsetting supply cushioning. <strong>Source: <a href="https://www.ft.com/content/4e71f1d6-d71d-4aeb-857b-d6c08861eec1?syn-25a6b1a6=1">FT</a></strong></p>
+<h3>China's Factory Contraction Deepens; Deflation Resurfaces</h3>
+<p>Manufacturing PMI contracted for a second consecutive month, with renewed downward price pressure now entrenched in economic weakness. This signals Beijing will likely ease policy, with ripple effects for global industrial demand. <strong>Source: <a href="https://www.bloomberg.com/news/articles/2026-11-30/china-s-factory-activity-extends-decline-as-economic-woes-mount">Bloomberg</a></strong></p>
+<h3>India's RBI Rate Decision Looms; Nifty Volatility Climbs</h3>
+<p>India's rupee has become Asia's best-performing currency, yet Nifty bulls are hedging aggressively ahead of this week's Reserve Bank rate decision. Shared volatility upticks point to elevated caution on inflation persistence and potential hiking cycle. <strong>Source: <a href="https://www.bloomberg.com/news/newsletters/2026-11-30/nifty-bulls-hedge-bets-as-india-rate-hike-ai-trade-revival-risks-loom">Bloomberg</a></strong></p>
+<h3>Puig Doubles Down on Beauty M&amp;A with Parfums de Marly Owner Acquisition</h3>
+<p>The Spanish luxury group has closed its second major deal in three months, further consolidating fragrance-and-beauty assets in pursuit of category dominance. Aggressive capital deployment underscores confidence in premium consumer resilience. <strong>Source: <a href="https://www.bloomberg.com/news/articles/2026-11-30/puig-splashes-cash-in-fresh-deal-to-buy-parfums-de-marly-owner">Bloomberg</a></strong></p>
+<h3>Solar's Decade-Long Boom Faces Reckoning as China Growth Craters</h3>
+<p>BloombergNEF slashed global solar installation forecasts through 2030 after China's new power-pricing rules crushed the world's largest panel market. The slowdown could reshape clean-energy venture capital flows away from hardware. <strong>Source: <a href="https://www.bloomberg.com/news/articles/2026-11-30/solar-s-long-boom-faces-a-reckoning-as-chinese-growth-craters">Bloomberg</a></strong></p>
+<h3>Dangote Refinery IPO Raises $2.04 Billion; Africa's Largest Ever</h3>
+<p>Almost 3.7 million investors oversubscribed by 30%, raising 2.798 trillion naira for the continent's biggest refinery. The deal provides a template for African infrastructure plays entering capital markets. <strong>Source: <a href="https://www.bloomberg.com/news/articles/2026-11-29/dangote-refinery-raises-2-04-billion-in-africa-s-biggest-ipo">Bloomberg</a></strong></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>India's Astrobase Raises $75M for SpaceX-Style Reusable Rockets</h3>
+<p>The Bengaluru-based startup secured funding to pursue first orbital launch in 2029 using a Raptor-cycle combustion engine. This represents India's emerging competitive position in space-access commercialization. <strong>Source: <a href="https://techcrunch.com/2026/11/29/indias-astrobase-raises-75m-to-build-spacex-style-reusable-rockets/">TechCrunch</a></strong></p>
+<h3>Nvidia Cuts Gaming GPU Supply by 20–30% for Q4</h3>
+<p>Supply cuts signal demand weakness outside data-center segments, reducing consumer-GPU availability precisely when gaming and AI-workstation adoption were expected to accelerate. This divergence between enterprise and retail demand warrants close monitoring. <strong>Source: <a href="https://videocardz.com/newz/nvidia-reportedly-cuts-gaming-gpu-supply-by-another-20-30-for-q4">VideoCardz</a></strong></p>
+<h3>Southeast Asia Venture Funding Shows Rare Uptick; Sitara Capital Targets $100M Debut</h3>
+<p>Sitara Capital, backed by former Prosus executives, launched a $100M debut fund in Singapore—a bright spot in the region's prolonged fundraising drought. The move signals selective institutional confidence in SE Asia's tech ecosystem durability. <strong>Source: <a href="https://www.bloomberg.com/news/articles/2026-11-30/singapore-prosus-spinout-targets-100-million-debut-fund">Bloomberg</a></strong></p>
+<h3>Smart Wearables Move Closer to Human Body; Contact Lenses and Bandages in Play</h3>
+<p>Two startups are embedding electronics directly into eyes and skin, expanding the wearable frontier beyond wrists and fitness bands. The trend opens new biocompatibility and regulatory pathways for health-tech hardware. <strong>Source: <a href="https://techcrunch.com/2026/11/29/from-smart-contact-lenses-to-smart-bandages-tech-is-getting-closer-to-the-human-body/">TechCrunch</a></strong></p>
+<h3>Jensen Huang Faces Congressional Testimony on Nvidia's Market Power</h3>
+<p>Nvidia's CEO (and General Counsel) are scheduled to testify before multiple House committees this week, signaling renewed legislative scrutiny of AI-chip dominance and supply-chain concentration. This adds regulatory risk to Nvidia's 2027 capex cycle. <strong>Source: <a href="https://www.theverge.com/ai-artificial-intelligence/1046023/jensen-huang-scheduled-to-testify-before-congress-this-week">The Verge</a></strong></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>India's Parliament Expansion and the Structural Power Play Behind Electoral Supercycles</strong></p>
+<p>Modi's move to expand India's lower house from 543 to 850 seats—with one-third guaranteed to women—sits at the intersection of institutional legitimacy and electoral calculus. On its surface, the reform appears democratizing; beneath it lies a reapportionment strategy that reshapes vote-weight across states and locks in numerical advantage. The fact that old rivalries are "flaring" signals this is not technocratic but openly contestational: regional capitals see their relative power shifting.</p>
+<p>This pattern repeats globally this month. Spain's far-right entry into coalition governance, India's parliamentary redesign, North Korea's deliberate pivot from US talks—all reflect the same underlying mechanic: incumbent power holders (whether authoritarians or mainstream conservatives) are willing to alter foundational rules or alliances when standard electoral dynamics threaten them. Electoral supercycles amplify these risks.</p>
+<p>For a 21-year-old deep-tech founder, the implication is structural: regulatory certainty and cross-border capital mobility will face new friction in 2027–28. Nations redesigning legislative seats, far-right governments tightening immigration, and power realignment in Asia all point to an environment where venture-scale companies operating across multiple jurisdictions face higher compliance drag and slower time-to-approval for biotech, space, and AI products. Founders should model worst-case scenarios for India and EU regulatory timelines, and consider de-risking by building redundant IP and manufacturing pathways.</p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong><a href="https://www.ft.com/content/f101d0d7-e80d-4d80-be8c-9eb175ad751a">FT Explainer: Spanish Rightward Shift Sets Tone for Europe's Election Supercycle</a></strong> — contextualizes the Vox victory within broader 2027 European electoral calendar and nationalist momentum.</li>
+<li><strong><a href="https://www.bloomberg.com/news/articles/2026-11-30/china-s-factory-activity-extends-decline-as-economic-woes-mount">Bloomberg: China's Factory Contraction and Deflation Signals</a></strong> — essential reading for portfolio macro exposure; second consecutive PMI miss reshapes 2027 demand assumptions.</li>
+<li><strong><a href="https://techcrunch.com/2026/11/29/indias-astrobase-raises-75m-to-build-spacex-style-reusable-rockets/">TechCrunch: Astrobase Funding and India's Space-Access Race</a></strong> — primary source on India's emerging deeptech competitive positioning; relevant for ETFs like PAEEM and TNO exposure.</li>
+</ul>
+<hr />
+<p><em>Sources: Reuters, FT, Bloomberg, NYT, BBC, TechCrunch, Le Monde, VideoCardz — Monday, November 30 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
