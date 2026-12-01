@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>European border hardening + domestic political fragmentation are reshaping the EU's strategic calculus.</strong> Estonia closed its Russian frontier after repeated Moscow-attributed attacks; Spain's far-right Vox party (16% of votes) now controls kingmaker status in coalition talks; France's budget impasse may force the PM to bypass parliament via ordonnance—an unprecedented constitutional move under the Fifth Republic. These aren't isolated incidents but signals of a continent managing simultaneous geopolitical and institutional stress. For a NASDAQ/SP500-tilted portfolio, this volatility reduces appetite for European stability-dependent plays (financials, utilities) relative to US-domiciled tech winners insulated from regulatory chaos.</p>
+</li>
+<li>
+<p><strong>AI safety discourse is shifting from theoretical to operational—with tangible spending and security consequences.</strong> Anthropic delayed its next model release by six weeks citing unspecified safety review; the same firm discovered theoretical cryptographic weaknesses (no immediate threat, but symbolically significant); meanwhile, Moody's forecasts $1 trillion in AI capex for 2027, raising systemic credit risk for hyperscalers' debt loads. This decoupling—between accelerating capex requirements and emerging liability/governance concerns—creates a bifurcation: capital-intensive AI infrastructure (chips, data centers) pulls higher, while AI software firms face margin pressure from safety compliance and architectural redesign.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Estonia shuts Russia border after Moscow-attributed attack waves.
+- Spain's Vox gains 16%, forcing far-right coalition reckoning.
+- Anthropic delays AI model six weeks for safety evaluation.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Estonia Closes Russian Border After Repeated Moscow-Attributed Attacks</h3>
+<p>Narva, one of the EU's last functioning crossing points with Russia, was shut down following a series of assaults authorities blamed on Moscow. The closure marks the first formal frontier seal between the bloc and Russia, escalating borderland tensions and signaling NATO members' readiness to enforce isolation unilaterally if diplomatic channels remain frozen. This move crimps remaining civilian and trade flows into northwestern Europe and hardens the de facto partition of the continent. <a href="https://legrandcontinent.eu/fr/2026/12/01/apres-plusieurs-attaques-attribuees-a-moscou-lestonie-ferme-sa-frontiere-avec-la-russie/">Source: Le Grand Continent</a></p>
+<h3>Spain's Far-Right Vox Captures 16% in Election, Repositions as Kingmaker</h3>
+<p>Santiago Abascal's Vox, which polled 16% in Sunday's legislative vote, now holds pivotal leverage in coalition formation. The party pivoted from regional nationalism rhetoric (opposing Basque and Catalan autonomy) to immigration-focused populism; it now chairs the Patriotes pour l'Europe bloc in Brussels. Its kingmaker status forces center-right and conservative parties to negotiate concessions on sovereignty and border policy, reshaping Spain's political center of gravity rightward. <a href="https://www.lemonde.fr/international/article/2026/12/01/en-espagne-santiago-abascal-l-artisan-du-retour-de-l-extreme-droite-aux-portes-du-pouvoir_6817078_3210.html">Source: Le Monde</a></p>
+<h3>France's Budget Crisis May Trigger Ordonnance—Unprecedented under Fifth Republic</h3>
+<p>Talks between Prime Minister Sébastien Lecornu and the Socialist Party have stalled. If no accord emerges, the PM is prepared to invoke ordonnance to bypass parliament and impose the initial budget—a constitutional maneuver never before deployed in this manner under the current regime. This signals institutional breakdown over fiscal policy and underscores the government's slim parliamentary majority and deep ideological rifts. <a href="https://www.lemonde.fr/politique/article/2026/12/01/budget-2027-les-discussions-entre-le-ps-et-sebastien-lecornu-dans-l-impasse_6817046_823448.html">Source: Le Monde</a></p>
+<h3>Italy, Germany Call Ukraine to Avoid Conflict Expansion</h3>
+<p>Rome and Berlin urged Kyiv to refrain from extending warfare into the Mediterranean and Baltic regions, following recent Ukrainian strikes on Russian targets in those zones. Italian PM Giorgia Meloni warned that broadening theater scope risked catastrophic escalation. The diplomatic messaging reflects divergent war-termination preferences within NATO and suggests fatigue with open-ended commitment. <a href="https://www.lemonde.fr/international/live/2026/12/01/en-direct-guerre-en-ukraine-l-italie-et-l-allemagne-appellent-kiev-a-eviter-une-extension-du-conflit_6816226_3210.html">Source: Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Reonic Closes €40M Series B to Accelerate Green Energy AI Deployment</h3>
+<p>The deeptech firm raised €40 million led by Lazard, Elaia Capital, and Acton Capital to scale AI-driven renewable energy optimization. Reonic's platform automates grid balancing and microgrid orchestration for distributed solar and wind assets—critical infrastructure as Europe decarbonizes. The round signals sustained conviction in energy-tech despite macro uncertainty and positions the Paris-area startup as a European alternative to US-centric climate tech. <a href="https://sifted.eu/articles/exclusive-reonic-raises-40-million-in-series-b-backed-by-lazard-elaia-capital-and-acton-capital/">Source: Sifted</a></p>
+<h3>Sunrise Robotics Secures $40M Series D Backed by Atomico, Plural, Thomas Wolf</h3>
+<p>The robotics firm raised $40 million from elite VC and AI researchers (including Hugging Face co-founder Wolf), targeting automation for manufacturing and logistics. The syndicate's caliber—combining deep tech credibility with venture capital—reflects strong conviction in robotics-as-a-service models heading into 2027. This capitalization positions Sunrise to compete globally while anchored in European R&amp;D. <a href="https://sifted.eu/articles/atomico-thomas-wolf-sunrise-robotics/">Source: Sifted</a></p>
+<h3>Édouard Philippe Outlines AI Policy Roadmap on Saclay Plateau</h3>
+<p>The former PM sketched governance and investment proposals for France's AI ecosystem during an event at the Saclay tech hub. Philippe's framing emphasizes state-coordinated infrastructure and sovereignty rather than pure market competition—a signal that French policy will likely blend industrial policy with regulation. This shapes the investment climate for deeptech founders navigating EU AI Act compliance and state R&amp;D incentives. <a href="https://www.maddyness.com/2026/12/01/sur-le-plateau-de-saclay-edouard-philippe-esquisse-ses-propositions-en-matiere-dia/">Source: Maddyness</a></p>
+<h3>Healthtech Startups Converge on Bedroom Sensor Platforms for Remote Monitoring</h3>
+<p>Firms like Lampsy Health and With are embedding AI-powered sensors into bedroom fixtures (lamps, ceiling lights, mattress pads) to detect falls, epileptic seizures, and sleep apnea—circumventing user friction from wearables. The trend reflects a shift toward ambient health monitoring and positions French/European medtech vendors to capture aging-in-place markets ahead of US consolidation. <a href="https://www.frenchweb.fr/chutes-apnee-epilepsie-quand-la-chambre-devient-un-outil-de-surveillance-medicale/900000078?utm_source=rss&amp;utm_medium=syndication&amp;utm_campaign=flux_general&amp;utm_content=article">Source: FrenchWeb</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Copper Rebounds After Worst Month Since 2011; Dollar Softens</h3>
+<p>Copper futures rose as the greenback weakened and AI trade momentum resumed, following November's 15-year monthly collapse. The metal's recovery reflects renewed confidence in Chinese stimulus and energy transition capex despite broader commodities weakness. This bifurcation—inflation hedge metals rebounding on macro easing—supports infrastructure-heavy equity narratives. <a href="https://www.bloomberg.com/news/articles/2026-12-01/copper-rises-after-posting-biggest-monthly-decline-in-15-years">Source: Bloomberg</a></p>
+<h3>World's Biggest Miners Suffer $500 Billion Hit as AI Boom Expectations Fade</h3>
+<p>The MSCI metals and mining index fell &gt;25% from August peaks as AI capex forecasts contracted and China's stimulus proved insufficient to reignite commodity demand. Vale, Rio Tinto, and BHP all posted significant drawdowns, reflecting the sector's vulnerability to cyclical capex swings. For mining-exposed portfolios, the collapse exposes the commodity cycle risk lurking beneath recent recovery narratives. <a href="https://www.ft.com/content/88753f9b-75e1-4c0f-8950-257f9863c194?syn-25a6b1a6=1">Source: FT</a></p>
+<h3>OpenAI's Fundraising Stumbles; Valuation Cuts and Cash Need Concerns Mount</h3>
+<p>OpenAI has struggled to close its latest funding round even after reducing its asking price and target. Investor skepticism over unit economics, path to profitability, and cash burn—particularly given GPT-4o's marginal improvements—signals that even market-leading AI firms face scrutiny on returns. This tightening discipline could reset VC valuations and force efficiency gains across the sector. <a href="https://www.ft.com/content/8426bab7-6a3a-474b-a900-e9cfc3a79b26?syn-25a6b1a6=1">Source: FT</a></p>
+<h3>Indian Rupee Breaches 92-per-Dollar; Best Month in Eight Years</h3>
+<p>The rupee rallied sharply in November on faster-than-expected GDP growth (5.4% YoY) and foreign inflows, suggesting relative strength in Asian emerging markets despite US rate uncertainty. The RBI is widely expected to hike rates, further supporting the currency. This strength reflects flight-to-quality within Asia and reduced FX volatility for Indian exporters. <a href="https://www.bloomberg.com/news/articles/2026-12-01/rupee-starts-december-with-gains-after-best-month-in-eight-years">Source: Bloomberg</a></p>
+<h3>Moody's Flags $1 Trillion AI Spending Boom, Raises Hyperscaler Debt Risk</h3>
+<p>The Big Five US cloud players plus CoreWeave are forecast to invest &gt;$1 trillion in 2027 on AI capex, forcing elevated leverage and dependency on debt capital markets. Moody's warning underscores that AI infrastructure rollout is systemically credit-intensive, raising bank exposure to technology sector concentration. This debt overhang may constrain dividend buybacks and amplify repricing risk if capex ROI disappoints. <a href="https://www.bloomberg.com/news/articles/2026-11-30/moody-s-sees-1-trillion-ai-spending-boom-raising-lender-risks">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Anthropic Delays AI Model Release by Six Weeks; Advocates Regulatory Intervention</h3>
+<p>CEO Dario Amodei announced a postponement of the next-generation model launch to January 2027 for unspecified safety reviews, then proposed that the US government be empowered to temporarily halt advanced AI development if risks escalate. The move signals both internal caution and strategic positioning ahead of potential federal governance frameworks. It also complicates investor timelines for capability progression and revenue milestones. <a href="https://www.bloomberg.com/news/articles/2026-12-01/anthropic-delays-ai-model-renews-calls-for-safeguards">Source: Bloomberg</a></p>
+<h3>Anthropic Discovers Theoretical Cryptographic Weakness; Post-Quantum Crypto Remains Secure</h3>
+<p>Claude AI identified potential flaws in advanced encryption standards, sparking immediate security concern among global cryptographers. Anthropic clarified that no existing systems face imminent threat and post-quantum cryptography standards remain sound. The discovery underscores the dual-edged nature of AI: capability to uncover vulnerabilities (useful for defense) alongside asymmetric risk of weaponization. <a href="https://www.ft.com/content/525a1f3d-6348-4b15-8f0f-d36919c108e7?syn-25a6b1a6=1">Source: FT</a>; <a href="https://blog.cloudflare.com/pq-is-still-safe/">Source: Cloudflare</a></p>
+<h3>Canada Disables Government Web Service After AI-Assisted Cyber Breach</h3>
+<p>The Canadian government took its export licensing portal offline following a cybersecurity attack leveraging AI-augmented tools to exploit control-system vulnerabilities. The incident signals that AI is now operationalized in offensive cyber operations and forces governments to assume higher baseline threat severity. This accelerates adoption of zero-trust architecture and AI-powered defense, favoring vendors like Cloudflare and CrowdStrike. <a href="https://www.bloomberg.com/news/articles/2026-12-01/canada-took-government-web-service-offline-after-ai-cyber-breach">Source: Bloomberg</a></p>
+<h3>India Plans Early-2027 Launch of Workhorse Rocket After Two Consecutive Failures</h3>
+<p>ISRO aims to restore credibility with a re-flight of its LVM3 heavy-lift vehicle following back-to-back mission losses. Success is critical to India's commercial space ambitions and satellite constellation programs. The retry signals that space-tech venture confidence in Indian infrastructure remains conditionally high despite recent setbacks. <a href="https://www.bloomberg.com/news/articles/2026-12-01/india-eyes-early-2027-launch-of-workhorse-rocket-after-two-fails">Source: Bloomberg</a></p>
+<h3>Amazon Launches Trainium4 Chips to Challenge Nvidia in AI Inference</h3>
+<p>Amazon rolled out custom silicon optimized for large-scale AI model inference, joining AMD, Microsoft, and others in attempting to fragment Nvidia's dominance. Trainium4 targets cost-per-inference parity and power efficiency for hyperscaler workloads, forcing Nvidia to defend margins and lock-in through software ecosystems (CUDA, TensorRT). This commoditization of AI chips will compress gross margins over 18–24 months but expand TAM via price competition. <a href="https://www.bloomberg.com/news/articles/2026-12-01/with-trainium4-chips-amazon-hopes-to-compete-with-nvidia">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Great Chip Bifurcation: Export Controls Are Splintering the Global AI Supply Chain</strong></p>
+<p><strong>The fact:</strong> Malaysia formally asked the US to identify local Nvidia chip importers to enforce Washington's restrictions on advanced semiconductor flows to Southeast Asia. Meanwhile, US officials praised Singapore's "exemplary" export control compliance—signaling that chip geography is now a primary lever in US-China tech competition. The enforcement apparatus is tightening.</p>
+<p><strong>Broader pattern:</strong> Chip export curbs are no longer peripheral tariff noise; they're reshaping where AI infrastructure gets built. Southeast Asian cloud players, Indian startups, and European firms are adapting by: (1) sourcing custom silicon from non-US vendors (AWS Trainium, Alibaba Qwen), (2) localizing model training in restricted zones, and (3) investing in domestic semiconductor fabs. This creates a two-tier global AI economy—one permitted to run cutting-edge Nvidia H100s and one consigned to inferior but compliant alternatives.</p>
+<p><strong>Implication for founders:</strong> If you're building an AI product targeting emerging markets (India, Southeast Asia, Brazil), assume restricted access to US flagship chips. Design your models to run on cost-optimized, locally-sourced silicon from day one. This isn't a temporary compliance problem; it's structural. VCs are beginning to price this into due diligence—companies hedging against chip scarcity gain option value. European deeptech founders should view this as a tailwind for locally-integrated supply chains and a reason to partner with restricted-market governments early.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li>
+<p><strong>"How AI Became the Biggest Threat to Global Finance"</strong> (FT, 2026-12-01) — Essential read on systemic risks from AI-powered trading, operational outsourcing, and model concentration. Directly relevant to macro portfolio construction. <a href="https://www.ft.com/content/2775844a-b8ee-408f-86a4-48e642521202?syn-25a6b1a6=1">Link</a></p>
+</li>
+<li>
+<p><strong>Moody's Ratings: "$1 Trillion AI Spending Boom Raising Lender Risks"</strong> (2026-11-30) — Quantifies hyperscaler capex and debt dependency through 2027. Use as baseline for leveraged exposure assumptions in cloud/semiconductor plays. <a href="https://www.bloomberg.com/news/articles/2026-11-30/moody-s-sees-1-trillion-ai-spending-boom-raising-lender-risks">Link</a></p>
+</li>
+</ul>
+<hr />
+<p><em>Sources: Reuters, Bloomberg, FT, Le Monde, Sifted, FrenchWeb, Le Grand Continent — 24h horizon, Tuesday, December 01 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
