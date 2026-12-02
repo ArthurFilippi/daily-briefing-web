@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul><li><strong>Geopolitical fragmentation is forcing tech sovereignty bets.</strong> Jensen Huang's admission that Nvidia chips reached China despite export controls, combined with Europe's urgent push to reduce Nvidia dependency and India's parliament enlargement coupled with Pakistan–Netflix tensions, reveals a world where supply chains are being weaponised and digital borders redrawn. For a SP500/NASDAQ portfolio heavy in semiconductors and cloud (WPEA, ETZ), this volatility poses near-term regulatory risk but supports long-term demand for US-allied alternatives—expect continued support for homegrown fabless and RISC-V momentum.</li><li><strong>Climate thresholds and succession shocks are reshaping capital allocation in real time.</strong> Global temperatures crossed +2°C for 11 consecutive days (a historic breach), while Warren Buffett's death at 96 and leadership turbulence at Anthropic (delayed training) signal that the next decade will be defined by risk <em>management</em> over growth narrative. This rebalancing—visible in Indonesia's bond inflows, Chinese yield compression, and corporate safety overhauls—favours value and sovereign debt over narrative-driven equities.</li></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>Jensen Huang admits under oath Nvidia chips diverted into China despite denials.</li><li>Global temperature broke +2°C ceiling for 11 days; climate tipping-point fears mount.</li><li>Warren Buffett, Berkshire Hathaway titan, dies at 96; market reflection period begins.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Global Temperatures Cross +2°C Threshold for Historic 11-Day Stretch</h3>
+<p>Between November 19–29, average global temperatures exceeded 2°C above preindustrial levels—a streak with no modern precedent. Scientists warn this marks a psychological and regulatory inflection point, even if temporary. Source: <a href="https://legrandcontinent.eu/fr/2026/12/02/la-terre-vient-de-battre-un-inquietant-record-de-temperature/">Le Grand Continent</a></p>
+<h3>Israel Government Transition Accelerates; Eisenkot Strikes Coalition Deal</h3>
+<p>Former military chief Gadi Eisenkot announced he has secured coalition agreements with parties opposed to Benjamin Netanyahu, with a vote and power transfer possible within days. This marks the first credible threat to Netanyahu's return since his resignation last month. Source: <a href="https://www.nytimes.com/2026/12/01/world/middleeast/eisenkot-coalition-forming-new-government.html">New York Times</a></p>
+<h3>UN Finds Israel "Likely Committed War Crimes" in Lebanon Conflict</h3>
+<p>A United Nations investigation concluded that Israeli operations against Hezbollah may have violated international law, though both sides face accusations of unlawful conduct. Israel has rejected the findings. Source: <a href="https://www.nytimes.com/2026/12/01/world/middleeast/israel-war-crimes-lebanon-un.html">New York Times</a></p>
+<h3>German Intelligence Shields Secrets Ahead of Far-Right Electoral Gains</h3>
+<p>As the AfD (Alternative for Germany) nears power in a state for the first time since 1945, federal spy chiefs are restricting far-right leaders' access to classified material and hardening procedures for obstruction of extremism investigations. Source: <a href="https://www.nytimes.com/2026/12/02/world/europe/germany-afd-spy-secrets.html">New York Times</a></p>
+<h3>France Signals Intent to Use Article 49.3 to Pass Budgets Before Christmas</h3>
+<p>Prime Minister Sébastien Lecornu confirmed readiness to invoke constitutional powers to bypass parliament and pass both state and social security budgets by year-end, aiming to hold the deficit at 5% in 2027 despite economic headwinds. Source: <a href="https://www.lemonde.fr/politique/article/2026/12/02/sebastien-lecornu-pret-a-recourir-au-49-3-pour-faire-passer-les-budgets-de-l-etat-et-de-la-securite-sociale_6817375_823448.html">Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Quandela Raises €130M for Quantum Manufacturing Scale-Up</h3>
+<p>The French quantum computing startup secured a Series C funding round to move beyond prototype delivery (five systems to date) and begin series production of its photonic components, with proof-of-error-correction targeted for 2029. Source: <a href="https://www.frenchweb.fr/quandela-leve-130-millions-d-euros-jusqu-ou-ce-tour-peut-il-l-emmener/900000081">FrenchWeb</a></p>
+<h3>MWM Lands $150M Buyout to Accelerate Acquisition Pace Beyond Music</h3>
+<p>French entertainment software firm MWM closed an LBO backed by Agila Capital, planning to triple its acquisition cadence across digital apps and media properties, building on legacy brands like edjing and SwipeWipe. Source: <a href="https://www.frenchweb.fr/d-edjing-a-swipewipe-mwm-reprend-le-controle-avec-un-lbo-de-150-millions-de-dollars/900000083">FrenchWeb</a></p>
+<h3>Macron Calls for Europe to Reduce Nvidia Dependency; Sovereignty Push Accelerates</h3>
+<p>France's president publicly urged the continent to diminish reliance on Nvidia's export-controlled chips, signalling renewed urgency behind European alternative semiconductor and AI infrastructure initiatives. This echoes earlier calls for strategic autonomy in compute. Source: <a href="https://www.maddyness.com/2026/12/01/emmanuel-macron-appelle-a-reduire-la-dependance-de-leurope-envers-nvidia/">Maddyness</a></p>
+<h3>PickMe Scales to 12,000 Neighbourhood Relay Points; Partners with Amazon</h3>
+<p>French last-mile logistics platform PickMe expanded its network of local collection hubs to 12,000 nodes and secured a supply agreement with Amazon, signalling maturation toward mainstream e-commerce integration. Source: <a href="https://www.frenchweb.fr/breaking-news/avec-12-000-voisins-relais-pickme-change-d-echelle-et-signe-avec-amazon/2736a956-de5a-4a30-b0aa-4072327abd98">FrenchWeb</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Warren Buffett, Berkshire Hathaway Titan, Dies at 96</h3>
+<p>One of history's most influential investors—whose $1.3T+ portfolio shaped markets for six decades—passed away peacefully. Buffett's legacy spans Japanese trading-house investments, BYD's electric vehicle bet, and a philosophy of patient, fundamentals-driven allocation that defined value investing. Source: <a href="https://www.nytimes.com/2026/12/01/business/warren-buffett-dead.html">New York Times</a></p>
+<h3>Jensen Huang Admits Nvidia Chips Were Smuggled to China; Congressional Testimony Shifts Narrative</h3>
+<p>Under oath before Congress, Nvidia's CEO reversed years of denials and acknowledged that advanced AI processors reached China despite US export controls. Congressional Foreign Affairs Committee chair stated Huang demonstrated "wilful blindness." The admission triggers DOJ subpoenas and reshapes US export-control oversight. Source: <a href="https://www.ft.com/content/efe15b29-ac21-474b-aa6a-9f64c636a450?syn-25a6b1a6=1">Financial Times</a></p>
+<h3>Trump's Diesel-Import Deal with Putin Collapses; Last Tanker Changes Course</h3>
+<p>The administration's plan to import Russian diesel to ease inflation faltered as the final shipment diverted course, signalling sanctions compliance and abandonment of the bilateral arrangement. Source: <a href="https://www.ft.com/content/3ddff704-e2ab-4dd4-a8ee-712efb04c567?syn-25a6b1a6=1">Financial Times</a></p>
+<h3>Asian Equities Rally on AI Chip Demand; South Korea's Kospi Extends Winning Streak</h3>
+<p>Seoul's benchmark rose for a fifth consecutive session, driven by gains in Samsung and SK Hynix, as markets priced in sustained global AI infrastructure spending despite export-control uncertainty. Source: <a href="https://www.ft.com/content/07011a99-7278-44a2-b62c-3daa4a31d410">Financial Times</a></p>
+<h3>Indonesia Sovereign Bonds Draw Record Foreign Demand in 18 Months</h3>
+<p>Foreign institutional investors increased holdings of Indonesian government debt at the fastest pace since June 2025, buoyed by elevated yields and central bank efforts to stabilize the rupiah. Source: <a href="https://www.bloomberg.com/news/articles/2026-12-02/indonesia-bonds-draw-most-foreign-demand-in-18-months-on-yields">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>DOJ Subpoenas Nvidia for Help with Chip Smuggling Criminal Probes</h3>
+<p>US Department of Justice authorities escalated criminal investigations into potential diversion of advanced chips to China, issuing subpoenas to Nvidia in recent weeks. This follows Huang's congressional admission and signals multi-front regulatory exposure. Source: <a href="https://www.bloomberg.com/news/articles/2026-12-02/doj-sent-subpoenas-to-nvidia-for-help-in-chip-smuggling-probes">Bloomberg</a></p>
+<h3>Anthropic Delays Next Large Model Training; CEO Proposes Government "Kill Switch"</h3>
+<p>The AI safety firm postponed pre-training of its next flagship model by at least six weeks to strengthen safety protocols. CEO Dario Amodei simultaneously proposed legislation giving US lawmakers authority to halt training of models exceeding specified capability thresholds—a signal that internal risk assessment has tightened. Source: <a href="https://www.frenchweb.fr/anthropic-reporte-l-entrainement-de-son-prochain-modele-et-veut-donner-a-washington-le-pouvoir-de-freiner-la-course-a-l-ia/900000079">FrenchWeb</a></p>
+<h3>AI Shopping Agents Captured Only $20M in Black Friday Sales; Adoption Lags Hype</h3>
+<p>Despite months of venture and media fervor, autonomous AI agents accounted for negligible e-commerce spend during November's peak shopping period, undercutting growth narratives and signalling consumer adoption friction. Source: <a href="https://www.nytimes.com/2026/12/01/technology/ai-agents-black-friday.html">New York Times</a></p>
+<h3>Nvidia Executives Tout Economic Value to Washington While Huang Faces Spying Scandal</h3>
+<p>As the CEO testified before Congress on export-control breaches, Nvidia's deputy leadership held parallel press conferences in Washington promoting the company's $2T+ economic footprint and job creation—a coordinated messaging effort to offset reputational damage. Source: <a href="https://www.bloomberg.com/news/articles/2026-12-02/nvidia-extols-its-economic-value-while-ceo-testifies-to-congress">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Export-Control Paradox: How Nvidia Became a Geopolitical Flashpoint</strong></p>
+<p>Jensen Huang's admission that Nvidia chips reached China despite US export restrictions represents a watershed moment for how advanced technology is governed. For years, the company maintained strict compliance narratives while industry observers questioned the feasibility of preventing sophisticated actors from rerouting restricted goods through intermediaries. Huang's testimony—delivered after nearly 12 hours of questioning—confirmed that Nvidia had material knowledge of diversion risks yet chose business continuity over regulatory alignment.</p>
+<p>This revelation exposes a structural asymmetry: US export controls assume technology companies will self-police, but competitive pressure and customer relationships incentivize circumvention. The parallel push by Macron, Anthropic's leadership, and India's parliament (via women's quota expansion in a broader sovereignty context) suggests that the next five years will fragment into competing tech stacks—American-aligned, European-sovereign, and Asia-regional. </p>
+<p>For founders building in deeptech (quantum, semiconductors, AI safety), this fracturing is simultaneously threat and opportunity. Threat: access to US-controlled components will narrow, forcing redundancy and cost. Opportunity: governments will fund non-US alternatives aggressively. The winners will be those who can design supply chains with <em>anticipatory</em> geography—building for fragmentation before it solidifies.</p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong><a href="https://www.nytimes.com/2026/12/02/technology/nvidia-huang-china-warning-signs.html">Nvidia's China Smuggling Timeline &amp; Export-Control Mechanics</a></strong> — NYT investigation into how Huang and his team ignored warning signs, with technical detail on chip rerouting methods.</li>
+<li><strong><a href="https://www.bloomberg.com/news/articles/2026-12-01/ex-anthropic-staffer-criticizes-company-for-accelerating-ai-race">Anthropic's Safety Bet: Delayed Training as Market Signal</a></strong> — Bloomberg's profile of internal tensions at Anthropic between racing and safety, with ex-staffer pushback.</li>
+<li><strong><a href="https://www.ft.com/content/b3cf3554-02f6-4ce2-9e3b-2705d1a4ff60?syn-25a6b1a6=1">Warren Buffett's Invisible Hand: Japan, BYD, and the Long Game</a></strong> — FT retrospective on Buffett's under-appreciated bets in Asia that reshaped markets.</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Wednesday, December 02 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
