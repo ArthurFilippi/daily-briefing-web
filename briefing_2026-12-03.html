@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Defense spending and geopolitical instability are reshaping capital allocation globally.</strong> Russian military losses have doubled year-on-year with minimal territorial gains, signaling exhaustion of offensive capability—yet drone strikes on Kyiv intensify, targeting diplomatic infrastructure to psychologically fracture allied support. Simultaneously, US lawmakers are fracturing Nvidia's credibility through national-security hearings on chip diversion, while Kaja Kallas (EU Commission VP) is hardening rhetoric on Russian accountability. This cluster reveals a shift: Western capitals are moving from deterrence messaging to kinetic pressure, while simultaneously weaponizing corporate credibility as a foreign-policy tool. For a SP500/NASDAQ-heavy portfolio tilted toward defense contractors and semiconductor leaders, this creates divergent signals—geopolitical risk premiums may persist, but regulatory overhang on chip makers could dampen near-term valuations.</p>
+</li>
+<li>
+<p><strong>European tech infrastructure faces existential capacity and talent constraints, forcing consolidation and relocations.</strong> French deeptech shows serial mortality (Enchanted Tools liquidation, Qubit Pharmaceuticals bankruptcy, Invers distress) amid simultaneous data-center hyperscaling that will consume 10–15% of France's electricity surplus. Meanwhile, Stellantis is negotiating with Chinese automakers to co-occupy German factory capacity, and robotics startups report systematic exclusion from capital markets. This pattern reveals Europe's infrastructure paradox: investment in AI/data-center backbone is outpacing founder ecosystems and energy resilience. The implication: European founders betting on domestically-scaled deeptech face a 24–36 month window before either capital returns to US/Asia or regulatory intervention forces energy rationing that halts data-center construction.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Russian Army losses doubled year-on-year; territorial gains near zero.
+- Nvidia's general counsel contradicted CEO to Congress on misconduct details.
+- French deeptech firms collapse as data-center capacity race accelerates.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Russian Military Losses Doubled; Territorial Gains Stalled</h3>
+<p>Russian Army casualties have doubled in twelve months (Jan 2025–Nov 2026), while monthly territorial variation has turned negative—indicating a structural collapse in offensive momentum despite sustained kinetic intensity. The correlation between casualty rates and territorial control has inverted, suggesting Moscow is expending manpower for symbolism rather than strategic gain. [Source: <em>Le Grand Continent</em>, legrandcontinent.eu]</p>
+<h3>Moscow Targets Kyiv Diplomatic Quarter in Psychological Campaign</h3>
+<p>A Russian drone strike on December 2 damaged the German embassy compound in central Kyiv—the third embassy hit in 15 days—killing 25 civilians and striking the Opera district. President Zelensky characterized the strikes as deliberate terror aimed at fracturing Western political will as European capitals debate whether Ukraine's defense cost justifies continued military aid. [Source: BBC, bbc.co.uk]</p>
+<h3>US Secretary of State Warns NATO Allies of Spillover Risk</h3>
+<p>Secretary Rubio told a NATO summit in Brussels that hostile actions risk spreading beyond Ukraine into allied territory, amplifying concern among member states about Russian aggression extending into Baltics or Poland. The warning arrives amid accelerating drone strikes on Ukrainian civilian infrastructure and signals Washington's shift from reassurance to active contingency planning. [Source: BBC, bbc.co.uk]</p>
+<h3>US Supreme Court Hears Arguments on AR-15 Assault-Rifle Bans</h3>
+<p>The Court is reviewing constitutional challenges (backed by pro-gun groups and White House allies) to state-level bans on semi-automatic rifles used in mass shootings. The justices' apparent division signals a potential narrowing of gun-control authority at the federal level, complicating Democratic messaging on public safety. [Source: <em>Le Monde</em>, lemonde.fr]</p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Eight European Industrial Giants Commit to AI Acceleration, Including Mistral</h3>
+<p>A consortium of European firms—Mistral among them—announced coordinated investment in AI infrastructure and applications to "win the race for AI dominance." The alliance signals European capital's recognition that standalone startups lack scale to compete with US/Chinese incumbents, pushing toward ecosystem consolidation. [Source: Maddyness, maddyness.com]</p>
+<h3>Thermosphr Raises €9M for AI-Driven Building Energy Control</h3>
+<p>The deeptech firm secured funding to accelerate energy-management automation in commercial buildings using machine learning. The raise underscores persistent investor appetite for climate-tech solutions, despite broader European deeptech mortality. [Source: Maddyness, maddyness.com]</p>
+<h3>Tolergyx Raises €8M for Peanut Allergy Immunotherapy Development</h3>
+<p>The biotech firm is advancing a treatment targeting IgE-mediated peanut allergies—a large unmet clinical need. The capital round reflects renewed biotech investor confidence after a 2024–2025 downturn. [Source: Maddyness, maddyness.com]</p>
+<h3>Enchanted Tools Declares Judicial Liquidation; Seeks Buyer for Mirokaï Robotics</h3>
+<p>The robotics firm, which developed human-scale collaborative robots, has entered formal insolvency proceedings and is searching for an acquirer. The collapse exemplifies European robotics' structural disadvantage: insufficient venture capital, high manufacturing costs, and limited access to AI-training data relative to Asian/US competitors. [Source: FrenchWeb, frenchweb.fr]</p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Goldman Sachs: Global M&amp;A on Track for Record Year at $5.4 Trillion</h3>
+<p>Through November, global M&amp;A deal volume reached $5.4 trillion—approximately 20% above the same 2025 period—signaling sustained appetite for consolidation despite geopolitical and macro uncertainty. The momentum reflects both strategic buyers executing transformative deals and financial sponsors deploying dry powder accumulated during 2024–2025 capital constraints. [Source: Bloomberg, bloomberg.com]</p>
+<h3>Arm CEO Clinches Pay Package Worth Hundreds of Millions After Nvidia Overtures</h3>
+<p>Rene Haas negotiated a compensation deal that positions him among the highest-paid US CEOs, reportedly driven by competitive bidding after Nvidia approached him regarding potential acquisition or strategic partnership. The package signals capital markets' willingness to retain critical semiconductor talent despite geopolitical uncertainty around chip-export restrictions. [Source: FT, ft.com]</p>
+<h3>70% of EU Electric Vehicles Would Fail "Made in Europe" Subsidy Test</h3>
+<p>A European carmakers' association study found that the vast majority of EVs sold in the EU fail compliance with bloc rules requiring local value-add thresholds, forcing manufacturers to either absorb subsidy ineligibility costs or accelerate supply-chain reshoring. The finding reveals a structural mismatch between EU climate ambitions and manufacturing capacity. [Source: FT, ft.com]</p>
+<h3>Berkshire Hathaway Foundations Face $8 Billion Annual Charitable Giveaway</h3>
+<p>Warren Buffett bequeathed Berkshire shares valued at $163 billion to four foundations, triggering mandatory annual payout obligations of approximately $8 billion—transforming the scale of US philanthropic capital deployment. The bequest creates a 15–20 year deployment window for climate, poverty reduction, and global-health initiatives. [Source: FT, ft.com]</p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Nvidia CEO Huang and General Counsel Teter Give Contradicting Testimony to Congress</h3>
+<p>During congressional hearings on chip-export control enforcement and alleged diversion of restricted semiconductors to China via Singapore intermediaries, Nvidia's general counsel Tim Teter provided testimony that contradicted CEO Jensen Huang's earlier statements on key governance issues—including Teter's own reservations about Huang's CEO return and details of an alleged Chinese intelligence operative (Alice Huang) requesting employment. The discord amplifies lawmaker concerns about Nvidia's compliance culture and national-security controls. [Source: Bloomberg &amp; <em>NYT</em>, bloomberg.com / nytimes.com]</p>
+<h3>$3.1 Billion Nvidia-Backed AI Chip Loan Stalls Despite Collateral Backstop</h3>
+<p>A major financing vehicle structured to monetize Nvidia GPU shipments through third-party lenders has encountered roadblocks in syndication, indicating lender hesitancy despite Nvidia's risk guarantees—likely driven by regulatory scrutiny of Nvidia's market dominance and export-control uncertainty. The delay signals capital-markets skepticism about downstream demand sustainability in regulated markets. [Source: Bloomberg, bloomberg.com]</p>
+<h3>OpenAI Reverses Cursor Cutoff After New Deal with SpaceX</h3>
+<p>OpenAI opted not to terminate API access for the Cursor coding assistant after securing a commercial arrangement with SpaceX, despite documented tensions between Elon Musk and OpenAI leadership. The reversal signals pragmatic capital preservation over public confrontation and suggests OpenAI's dependency on enterprise partnerships to sustain valuation growth. [Source: TechCrunch, techcrunch.com]</p>
+<h3>Post-Quantum Cryptography Alliance Announced by OpenAI, Tech Giants</h3>
+<p>Major technology firms issued a joint statement committing to migrate infrastructure to post-quantum cryptographic standards—a multi-year effort to harden systems against future quantum-computing threats. The coordination signals industry recognition that sovereign powers will weaponize quantum advances for surveillance, forcing defensive standardization. [Source: Hacker News / OpenAI, hnrss.org]</p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Chip-Diversion Scandal Is Reshaping Who Controls US Tech Geopolitics</strong></p>
+<p><strong>1/ The fact:</strong> Nvidia's general counsel Tim Teter told Congress that he had reservations about CEO Jensen Huang's return to the company—and that an alleged Chinese intelligence operative (using the name "Alice Huang") who had been romantically involved with Jensen Huang had requested employment at the firm. Teter also testified that he had concerns about Huang's handling of compliance issues. This testimony directly contradicted Huang's own Congressional statements and has prompted US lawmakers to characterize Nvidia's leadership as either negligent or complicit in export-control violations.</p>
+<p><strong>2/ Broader pattern:</strong> The discord between Huang and Teter reveals a governance crisis at the world's most critical semiconductor company. When a general counsel's testimony to Congress contradicts the CEO's under oath, it signals either a breakdown in internal controls, deliberate miscommunication, or deliberate obfuscation. The fact that this unfolded publicly—and was highlighted by House lawmakers as evidence of Nvidia's "disregard for national security"—indicates Washington has shifted from regulatory scrutiny to institutional distrust. Simultaneously, Nvidia's stock continues to trade at elevated multiples, suggesting capital markets are treating the scandal as a temporary reputational overhang rather than a systemic business threat.</p>
+<p><strong>3/ Implication for entrepreneurs:</strong> European deeptech founders should read this as a warning about regulatory capture in asymmetric power dynamics. Nvidia's size and criticality to US defense doctrine gave it leverage to withstand Congressional pressure that would have toppled a smaller firm. For French/European founders scaling into AI infrastructure, the lesson is stark: regulatory credibility with governments (particularly on export controls, data localization, and foreign-investment thresholds) will become a core business asset. Founders who fail to build this credibility early—by embedding compliance and governance rigor into cap tables and board compositions—will face either forced asset sales to compliant acquirers or exclusion from regulated markets. The window to establish "trusted EU vendor" status is 18–24 months before European governments impose mandatory board-level security vetting on all critical tech infrastructure deals.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong>Le Grand Continent:</strong> Russian military attrition vs. territorial stagnation analysis (legrandcontinent.eu) — essential for understanding why Moscow is escalating civilian targeting despite military exhaustion.</li>
+<li><strong>Bloomberg M&amp;A Trends:</strong> Goldman Sachs' year-end M&amp;A forecast ($5.4T through November) — context for anticipated consolidation in European deeptech and semiconductor supply chains.</li>
+<li><strong>Congressional Nvidia Testimony:</strong> Full transcript and lawmaker statements on chip diversion and governance failures — foundational document for understanding Washington's shift toward tech-company accountability as foreign policy.</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Thursday, December 03 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>

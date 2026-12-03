@@ -79,83 +79,96 @@ body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);heigh
   <div class="date" id="briefing-date"></div>
   <h1>Daily Briefing</h1>
   <div class="trends-label">📊 Macro trends</div>
-  <ul><li><strong>Geopolitical fragmentation is forcing tech sovereignty bets.</strong> Jensen Huang's admission that Nvidia chips reached China despite export controls, combined with Europe's urgent push to reduce Nvidia dependency and India's parliament enlargement coupled with Pakistan–Netflix tensions, reveals a world where supply chains are being weaponised and digital borders redrawn. For a SP500/NASDAQ portfolio heavy in semiconductors and cloud (WPEA, ETZ), this volatility poses near-term regulatory risk but supports long-term demand for US-allied alternatives—expect continued support for homegrown fabless and RISC-V momentum.</li><li><strong>Climate thresholds and succession shocks are reshaping capital allocation in real time.</strong> Global temperatures crossed +2°C for 11 consecutive days (a historic breach), while Warren Buffett's death at 96 and leadership turbulence at Anthropic (delayed training) signal that the next decade will be defined by risk <em>management</em> over growth narrative. This rebalancing—visible in Indonesia's bond inflows, Chinese yield compression, and corporate safety overhauls—favours value and sovereign debt over narrative-driven equities.</li></ul>
+  <ul></ul>
   <div class="stories-label">🗞 Top stories</div>
-  <ul><li>Jensen Huang admits under oath Nvidia chips diverted into China despite denials.</li><li>Global temperature broke +2°C ceiling for 11 days; climate tipping-point fears mount.</li><li>Warren Buffett, Berkshire Hathaway titan, dies at 96; market reflection period begins.</li></ul>
+  <ul></ul>
 </div>
 <script>
   document.getElementById('briefing-date').textContent =
     new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
 </script>
 <div class="slide" id="slide-1">
-  <div class="slide-header">🌍 Geopolitics & Policy</div>
-  <h3>Global Temperatures Cross +2°C Threshold for Historic 11-Day Stretch</h3>
-<p>Between November 19–29, average global temperatures exceeded 2°C above preindustrial levels—a streak with no modern precedent. Scientists warn this marks a psychological and regulatory inflection point, even if temporary. Source: <a href="https://legrandcontinent.eu/fr/2026/12/02/la-terre-vient-de-battre-un-inquietant-record-de-temperature/">Le Grand Continent</a></p>
-<h3>Israel Government Transition Accelerates; Eisenkot Strikes Coalition Deal</h3>
-<p>Former military chief Gadi Eisenkot announced he has secured coalition agreements with parties opposed to Benjamin Netanyahu, with a vote and power transfer possible within days. This marks the first credible threat to Netanyahu's return since his resignation last month. Source: <a href="https://www.nytimes.com/2026/12/01/world/middleeast/eisenkot-coalition-forming-new-government.html">New York Times</a></p>
-<h3>UN Finds Israel "Likely Committed War Crimes" in Lebanon Conflict</h3>
-<p>A United Nations investigation concluded that Israeli operations against Hezbollah may have violated international law, though both sides face accusations of unlawful conduct. Israel has rejected the findings. Source: <a href="https://www.nytimes.com/2026/12/01/world/middleeast/israel-war-crimes-lebanon-un.html">New York Times</a></p>
-<h3>German Intelligence Shields Secrets Ahead of Far-Right Electoral Gains</h3>
-<p>As the AfD (Alternative for Germany) nears power in a state for the first time since 1945, federal spy chiefs are restricting far-right leaders' access to classified material and hardening procedures for obstruction of extremism investigations. Source: <a href="https://www.nytimes.com/2026/12/02/world/europe/germany-afd-spy-secrets.html">New York Times</a></p>
-<h3>France Signals Intent to Use Article 49.3 to Pass Budgets Before Christmas</h3>
-<p>Prime Minister Sébastien Lecornu confirmed readiness to invoke constitutional powers to bypass parliament and pass both state and social security budgets by year-end, aiming to hold the deficit at 5% in 2027 despite economic headwinds. Source: <a href="https://www.lemonde.fr/politique/article/2026/12/02/sebastien-lecornu-pret-a-recourir-au-49-3-pour-faire-passer-les-budgets-de-l-etat-et-de-la-securite-sociale_6817375_823448.html">Le Monde</a></p>
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Defense spending and geopolitical instability are reshaping capital allocation globally.</strong> Russian military losses have doubled year-on-year with minimal territorial gains, signaling exhaustion of offensive capability—yet drone strikes on Kyiv intensify, targeting diplomatic infrastructure to psychologically fracture allied support. Simultaneously, US lawmakers are fracturing Nvidia's credibility through national-security hearings on chip diversion, while Kaja Kallas (EU Commission VP) is hardening rhetoric on Russian accountability. This cluster reveals a shift: Western capitals are moving from deterrence messaging to kinetic pressure, while simultaneously weaponizing corporate credibility as a foreign-policy tool. For a SP500/NASDAQ-heavy portfolio tilted toward defense contractors and semiconductor leaders, this creates divergent signals—geopolitical risk premiums may persist, but regulatory overhang on chip makers could dampen near-term valuations.</p>
+</li>
+<li>
+<p><strong>European tech infrastructure faces existential capacity and talent constraints, forcing consolidation and relocations.</strong> French deeptech shows serial mortality (Enchanted Tools liquidation, Qubit Pharmaceuticals bankruptcy, Invers distress) amid simultaneous data-center hyperscaling that will consume 10–15% of France's electricity surplus. Meanwhile, Stellantis is negotiating with Chinese automakers to co-occupy German factory capacity, and robotics startups report systematic exclusion from capital markets. This pattern reveals Europe's infrastructure paradox: investment in AI/data-center backbone is outpacing founder ecosystems and energy resilience. The implication: European founders betting on domestically-scaled deeptech face a 24–36 month window before either capital returns to US/Asia or regulatory intervention forces energy rationing that halts data-center construction.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Russian Army losses doubled year-on-year; territorial gains near zero.
+- Nvidia's general counsel contradicted CEO to Congress on misconduct details.
+- French deeptech firms collapse as data-center capacity race accelerates.</p>
 <hr />
 </div>
 <div class="slide" id="slide-2">
-  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
-  <h3>Quandela Raises €130M for Quantum Manufacturing Scale-Up</h3>
-<p>The French quantum computing startup secured a Series C funding round to move beyond prototype delivery (five systems to date) and begin series production of its photonic components, with proof-of-error-correction targeted for 2029. Source: <a href="https://www.frenchweb.fr/quandela-leve-130-millions-d-euros-jusqu-ou-ce-tour-peut-il-l-emmener/900000081">FrenchWeb</a></p>
-<h3>MWM Lands $150M Buyout to Accelerate Acquisition Pace Beyond Music</h3>
-<p>French entertainment software firm MWM closed an LBO backed by Agila Capital, planning to triple its acquisition cadence across digital apps and media properties, building on legacy brands like edjing and SwipeWipe. Source: <a href="https://www.frenchweb.fr/d-edjing-a-swipewipe-mwm-reprend-le-controle-avec-un-lbo-de-150-millions-de-dollars/900000083">FrenchWeb</a></p>
-<h3>Macron Calls for Europe to Reduce Nvidia Dependency; Sovereignty Push Accelerates</h3>
-<p>France's president publicly urged the continent to diminish reliance on Nvidia's export-controlled chips, signalling renewed urgency behind European alternative semiconductor and AI infrastructure initiatives. This echoes earlier calls for strategic autonomy in compute. Source: <a href="https://www.maddyness.com/2026/12/01/emmanuel-macron-appelle-a-reduire-la-dependance-de-leurope-envers-nvidia/">Maddyness</a></p>
-<h3>PickMe Scales to 12,000 Neighbourhood Relay Points; Partners with Amazon</h3>
-<p>French last-mile logistics platform PickMe expanded its network of local collection hubs to 12,000 nodes and secured a supply agreement with Amazon, signalling maturation toward mainstream e-commerce integration. Source: <a href="https://www.frenchweb.fr/breaking-news/avec-12-000-voisins-relais-pickme-change-d-echelle-et-signe-avec-amazon/2736a956-de5a-4a30-b0aa-4072327abd98">FrenchWeb</a></p>
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Russian Military Losses Doubled; Territorial Gains Stalled</h3>
+<p>Russian Army casualties have doubled in twelve months (Jan 2025–Nov 2026), while monthly territorial variation has turned negative—indicating a structural collapse in offensive momentum despite sustained kinetic intensity. The correlation between casualty rates and territorial control has inverted, suggesting Moscow is expending manpower for symbolism rather than strategic gain. [Source: <em>Le Grand Continent</em>, legrandcontinent.eu]</p>
+<h3>Moscow Targets Kyiv Diplomatic Quarter in Psychological Campaign</h3>
+<p>A Russian drone strike on December 2 damaged the German embassy compound in central Kyiv—the third embassy hit in 15 days—killing 25 civilians and striking the Opera district. President Zelensky characterized the strikes as deliberate terror aimed at fracturing Western political will as European capitals debate whether Ukraine's defense cost justifies continued military aid. [Source: BBC, bbc.co.uk]</p>
+<h3>US Secretary of State Warns NATO Allies of Spillover Risk</h3>
+<p>Secretary Rubio told a NATO summit in Brussels that hostile actions risk spreading beyond Ukraine into allied territory, amplifying concern among member states about Russian aggression extending into Baltics or Poland. The warning arrives amid accelerating drone strikes on Ukrainian civilian infrastructure and signals Washington's shift from reassurance to active contingency planning. [Source: BBC, bbc.co.uk]</p>
+<h3>US Supreme Court Hears Arguments on AR-15 Assault-Rifle Bans</h3>
+<p>The Court is reviewing constitutional challenges (backed by pro-gun groups and White House allies) to state-level bans on semi-automatic rifles used in mass shootings. The justices' apparent division signals a potential narrowing of gun-control authority at the federal level, complicating Democratic messaging on public safety. [Source: <em>Le Monde</em>, lemonde.fr]</p>
 <hr />
 </div>
 <div class="slide" id="slide-3">
-  <div class="slide-header">💼 Business & Finance</div>
-  <h3>Warren Buffett, Berkshire Hathaway Titan, Dies at 96</h3>
-<p>One of history's most influential investors—whose $1.3T+ portfolio shaped markets for six decades—passed away peacefully. Buffett's legacy spans Japanese trading-house investments, BYD's electric vehicle bet, and a philosophy of patient, fundamentals-driven allocation that defined value investing. Source: <a href="https://www.nytimes.com/2026/12/01/business/warren-buffett-dead.html">New York Times</a></p>
-<h3>Jensen Huang Admits Nvidia Chips Were Smuggled to China; Congressional Testimony Shifts Narrative</h3>
-<p>Under oath before Congress, Nvidia's CEO reversed years of denials and acknowledged that advanced AI processors reached China despite US export controls. Congressional Foreign Affairs Committee chair stated Huang demonstrated "wilful blindness." The admission triggers DOJ subpoenas and reshapes US export-control oversight. Source: <a href="https://www.ft.com/content/efe15b29-ac21-474b-aa6a-9f64c636a450?syn-25a6b1a6=1">Financial Times</a></p>
-<h3>Trump's Diesel-Import Deal with Putin Collapses; Last Tanker Changes Course</h3>
-<p>The administration's plan to import Russian diesel to ease inflation faltered as the final shipment diverted course, signalling sanctions compliance and abandonment of the bilateral arrangement. Source: <a href="https://www.ft.com/content/3ddff704-e2ab-4dd4-a8ee-712efb04c567?syn-25a6b1a6=1">Financial Times</a></p>
-<h3>Asian Equities Rally on AI Chip Demand; South Korea's Kospi Extends Winning Streak</h3>
-<p>Seoul's benchmark rose for a fifth consecutive session, driven by gains in Samsung and SK Hynix, as markets priced in sustained global AI infrastructure spending despite export-control uncertainty. Source: <a href="https://www.ft.com/content/07011a99-7278-44a2-b62c-3daa4a31d410">Financial Times</a></p>
-<h3>Indonesia Sovereign Bonds Draw Record Foreign Demand in 18 Months</h3>
-<p>Foreign institutional investors increased holdings of Indonesian government debt at the fastest pace since June 2025, buoyed by elevated yields and central bank efforts to stabilize the rupiah. Source: <a href="https://www.bloomberg.com/news/articles/2026-12-02/indonesia-bonds-draw-most-foreign-demand-in-18-months-on-yields">Bloomberg</a></p>
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Eight European Industrial Giants Commit to AI Acceleration, Including Mistral</h3>
+<p>A consortium of European firms—Mistral among them—announced coordinated investment in AI infrastructure and applications to "win the race for AI dominance." The alliance signals European capital's recognition that standalone startups lack scale to compete with US/Chinese incumbents, pushing toward ecosystem consolidation. [Source: Maddyness, maddyness.com]</p>
+<h3>Thermosphr Raises €9M for AI-Driven Building Energy Control</h3>
+<p>The deeptech firm secured funding to accelerate energy-management automation in commercial buildings using machine learning. The raise underscores persistent investor appetite for climate-tech solutions, despite broader European deeptech mortality. [Source: Maddyness, maddyness.com]</p>
+<h3>Tolergyx Raises €8M for Peanut Allergy Immunotherapy Development</h3>
+<p>The biotech firm is advancing a treatment targeting IgE-mediated peanut allergies—a large unmet clinical need. The capital round reflects renewed biotech investor confidence after a 2024–2025 downturn. [Source: Maddyness, maddyness.com]</p>
+<h3>Enchanted Tools Declares Judicial Liquidation; Seeks Buyer for Mirokaï Robotics</h3>
+<p>The robotics firm, which developed human-scale collaborative robots, has entered formal insolvency proceedings and is searching for an acquirer. The collapse exemplifies European robotics' structural disadvantage: insufficient venture capital, high manufacturing costs, and limited access to AI-training data relative to Asian/US competitors. [Source: FrenchWeb, frenchweb.fr]</p>
 <hr />
 </div>
 <div class="slide" id="slide-4">
-  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
-  <h3>DOJ Subpoenas Nvidia for Help with Chip Smuggling Criminal Probes</h3>
-<p>US Department of Justice authorities escalated criminal investigations into potential diversion of advanced chips to China, issuing subpoenas to Nvidia in recent weeks. This follows Huang's congressional admission and signals multi-front regulatory exposure. Source: <a href="https://www.bloomberg.com/news/articles/2026-12-02/doj-sent-subpoenas-to-nvidia-for-help-in-chip-smuggling-probes">Bloomberg</a></p>
-<h3>Anthropic Delays Next Large Model Training; CEO Proposes Government "Kill Switch"</h3>
-<p>The AI safety firm postponed pre-training of its next flagship model by at least six weeks to strengthen safety protocols. CEO Dario Amodei simultaneously proposed legislation giving US lawmakers authority to halt training of models exceeding specified capability thresholds—a signal that internal risk assessment has tightened. Source: <a href="https://www.frenchweb.fr/anthropic-reporte-l-entrainement-de-son-prochain-modele-et-veut-donner-a-washington-le-pouvoir-de-freiner-la-course-a-l-ia/900000079">FrenchWeb</a></p>
-<h3>AI Shopping Agents Captured Only $20M in Black Friday Sales; Adoption Lags Hype</h3>
-<p>Despite months of venture and media fervor, autonomous AI agents accounted for negligible e-commerce spend during November's peak shopping period, undercutting growth narratives and signalling consumer adoption friction. Source: <a href="https://www.nytimes.com/2026/12/01/technology/ai-agents-black-friday.html">New York Times</a></p>
-<h3>Nvidia Executives Tout Economic Value to Washington While Huang Faces Spying Scandal</h3>
-<p>As the CEO testified before Congress on export-control breaches, Nvidia's deputy leadership held parallel press conferences in Washington promoting the company's $2T+ economic footprint and job creation—a coordinated messaging effort to offset reputational damage. Source: <a href="https://www.bloomberg.com/news/articles/2026-12-02/nvidia-extols-its-economic-value-while-ceo-testifies-to-congress">Bloomberg</a></p>
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Goldman Sachs: Global M&amp;A on Track for Record Year at $5.4 Trillion</h3>
+<p>Through November, global M&amp;A deal volume reached $5.4 trillion—approximately 20% above the same 2025 period—signaling sustained appetite for consolidation despite geopolitical and macro uncertainty. The momentum reflects both strategic buyers executing transformative deals and financial sponsors deploying dry powder accumulated during 2024–2025 capital constraints. [Source: Bloomberg, bloomberg.com]</p>
+<h3>Arm CEO Clinches Pay Package Worth Hundreds of Millions After Nvidia Overtures</h3>
+<p>Rene Haas negotiated a compensation deal that positions him among the highest-paid US CEOs, reportedly driven by competitive bidding after Nvidia approached him regarding potential acquisition or strategic partnership. The package signals capital markets' willingness to retain critical semiconductor talent despite geopolitical uncertainty around chip-export restrictions. [Source: FT, ft.com]</p>
+<h3>70% of EU Electric Vehicles Would Fail "Made in Europe" Subsidy Test</h3>
+<p>A European carmakers' association study found that the vast majority of EVs sold in the EU fail compliance with bloc rules requiring local value-add thresholds, forcing manufacturers to either absorb subsidy ineligibility costs or accelerate supply-chain reshoring. The finding reveals a structural mismatch between EU climate ambitions and manufacturing capacity. [Source: FT, ft.com]</p>
+<h3>Berkshire Hathaway Foundations Face $8 Billion Annual Charitable Giveaway</h3>
+<p>Warren Buffett bequeathed Berkshire shares valued at $163 billion to four foundations, triggering mandatory annual payout obligations of approximately $8 billion—transforming the scale of US philanthropic capital deployment. The bequest creates a 15–20 year deployment window for climate, poverty reduction, and global-health initiatives. [Source: FT, ft.com]</p>
 <hr />
 </div>
 <div class="slide" id="slide-5">
-  <div class="slide-header">🔍 Signal of the Day</div>
-  <p><strong>The Export-Control Paradox: How Nvidia Became a Geopolitical Flashpoint</strong></p>
-<p>Jensen Huang's admission that Nvidia chips reached China despite US export restrictions represents a watershed moment for how advanced technology is governed. For years, the company maintained strict compliance narratives while industry observers questioned the feasibility of preventing sophisticated actors from rerouting restricted goods through intermediaries. Huang's testimony—delivered after nearly 12 hours of questioning—confirmed that Nvidia had material knowledge of diversion risks yet chose business continuity over regulatory alignment.</p>
-<p>This revelation exposes a structural asymmetry: US export controls assume technology companies will self-police, but competitive pressure and customer relationships incentivize circumvention. The parallel push by Macron, Anthropic's leadership, and India's parliament (via women's quota expansion in a broader sovereignty context) suggests that the next five years will fragment into competing tech stacks—American-aligned, European-sovereign, and Asia-regional. </p>
-<p>For founders building in deeptech (quantum, semiconductors, AI safety), this fracturing is simultaneously threat and opportunity. Threat: access to US-controlled components will narrow, forcing redundancy and cost. Opportunity: governments will fund non-US alternatives aggressively. The winners will be those who can design supply chains with <em>anticipatory</em> geography—building for fragmentation before it solidifies.</p>
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Nvidia CEO Huang and General Counsel Teter Give Contradicting Testimony to Congress</h3>
+<p>During congressional hearings on chip-export control enforcement and alleged diversion of restricted semiconductors to China via Singapore intermediaries, Nvidia's general counsel Tim Teter provided testimony that contradicted CEO Jensen Huang's earlier statements on key governance issues—including Teter's own reservations about Huang's CEO return and details of an alleged Chinese intelligence operative (Alice Huang) requesting employment. The discord amplifies lawmaker concerns about Nvidia's compliance culture and national-security controls. [Source: Bloomberg &amp; <em>NYT</em>, bloomberg.com / nytimes.com]</p>
+<h3>$3.1 Billion Nvidia-Backed AI Chip Loan Stalls Despite Collateral Backstop</h3>
+<p>A major financing vehicle structured to monetize Nvidia GPU shipments through third-party lenders has encountered roadblocks in syndication, indicating lender hesitancy despite Nvidia's risk guarantees—likely driven by regulatory scrutiny of Nvidia's market dominance and export-control uncertainty. The delay signals capital-markets skepticism about downstream demand sustainability in regulated markets. [Source: Bloomberg, bloomberg.com]</p>
+<h3>OpenAI Reverses Cursor Cutoff After New Deal with SpaceX</h3>
+<p>OpenAI opted not to terminate API access for the Cursor coding assistant after securing a commercial arrangement with SpaceX, despite documented tensions between Elon Musk and OpenAI leadership. The reversal signals pragmatic capital preservation over public confrontation and suggests OpenAI's dependency on enterprise partnerships to sustain valuation growth. [Source: TechCrunch, techcrunch.com]</p>
+<h3>Post-Quantum Cryptography Alliance Announced by OpenAI, Tech Giants</h3>
+<p>Major technology firms issued a joint statement committing to migrate infrastructure to post-quantum cryptographic standards—a multi-year effort to harden systems against future quantum-computing threats. The coordination signals industry recognition that sovereign powers will weaponize quantum advances for surveillance, forcing defensive standardization. [Source: Hacker News / OpenAI, hnrss.org]</p>
 <hr />
 </div>
 <div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Chip-Diversion Scandal Is Reshaping Who Controls US Tech Geopolitics</strong></p>
+<p><strong>1/ The fact:</strong> Nvidia's general counsel Tim Teter told Congress that he had reservations about CEO Jensen Huang's return to the company—and that an alleged Chinese intelligence operative (using the name "Alice Huang") who had been romantically involved with Jensen Huang had requested employment at the firm. Teter also testified that he had concerns about Huang's handling of compliance issues. This testimony directly contradicted Huang's own Congressional statements and has prompted US lawmakers to characterize Nvidia's leadership as either negligent or complicit in export-control violations.</p>
+<p><strong>2/ Broader pattern:</strong> The discord between Huang and Teter reveals a governance crisis at the world's most critical semiconductor company. When a general counsel's testimony to Congress contradicts the CEO's under oath, it signals either a breakdown in internal controls, deliberate miscommunication, or deliberate obfuscation. The fact that this unfolded publicly—and was highlighted by House lawmakers as evidence of Nvidia's "disregard for national security"—indicates Washington has shifted from regulatory scrutiny to institutional distrust. Simultaneously, Nvidia's stock continues to trade at elevated multiples, suggesting capital markets are treating the scandal as a temporary reputational overhang rather than a systemic business threat.</p>
+<p><strong>3/ Implication for entrepreneurs:</strong> European deeptech founders should read this as a warning about regulatory capture in asymmetric power dynamics. Nvidia's size and criticality to US defense doctrine gave it leverage to withstand Congressional pressure that would have toppled a smaller firm. For French/European founders scaling into AI infrastructure, the lesson is stark: regulatory credibility with governments (particularly on export controls, data localization, and foreign-investment thresholds) will become a core business asset. Founders who fail to build this credibility early—by embedding compliance and governance rigor into cap tables and board compositions—will face either forced asset sales to compliant acquirers or exclusion from regulated markets. The window to establish "trusted EU vendor" status is 18–24 months before European governments impose mandatory board-level security vetting on all critical tech infrastructure deals.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
   <div class="slide-header">📚 Deep Dives</div>
   <ul>
-<li><strong><a href="https://www.nytimes.com/2026/12/02/technology/nvidia-huang-china-warning-signs.html">Nvidia's China Smuggling Timeline &amp; Export-Control Mechanics</a></strong> — NYT investigation into how Huang and his team ignored warning signs, with technical detail on chip rerouting methods.</li>
-<li><strong><a href="https://www.bloomberg.com/news/articles/2026-12-01/ex-anthropic-staffer-criticizes-company-for-accelerating-ai-race">Anthropic's Safety Bet: Delayed Training as Market Signal</a></strong> — Bloomberg's profile of internal tensions at Anthropic between racing and safety, with ex-staffer pushback.</li>
-<li><strong><a href="https://www.ft.com/content/b3cf3554-02f6-4ce2-9e3b-2705d1a4ff60?syn-25a6b1a6=1">Warren Buffett's Invisible Hand: Japan, BYD, and the Long Game</a></strong> — FT retrospective on Buffett's under-appreciated bets in Asia that reshaped markets.</li>
+<li><strong>Le Grand Continent:</strong> Russian military attrition vs. territorial stagnation analysis (legrandcontinent.eu) — essential for understanding why Moscow is escalating civilian targeting despite military exhaustion.</li>
+<li><strong>Bloomberg M&amp;A Trends:</strong> Goldman Sachs' year-end M&amp;A forecast ($5.4T through November) — context for anticipated consolidation in European deeptech and semiconductor supply chains.</li>
+<li><strong>Congressional Nvidia Testimony:</strong> Full transcript and lawmaker statements on chip diversion and governance failures — foundational document for understanding Washington's shift toward tech-company accountability as foreign policy.</li>
 </ul>
 <hr />
-<p><em>Sources: RSS 24h — Wednesday, December 02 2026</em></p>
+<p><em>Sources: RSS 24h — Thursday, December 03 2026</em></p>
 </div>
   </div>
 </div>
@@ -174,7 +187,7 @@ const dotsEl  = document.getElementById('dots');
 const progEl  = document.getElementById('prog');
 const titleEl = document.getElementById('bar-title');
 const slides  = Array.from(document.querySelectorAll('.slide'));
-const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
 let cur = 0;
 
 // Build dots
