@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Geopolitical openness colliding with infrastructure fragility</strong>: Venezuela's opposition leader returns to a country post-Maduro with no election framework; France's gas reserves drain at record speed ahead of winter peak; UK-France coordinate to strangle Russian maritime logistics. These aren't isolated crises—they reveal how political vacuums and energy dependencies are forcing simultaneous institutional reconstruction across regions, destabilizing both near-term governance and energy cost structures. For NASDAQ/S&amp;P500-heavy portfolios, energy volatility and geopolitical regime transitions typically compress valuations in defensive sectors while elevating logistics/defense equities.</p>
+</li>
+<li>
+<p><strong>AI credibility crisis meets structural chip-export enforcement</strong>: Jensen Huang admits Nvidia chips trafficked to China under his watch; OpenAI misses internal revenue targets; quantum-resistant crypto concerns spark selloffs. The pattern is consistent: American AI dominance built on supply-chain opacity and market hype is colliding with congressional audit and emerging technical (quantum) threats. This tightens chip export enforcement via defense bills and forces capital reallocation from "AI growth narrative" to proven cash-generation, favoring older tech infrastructure plays and cybersecurity.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Venezuela opposition leader Edmundo González returns after 27 months exile.
+- French gas reserves expected empty before heating season ends.
+- Jensen Huang admits Nvidia chips smuggled to China; credibility damaged.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Venezuela opposition leader returns after 27 months in exile</h3>
+<p>Edmundo González Urrutia, former presidential candidate, landed in Caracas with opposition supporters chanting "Elections now!" He had fled to Spain after the disputed 2024 election won by Nicolás Maduro, who has since departed office. His return signals potential momentum for institutional transition, though no election date has been set by the interim government. <a href="https://www.dw.com/en/venezuela-opposition-leader-urrutia-returns-after-27-months-in-exile/a-80137558?maca=en-rss-en-all-1573-rdf">Source: DW</a></p>
+<h3>French gas reserves drain at record pace heading into winter</h3>
+<p>French strategic gas stocks are depleting at an unprecedented rate, with projections indicating complete depletion before the heating season concludes. The acceleration signals either unexpectedly harsh demand or supply-chain disruption, raising risk of energy rationing or price spikes across the EU's largest industrial economy. <a href="https://legrandcontinent.eu/fr/2026/12/04/les-reserves-francaises-de-gaz-sepuisent-a-un-rythme-sans-precedent/">Source: Le Grand Continent</a></p>
+<h3>UK, France coordinate to disrupt Russian shadow-fleet operations</h3>
+<p>Britain and France convene an international conference in Paris today to strengthen coordination against Russia's "ghost fleet"—sanctioned vessels operating outside regulatory oversight. Ukraine and allied intelligence services aim to synchronize surveillance, targeting enforcement, and sanctions execution to asphyxiate Moscow's maritime trade routes. <a href="https://www.lemonde.fr/international/article/2026/12/04/guerre-en-ukraine-les-allies-cherchent-a-faire-bloc-avec-kiev-pour-asphyxier-les-routes-maritimes-russes_6818170_3210.html">Source: Le Monde</a></p>
+<h3>French Senate cuts undocumented migrant healthcare budget by €400 million</h3>
+<p>The upper house reduced state medical aid (AME) allocations to €800 million, tightening eligibility criteria and narrowing the basket of covered services. The move, led by Republican opposition, faces pushback from the government and left-wing legislators but signals hardening fiscal posture toward unauthorized residents. <a href="https://www.lemonde.fr/politique/article/2026/12/04/le-senat-reduit-de-400-millions-d-euros-l-aide-medicale-d-etat-pour-les-sans-papiers_6818068_823448.html">Source: Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Aikido Security reaches €3.6 billion valuation with €342 million Series C</h3>
+<p>Belgian cybersecurity unicorn Aikido Security closed a pre-emptive round led by PSG Equity at a €3.6 billion ($4 billion) valuation, allegedly the most valuable private European cybersecurity firm. The capital surge accelerates product expansion and commercialization amid surging demand for application security platforms. <a href="https://www.eu-startups.com/2026/12/belgian-cybersecurity-unicorn-aikido-security-raises-e342-million-at-a-e3-6-billion-valuation/">Source: EU-Startups</a></p>
+<h3>Fundora raises €10 million to expand US investor network</h3>
+<p>The French cap-table platform closed €10 million funding to pursue acquisition of American institutional investors and scale cross-Atlantic deal facilitation. The round underscores persistent capital-markets fragmentation between EU and US ecosystems despite regulatory harmonization efforts. <a href="https://www.maddyness.com/2026/12/03/fundora-leve-10-me-et-veut-partir-a-la-conquete-des-investisseurs-americains/">Source: Maddyness</a></p>
+<h3>Suprema raises €25 million for superconductor tape scaling</h3>
+<p>Rome-based Suprema closed a Seed round co-led by Vsquared Ventures and Balderton to expand high-temperature superconducting tape production—a critical material for fusion reactors, power grids, and AI data-center cooling. The oversubscribed raise reflects investor appetite for deeptech enabling infrastructure. <a href="https://www.eu-startups.com/2026/12/italys-suprema-raises-e25-million-to-scale-production-of-superconducting-tape-critical-to-fusion-energy-power-grids-and-ai-data-centres/">Source: EU-Startups</a></p>
+<h3>Macron convenes eight major industrialists on EU AI sovereignty</h3>
+<p>Emmanuel Macron hosted a dinner at the Élysée bringing together leading French and European industrial groups alongside Ursula von der Leyen, 15 months after ASML invested €1.3 billion into Mistral AI. Discussion centered on converting European AI platforms into anchoring revenue for domestic manufacturers rather than pure software licensing. <a href="https://www.maddyness.com/2026/12/03/la-tech-francaise-et-europeenne-reunie-hier-soir-pour-un-diner-a-lelysee/">Source: Maddyness</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>RBI surprises with aggressive 50-basis-point rate hike; bonds sell off</h3>
+<p>India's central bank raised its policy rate by an unexpectedly large margin, signaling hawkish inflation control stance despite slowing growth. The move pressured government bonds and suggested further tightening ahead, complicating borrowing conditions for corporates and sovereign issuers. <a href="https://www.bloomberg.com/news/articles/2026-12-04/indian-bonds-drop-as-rbi-surprises-with-50-basis-point-rate-hike">Source: Bloomberg</a></p>
+<h3>PBOC unleashes year-end liquidity as growth, credit risks mount</h3>
+<p>China's central bank intensified support measures to stabilize borrowing costs and prop equity markets amid decelerating GDP, credit deterioration, and persistent stock pressure. The divergence from tightening peers signals Beijing's priority on growth backstopping over inflation control. <a href="https://www.bloomberg.com/news/articles/2026-12-04/pboc-boosts-year-end-liquidity-support-to-spur-growth-ease-risk">Source: Bloomberg</a></p>
+<h3>OpenAI misses internal Q4 revenue targets; capital-raise pressure mounts</h3>
+<p>The Wall Street Journal reported OpenAI's fourth-quarter sales are trailing internal goals, heightening scrutiny ahead of a potential IPO and signaling that generative-AI monetization remains unproven at scale. The revenue miss triggered selloffs in AI-exposed equities including SoftBank, which fell 15%. <a href="https://www.bloomberg.com/news/articles/2026-12-04/openai-is-falling-behind-internal-revenue-target-wsj-says">Source: Bloomberg</a></p>
+<h3>Gold correlation breakdown deepens amid macro uncertainty</h3>
+<p>Gold's traditional inverse relationship with equities and positive correlation with real rates has fractured, creating pricing opacity that may persist into 2027. Analysts attribute volatility to geopolitical tail-risk hedging competing with currency carry signals. <a href="https://www.ft.com/content/35452605-d1f0-4e60-893a-374b4399c4b7?syn-25a6b1a6=1">Source: Financial Times</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Jensen Huang concedes Nvidia chips trafficked to China; Senate doubts credibility</h3>
+<p>Under three hours of congressional grilling, Nvidia CEO Jensen Huang acknowledged that his company's AI processors were illegally diverted to China via intermediaries but claimed ignorance of the diversion. Senators from both parties questioned his leadership fitness and suggested potential criminal referral. The scandal involves alleged affairs and classified-information mishandling. <a href="https://www.bloomberg.com/news/articles/2026-12-04/what-jensen-huang-and-nvidia-said-about-megaspeed-a-timeline">Source: Bloomberg</a>, <a href="https://techcrunch.com/2026/12/03/nvidia-ceo-jensen-huangs-credibility-takes-a-beating-in-the-senate/">TechCrunch</a></p>
+<h3>Congress accelerates tougher AI-chip export curbs to China in defense bill</h3>
+<p>Senate Banking Committee Chair Tim Scott approved including stricter restrictions on Nvidia GPU and ASML semiconductor-equipment sales to China within must-pass defense legislation. The measures reflect bipartisan consensus on supply-chain decoupling despite Huang's testimony. <a href="https://www.bloomberg.com/news/articles/2026-12-04/congress-moves-closer-to-adopting-tougher-china-ai-chip-curbs">Source: Bloomberg</a></p>
+<h3>Anthropic joins Nasdaq 100; passive fund inflows loom</h3>
+<p>Anthropic PBC was added to the Nasdaq-100 index, triggering mandatory buying from funds tracking the benchmark and cementing AI's dominance in passive equity flows. The inclusion accelerates capital concentration into established AI leaders pre-IPO. <a href="https://www.bloomberg.com/news/articles/2026-12-04/anthropic-to-join-nasdaq-100-at-annual-index-review">Source: Bloomberg</a></p>
+<h3>AirTrunk commits ¥3 trillion ($19 billion) to Japan data-center expansion</h3>
+<p>Australian data-center operator AirTrunk announced plans to build approximately 900 megawatts of new computational capacity across Japan, targeting AI workloads and regional cloud demand. The investment underscores capital flight from regulatory-constrained US to Asia-Pacific jurisdictions. <a href="https://www.bloomberg.com/news/articles/2026-12-04/airtrunk-plans-about-20-billion-for-japan-data-center-buildout">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Credibility Trap: Why AI Dominance Collapses Without Supply-Chain Transparency</strong></p>
+<p>Jensen Huang's testimony revealed a structural vulnerability in American AI dominance: concentration of manufacturing and export control creates information asymmetries that enable illegal diversion while shielding executives from accountability. When Huang claimed ignorance of smuggling operations while running a $3 trillion market-cap firm, senators responded with open skepticism—not because they doubted his facts, but because they recognized that leadership of a supply-constrained commodity (cutting-edge AI chips) requires either active monitoring or deliberate blindness. </p>
+<p>This matters beyond corporate governance. OpenAI's simultaneous revenue miss indicates that AI-as-a-service has not achieved the monetization density required to justify current valuations. Combined with new export restrictions, the effect is a bifurcation: American AI vendors face shrinking addressable markets (China excluded) while their own cost structures (energy, compute, talent) remain globally high. European competitors (Mistral, Aleph Alpha derivatives) and Chinese players (DeepSeek, Moonshot) operating under fewer export constraints or lower capex requirements can move faster. </p>
+<p>For an aspiring European deeptech founder, the signal is clear: build infrastructure or applications that solve post-AI bottlenecks (superconductors for cooling, secure supply chains, regional compute sovereignity), not marginal improvements to transformer architectures. The winners in 2027 won't be the labs chasing OpenAI's model; they'll be solving the political and physical constraints that made Huang's testimony inevitable.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong>Senate Banking Committee testimony transcript</strong> (Jensen Huang cross-examination, December 3–4): full record of smuggling admissions and strategic implications for US-China tech decoupling.</li>
+<li><strong>Le Monde investigation</strong>: "Guerre en Ukraine" series tracking Russian shadow-fleet operations and allied counter-intelligence; essential context for energy security and sanctions enforcement evolution.</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Friday, December 04 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
