@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>US-China chip dominance creating forced alignment within blocs.</strong> Huang's congressional grilling revealed 260+ instances of memory lapses on Chinese smuggling, hardening bipartisan export controls while China frames the hearings as racial persecution. This isn't a bilateral negotiation anymore—it's a bifurcation of supply chains, forcing European and Asian allies to choose technical orbit. For NASDAQ/SP500-heavy portfolios, this locks in 3–5 year tailwinds for US semiconductor infrastructure (TSMC Arizona expansion confirmed Friday; $100B added) but raises hedging risk in cloud/AI plays exposed to Chinese demand destruction.</p>
+</li>
+<li>
+<p><strong>European deeptech financing surge is masking structural VC volatility.</strong> France/EU raised ~€900M in November (Quandela €130M, Genesis AI, Aikido Security €342M) while UK VC firm Dawn Capital scrapped its next fund, signaling fundraising bifurcation: mega-rounds in AI/quantum/cybersecurity vs. compression elsewhere. This reflects capital rotation into defensible, state-backed European tech rather than broad-based startup ecosystem health.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Nvidia CEO Huang testified under oath; memory gaps trigger filing delays, board probe.
+- TSMC Arizona fifth fab breaks ground; Trump attends, semiconductor onshoring accelerates.
+- Britain blocks Emirati UN chief candidate over Sudan war role; Gulf relations tested.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>US-China Chip Competition Reshapes Congressional Alignment</h3>
+<p>Transcripts from Jensen Huang's closed-door House testimony show the Nvidia CEO invoked "I don't recall" 138 times and "I don't know" 122 times across nearly 12 hours, primarily on queries about smuggled devices reaching Chinese entities. Chinese state media framed the hearings as racially motivated, yet US lawmakers—from both parties—converged on tighter export controls. This consensus signals the end of ad-hoc chip diplomacy; export architecture is now legislative law. <a href="https://www.bbc.co.uk/news/articles/c3zxv7r15wpno">Source: BBC News</a></p>
+<h3>Britain Blocks Emirati UN Leadership Bid Over Sudan Conflict</h3>
+<p>The UK government vetoed diplomat Lana Nusseibeh's candidacy for UN Secretary-General, citing her country's military involvement in Sudan's civil war. The move tests London's relationship with Abu Dhabi—a major financial hub and defense partner—and signals that geopolitical conflicts are bleeding into institutional governance disputes. <a href="https://www.nytimes.com/2026/12/05/world/africa/sudan-emirates-un-lana-nusseibeh.html">Source: New York Times</a></p>
+<h3>Iran-Linked Attacks Escalate in Strait of Hormuz; US Pilot Rescued</h3>
+<p>A US F-16 fighter jet was downed near the Strait of Hormuz; the pilot was rescued in good condition. Trump confirmed the incident but avoided stating whether it was shot down. Separately, US naval assets report Iranian drones and missiles directly targeting commercial vessels—not mines as Tehran claims. The corridor sees rising violence but no formal escalation declaration, keeping energy markets in tactical uncertainty. <a href="https://www.bbc.co.uk/news/articles/ck868y92xjy6o">Source: BBC News</a>; <a href="https://www.ft.com/content/c03044cf-133c-4e95-a887-a314462cd148">FT</a></p>
+<h3>Trump Names Mike Waltz as White House Press Secretary</h3>
+<p>Former UN Ambassador Mike Waltz, who previously served as National Security Advisor (departing May 2025 after inadvertently leaking classified material), assumes the Press Secretary role effective January 1, 2027. His appointment signals continuity in Trump's hawkish foreign policy messaging. <a href="https://www.lemonde.fr/international/article/2026/12/05/donald-trump-nomme-mike-waltz-nouveau-porte-parole-de-la-maison-blanche_6818504_3210.html">Source: Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>French Tech Raises €900M in November; Quantum, Cybersecurity Lead</h3>
+<p>Quandela secured €130M for photonic quantum computing; Genesis AI and Aikido Security (Belgium, €342M) anchored a Nov fundraising peak. These mega-rounds reflect state-backed prioritization of strategic tech (quantum, zero-trust security) over horizontal B2B SaaS, reshaping founder incentives toward defense-tech and AI infrastructure. <a href="https://www.maddyness.com/2026/12/04/avec-130-millions-deuros-pour-quandela-la-french-tech-leve-160-millions-deuros-cette-semaine/">Source: Maddyness</a></p>
+<h3>SAFRAN Acquires Optronics Consolidation Play (THEON)</h3>
+<p>SAFRAN confirmed it is acquiring THEON at €3.92B valuation, following THEON's purchase of French optics firm HGH. The move consolidates European optronics (imaging, targeting systems) under French defense-industrial control, mirroring US onshoring strategy for semiconductors and signaling EU commitment to vertical integration in dual-use tech. <a href="https://www.frenchweb.fr/avec-theon-safran-veut-prendre-la-main-sur-la-consolidation-de-l-optronique-europeenne/">Source: FrenchWeb</a></p>
+<h3>Europe Commits €700M to Researcher Attraction and Retention</h3>
+<p>The EU announced supplementary funding to compete for talent across AI, quantum, and biotech. Combined with France's €130M cybersecurity/AI push and state R&amp;D priorities, this signals a pivot toward human-capital strategies as infrastructure bottlenecks ease. <a href="https://www.frenchweb.fr/breaking-news/l-europe-annonce-700-millions-d-euros-supplementaires-pour-attirer-et-retenir-les-chercheurs/">Source: FrenchWeb</a></p>
+<h3>UK VC Firm Dawn Capital Scraps Next Fund</h3>
+<p>Sifted reports that London-based Dawn Capital has abandoned plans for a new fund amid partner departures, underscoring stress in mid-market European venture. While mega-rounds in AI and quantum persist, generalist VC faces margin compression. <a href="https://sifted.eu/articles/dawn-capital-scraps-next-fund-departures/">Source: Sifted</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Nvidia Files Delayed by "Material Weaknesses" in Controls; Board Probes Huang and Puri</h3>
+<p>Nvidia disclosed it cannot file its quarterly report on schedule due to "material weaknesses" in internal financial controls tied to alleged misconduct by CEO Jensen Huang and former sales leader Jay Puri. The company's investigation began after Huang confessed to an affair with a suspected Chinese intelligence operative. This is the second major corporate governance shock in a week—after the congressional testimony transcript revealed repeated claims of memory loss on smuggling. <a href="https://www.bloomberg.com/news/articles/2026-12-04/nvidia-to-delay-sec-report-in-wake-of-jensen-huang-scandal">Source: Bloomberg</a>; <a href="https://www.ft.com/content/5b6c122b-1b13-4d06-8f4e-b43705b68803">FT</a></p>
+<h3>US Labor Market Softens; Unemployment Falls Amid Shrinking Workforce</h3>
+<p>November employment data showed employers shedding jobs while unemployment rate fell—a counterintuitive mix signaling a tightening labor supply rather than robust hiring. Wage pressures may persist despite cooling demand. <a href="https://www.nytimes.com/2026/12/04/business/economy/november-jobs-report-labor-market.html">Source: New York Times</a></p>
+<h3>TSMC Breaks Ground on Fifth Arizona Fab; $100B Added Investment</h3>
+<p>Taiwan Semiconductor Manufacturing Company held its Arizona fifth-facility groundbreaking Friday, with Trump, Tim Cook (Apple), Lisa Su (AMD), Hock Tan (Broadcom), and Christiano Amon (Qualcomm) in attendance. TSMC simultaneously announced an additional $100B capital commitment to US fabs, accelerating the geopolitical shift of advanced chip production outside Taiwan. <a href="https://www.theverge.com/gadgets/1050784/tsmc-us-chipmaking-groundbreaking-3nm">Source: The Verge</a></p>
+<h3>Crypto Volatility: Bitcoin Plunge Tests Trump Media Collateral</h3>
+<p>Bitcoin's recent sell-off may have breached liquidation thresholds on Trump Media's $200M loan, with cryptocurrency collateral approaching levels permitting forced sale. The incident highlights structured-finance fragility in crypto-backed lending. <a href="https://www.bloomberg.com/news/articles/2026-12-04/bitcoin-plunge-puts-trump-media-s-200-million-loan-in-focus">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>OpenAI's Annualized Revenue Nears $50B; Billing Issues Cited</h3>
+<p>OpenAI's quarterly revenue was described as "stagnant," but the company attributed delays partly to billing complications with two new frontier models. Annualized run-rate hovers near $50B, though growth velocity is slowing. <a href="https://techcrunch.com/2026/12/04/openais-annualized-revenue-reportedly-hovers-at-50b/">Source: TechCrunch</a></p>
+<h3>OpenAI Publishes Proof on Exotic Four-Spheres via Khovanov Homology</h3>
+<p>OpenAI released a preprint disproving the smooth four-dimensional Poincaré conjecture using Khovanov homology techniques—a pure-mathematics advance with no immediate commercial application, yet signaling the lab's capability to tackle fundamental scientific problems at scale. <a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf">Source: GitHub/OpenAI</a></p>
+<h3>Anthropic and OpenAI Systems Flagged for Vulnerabilities to Chinese State Hackers</h3>
+<p>Security reviews identified insufficient protections against sophisticated attacks aimed at stealing model weights and proprietary research from both labs. Neither firm has disclosed a breach; the assessment is preventive. This underscores the security-theater nature of current AI lab defenses amid nation-state targeting. <a href="https://www.ft.com/content/a44619d4-8c3f-4443-8c36-592be4814df3">Source: FT</a></p>
+<h3>Chamberlain Smart Home Devices: Permanent License to Train AI on Captured Data</h3>
+<p>Chamberlain Group (LiftMaster, MyQ, Chamberlain brands—majority US garage door market) is amending its terms of service effective January 6, 2027, to grant itself a perpetual license to use camera feeds and audio recordings for AI training without explicit per-event consent. This signals a broader IoT/smart-home privacy erosion as companies monetize embedded surveillance data. <a href="https://www.theverge.com/tech/1050757/chamberlain-garage-door-smart-home-camera-tos-terms-service-train-ai-license">Source: The Verge</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>When Consensus on Tech Supply Chains Becomes Bipartisan Consensus on Containment</strong></p>
+<p>The Huang hearings transcript release was not a leak—it was a legislative choreography. Lawmakers from both parties extracted near-identical admissions: the Nvidia CEO could not recall details on smuggling routes, pricing to Chinese customers, or interactions with sanctioned entities. Rather than exploit these gaps as partisan ammunition, Congress is now using them as documentary evidence for export-control legislation. The move from interrogation theater to legislative consensus suggests US lawmakers have internalized a painful truth: unilateral semiconductor diplomacy failed. Supply-chain security now requires statutory walls, not executive discretion.</p>
+<p>What makes this significant for European and Asian policymakers is the speed of alignment. Within 48 hours of Huang's testimony, analysts flagged "hardening bipartisan consensus" for tighter controls. Beijing's counter-narrative—framing the hearings as racial persecution—will not shift US law. Instead, it accelerates the bifurcation. TSMC's $100B Arizona bet and Safran's optronics consolidation are not defensive reactions; they are strategic bets on the permanence of this split.</p>
+<p>For a 21-year-old deeptech entrepreneur in France or Germany, this means: 1/ Semiconductor and imaging supply chains are no longer fungible—proximity to allied manufacturing matters; 2/ Chinese market access will remain structurally constrained for 5+ years regardless of political détente; 3/ European defense-tech startups have a rare window to build moats in dual-use hardware before US and Asian consolidation closes ranks. If you're building in quantum, photonics, or zero-trust security, the tailwind is structural, not cyclical.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li>
+<p><strong>Huang's Congressional Testimony Transcript (Full 11-hour session)</strong> — Bloomberg's digest of key admissions, memory gaps, and investment philosophy offers the definitive record on what US lawmakers now legally possess. <a href="https://www.bloomberg.com/news/articles/2026-12-05/key-takeaways-from-jensen-huang-s-11-hour-hearing-transcript">Bloomberg</a></p>
+</li>
+<li>
+<p><strong>TSMC US Expansion: The $200B+ Bet on Onshoring</strong> — Tracks TSMC's Arizona footprint now spanning five fabs, $100B fresh capital, and what it means for Taiwan's geopolitical leverage. <a href="https://www.theverge.com/gadgets/1050784/tsmc-us-chipmaking-groundbreaking-3nm">The Verge</a></p>
+</li>
+<li>
+<p><strong>EU Deeptech Funding Surge (Nov 2026 Snapshot)</strong> — Maddyness aggregates the €900M+ French/EU raise round, breaking down quantum, cybersecurity, and AI concentration. <a href="https://www.maddyness.com/2026/12/04/avec-130-millions-deuros-pour-quandela-la-french-tech-leve-160-millions-deuros-cette-semaine/">Maddyness</a></p>
+</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h, Bloomberg, FT, NYT, BBC, Le Monde, FrenchWeb, Maddyness, Sifted, TechCrunch, The Verge — Saturday, December 05 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
