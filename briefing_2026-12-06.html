@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Strategic infrastructure under siege across geographies.</strong> Pakistan's Reko Diq mine attack (8 killed, 2 Australians + 1 South African among dead), Iran's tanker strikes in Hormuz (5 vessels hit, strait closure ~10 months), and UK-Poland NATO escalation over Ukraine drone interception reveal a coordinated targeting of economic chokepoints—not random violence. For a NASDAQ/SP500 portfolio tilted toward energy and defense, this sustains structural tailwinds: oil volatility supports energy plays; cyber-defensive mandates (OAI/Anthropic cryptography work) signal tech spending acceleration.</p>
+</li>
+<li>
+<p><strong>Geopolitical fragmentation accelerating political realignment at home.</strong> Macron's coalition fracturing (Édouard Philippe weakening), French far-right consolidation (Le Pen–Meloni rapprochement at Atreju), and Venezuelan opposition violence (Machado's convoy attacked despite Nobel Peace Prize 2025) all trace to weakening centrist authority and rising populist/authoritarian alternatives. For growth-oriented tech investors, this creates regulatory unpredictability: energy aid packages (Italy €2.5B), trade friction, and nationalist tech policy become structural features rather than noise.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Pakistan militants kill 8 at Reko Diq mine; 3 foreign nationals dead.
+- France far-right leaders meet; Macron coalition collapse continues.
+- Cryptography vulnerabilities force OpenAI, Anthropic to pivot systems.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Venezuela opposition leader's convoy attacked despite Nobel status</h3>
+<p>Maria Corina Machado, 2025 Nobel Peace Prize winner who returned from exile in October, saw her political convoy stoned in an incident that interim president Delcy Rodriguez publicly denounced as "political violence." The attack underscores how formal institutional legitimacy (Nobel recognition) fails to shield opposition figures in environments where state control over security apparatus remains absolute. This signals escalating costs for democratic challengers in Venezuela ahead of 2027 cycles across the region.
+<strong>Source:</strong> <a href="https://www.lemonde.fr/international/article/2026/12/06/venezuela-le-convoi-de-l-opposante-maria-corina-machado-qui-prone-des-elections-libres-caillassee_6818778_3210.html">Le Monde</a></p>
+<h3>UK eyes NATO interception of Russian drones over Ukraine</h3>
+<p>UK Defence Secretary Wes Streeting signaled willingness to support Poland's proposal that NATO directly shoot down inbound Russian missiles and drones over Ukrainian airspace—a historic escalation in direct NATO-Russia engagement. The November incident in which three Russian missiles struck Polish territory had already raised threshold questions; this statement marks operational doctrine shifting toward active air defense rather than passive support. Direct interception would constitute NATO combat operation, fundamentally altering conflict geometry.
+<strong>Source:</strong> <a href="https://www.lemonde.fr/international/live/2026/12/06/en-direct-guerre-en-ukraine-le-royaume-uni-envisage-de-soutenir-l-appel-de-la-pologne-a-abattre-les-missiles-et-drones-russes-au-dessus-de-l-ukraine_6818765_3210.html">Le Monde</a></p>
+<h3>Pakistan mining attack kills 8; Reko Diq project targeted</h3>
+<p>Militants stormed the Reko Diq copper-gold mine in Balochistan, killing 8 (5 Pakistani nationals, 2 Australians, 1 South African) and holding ~24 hostages. The project is 50% Canadian-owned and represents one of South Asia's largest undeveloped resource deposits. Attack underscores how regional insurgent activity now directly targets foreign-backed infrastructure, raising insurance and security costs for deeptech/extraction projects operating across contested territories.
+<strong>Source:</strong> <a href="https://www.bbc.co.uk/news/articles/cm782xw1dw56o?at_medium=RSS&amp;at_campaign=rss">BBC</a></p>
+<h3>Iran's Strait of Hormuz transit collapse deepens economic isolation</h3>
+<p>Tehran reports 5 tankers struck by explosions in Hormuz, extending ~10-month closure of the strategic waterway since US-Israel operations began. CIA Director John Ratcliffe warned Iran will lose all oil revenue by year-end for the first time in 47 years—a structural economic shock designed to force capitulation on nuclear/regional demands. Oil supply tightness benefits commodity-heavy portfolios (BRES exposure); longer-term, sustained Iranian isolation reshapes Middle East energy architecture.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-06/iran-to-lose-all-oil-revenue-by-end-of-year-cia-chief-says">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French / European Entrepreneurship</div>
+  <h3>Macron coalition collapse accelerates as Philippe weakens</h3>
+<p>Édouard Philippe, mayor of Le Havre and head of Horizons (centrist ally), is hemorrhaging poll position. Jean-Luc Mélenchon seized Saturday's Le Havre rally to attack the "Philippe–Le Pen ultraliberalism," claiming to defend social acquisitions against "Milei-style" austerity. The centrist coalition that stabilized post-2022 is now openly fracturing—with Philippe's weakness creating vacuum into which both far-right and left-populist alternatives are expanding. For early-stage tech founders relying on government procurement or subsidy infrastructure, this signals 6–12 month political uncertainty before 2027 election clarifies policy direction.
+<strong>Source:</strong> <a href="https://www.lemonde.fr/politique/article/2026/12/05/presidentielle-2027-au-havre-jean-luc-melenchon-s-attaque-a-l-ultraliberalisme-du-duo-david-lisnard-marine-le-pen_6818596_823448.html">Le Monde</a></p>
+<h3>Meloni–Le Pen coordination hardens European far-right bloc</h3>
+<p>Giorgia Meloni hosted Atreju 2026, the annual Italian far-right festival (originally founded 1998 as neofascist cultural event, rebranded as mainstream conservatism since her 2022 election). Marine Le Pen attended, signaling explicit coordination between Italian PM and French presidential frontrunner. This alliance consolidates the "reactionary international" Meloni has built, standardizing anti-immigration, anti-EU fiscal autonomy messaging. For European tech investors, this matters: IP harmonization, data regulation, and cross-border funding frameworks are now subject to nationalist veto threats.
+<strong>Source:</strong> <a href="https://www.lemonde.fr/international/article/2026/12/06/giorgia-meloni-de-retour-a-atreju-la-fete-de-son-parti-devenue-un-rendez-vous-de-l-internationale-reactionnaire_6818767_3210.html">Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Wall Street extends trading to nearly 24 hours for Asian access</h3>
+<p>NYSE and Nasdaq are extending opening hours to accommodate global investors, particularly in Asia, who have historically worked around US market schedules or used proxy instruments. This structural shift removes a 10+ hour temporal arbitrage friction that has defined US equities access for decades. For Asia-based institutional investors (and ETF managers), this reduces transaction costs and execution risk, potentially accelerating capital flows into US-listed assets.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-06/us-stocks-to-trade-nearly-24-hours-what-asian-investors-need-to-know">Bloomberg</a></p>
+<h3>Dollar reaches 18-month high on "yield supremacy"</h3>
+<p>The US greenback surged to its strongest level since March 2025 against a basket of peers—a ~10% gain driven by sustained interest rate advantages (US 10-year yields remain elevated relative to developed peers). This dynamic persists as global central banks remain in hold/cut cycles while Fed maintains hawkish bias. For a portfolio tilted NASDAQ/SP500, this supports US equity valuations (reduces foreign earnings drag) but pressures emerging market debt refinancing.
+<strong>Source:</strong> <a href="https://www.ft.com/content/207ea02a-e716-417e-b04a-4e5a3d66e094">Financial Times</a></p>
+<h3>Chipmakers seek Nvidia independence; SK Hynix, TSMC derive ~20% revenue from Jensen Huang's company</h3>
+<p>South Korean and Taiwanese chip manufacturers are explicitly pivoting to reduce reliance on Nvidia for processor design partnerships and AI accelerator sales. Dependence on a single vendor (even a dominant one) creates supply-chain fragility that clients (hyperscalers, data centers) now treat as existential risk. This signals a 2-3 year transition toward disaggregated AI infrastructure where custom silicon becomes standard. Early-stage deeptech founders building on-device or edge AI have structural advantage if design flexibility improves.
+<strong>Source:</strong> <a href="https://www.ft.com/content/557f53e8-f2d7-4595-9525-d7c12f1b2d63">Financial Times</a></p>
+<h3>OpenAI and Anthropic shift encryption systems to post-quantum standards by H1 2027</h3>
+<p>Both companies disclosed that they separately identified weaknesses in current cryptographic systems underlying internet security and are accelerating migration to post-quantum cryptography by mid-2027. This is not emergency patching—it is a declared strategic shift. For infrastructure-layer entrepreneurs (security, consensus, data integrity), this creates 18-month window where post-quantum-ready stacks become table-stakes for enterprise contracts. Existing encryption standards will face regulatory pressure after H1 2027.
+<strong>Source:</strong> <a href="https://www.ft.com/content/f98a5a08-f757-44ad-935b-27ea0b0a43ac">Financial Times</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Microsoft MAI Transcribe 2.5 raises speech recognition bar</h3>
+<p>Microsoft released an updated transcription model (MAI Transcribe 2.5) targeting higher accuracy and latency reduction in multilingual contexts. The release is not standalone news; it signals continued arms race in foundation models for modal-specific tasks (audio → text, video → understanding). For deeptech founders building voice-first interfaces or accessibility tools, this raises baseline expectations—commodity speech-to-text now demands differentiation on domain specificity, not raw accuracy.
+<strong>Source:</strong> <a href="https://microsoft.ai/news/mai-transcribe-2-5/">Microsoft AI</a></p>
+<h3>ESA's Gaia releases two-billion-star astronomical map</h3>
+<p>The European Space Agency published its latest Gaia star catalog, mapping 2 billion stars with unprecedented precision in positional, motion, and brightness data. This is deeptech infrastructure: the data enables downstream applications in exoplanet detection, galactic structure modeling, and cosmological simulation. For space-focused founders, this represents a freely available dataset that democratizes access to observational astronomy—reducing barriers to entry for orbital mechanics, mission planning, and satellite collision-avoidance algorithms.
+<strong>Source:</strong> <a href="https://www.esa.int/articles/about-us/directorates/science/gaia/gaia-unveils-two-billion-star-map-of-our-galaxy-and-beyond">ESA</a></p>
+<h3>Standard Chartered's digital banking outage exposes cybersecurity transition risks</h3>
+<p>Standard Chartered suffered widespread outages across Asia and Africa after implementing new cybersecurity measures, suggesting that security infrastructure upgrades carry acute operational risk. This is not a breach or hack—it is a forced-error during defensive posture update. For fintech entrepreneurs building banking infrastructure, this underscores that security-first architecture decisions must include chaos engineering and rollback protocols to avoid customer-facing downtime. Regulatory scrutiny will follow.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-06/standard-chartered-suffers-widespread-digital-banking-outage">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>Post-quantum cryptography shift creates 18-month entrepreneurial window</strong></p>
+<p>The simultaneous disclosure by OpenAI and Anthropic of "weaknesses" in current internet cryptography systems—and their public commitment to post-quantum-ready encryption by H1 2027—is not cryptographic surprise. It is policy signal: the two largest foundation model companies have decided that the transition to post-quantum standards is no longer optional. This likely reflects either (1) specific threat intelligence from US security agencies, (2) recognition that future large-scale compute infrastructure must assume quantum-era adversaries, or (3) regulatory pressure already being applied behind closed doors.</p>
+<p>The broader pattern here is the collapse of "gradual migration" scenarios. When hyperscalers and AI labs begin publishing concrete timelines, they force downstream supply chains (enterprises, infrastructure vendors, security layer startups) to accelerate. Standard Chartered's current outage—caused by security upgrades—will repeat across banking, energy, and defense sectors in 2027 as organizations rush to implement post-quantum stacks. This creates simultaneous demand: (a) for managed cryptography services that handle the transition transparently, (b) for validation/certification tools proving post-quantum readiness, and (c) for hybrid encryption libraries that support graceful degradation during the overlap period.</p>
+<p>For an École Poly founder with deeptech ambitions, this is a 12–24 month competitive advantage window. Any startup that ships post-quantum-ready primitives (key management, TLS libraries, consensus protocols for blockchain/distributed systems) by Q2 2027 will capture design-lock-in from enterprises racing to comply. After that, infrastructure teams will commoditize and standardize. The constraint is that this space demands rigorous cryptographic competence—not a space for amateurs—but the regulatory tailwind and customer urgency are structural, not cyclical.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li>
+<p><strong>Post-quantum cryptography transition frameworks</strong>: NIST's December 2024 finalization of post-quantum encryption standards (ML-KEM, ML-DSA) is the upstream policy signal. OAI/Anthropic's H1 2027 commitment is the downstream execution marker. Founders should map their stack against NIST's recommendations: https://csrc.nist.gov/projects/post-quantum-cryptography/</p>
+</li>
+<li>
+<p><strong>Reko Diq mine and resource nationalism risk mapping</strong>: The Pakistan attack is part of a 5-year trend of militant targeting of foreign extractive projects across APAC. Deeptech founders in energy/mineral supply chains should read the C-PERI database on "resource conflict events" and understand how geopolitical risk now feeds directly into project IRR assumptions.</p>
+</li>
+<li>
+<p><strong>European centrist collapse and regulatory uncertainty</strong>: Le Grand Continent's essay on Macron coalition implosion frames the 2027 election outcome (far-right or populist-left victory highly probable). For Franco-European tech founders relying on EU regulatory arbitrage or state subsidy, this is a 6-month inflection point where policy direction crystallizes.</p>
+</li>
+</ul>
+<hr />
+<p><em>Sources: Reuters, Bloomberg, Financial Times, Le Monde, BBC, ESA, Microsoft AI — Sunday, December 06 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French / European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
