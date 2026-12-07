@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Market infrastructure racing to operate perpetually.</strong> Wall Street extends trading to 23 hours daily starting today; Singapore and Asian exchanges now access US equities during working hours. This structural shift reflects competition for 24/7 capital flow as AI and crypto normalize round-the-clock settlement. For NASDAQ/S&amp;P500-heavy portfolios, liquidity improves but volatility may spike in thin overnight sessions—hedge accordingly.</p>
+</li>
+<li>
+<p><strong>Authoritarian and liberal political realignments are creating parallel rifts in Western democracies.</strong> Hundreds of disaffected Americans relocate to Russia; Israel faces potential government transition; France's 2027 election centers on a pro-market "order" candidate; Chuck Schumer cedes Democratic Senate leadership to younger hands. Simultaneously, defense-tech entrepreneurs in Britain chafe against regulation, and Venezuelan leadership signals de-escalation toward the US. These are not separate dramas—they signal underlying dissatisfaction with incumbent institutions across ideological lines.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Wall Street opens 23-hour trading; Asia can now trade US equities during daytime.
+- Israeli opposition leader Eisenkot declares readiness to form government, challenging Netanyahu.
+- SoftBank's credit risk hits 17-year high over slowing OpenAI revenue growth concerns.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Wall Street Launches 23-Hour Daily Trading, Reshaping Capital Access</h3>
+<p>US stock exchanges now operate nearly round-the-clock, with overnight sessions beginning in Asia to let foreign investors trade during their working hours. This eliminates the overnight gap that previously locked Asian capital out of US equities. The shift reflects intensifying competition between global financial hubs and normalization of AI-driven markets that operate without sleep. <a href="https://www.ft.com/content/091cb611-555f-4ff0-b295-cfec7b645651">Source: <em>Financial Times</em>, <em>BBC</em>, <em>Bloomberg</em></a></p>
+<h3>Israeli Opposition Eyes Government Transition Within Days</h3>
+<p>General Gadi Eisenkot, leader of the opposition, announced readiness to form a government and potentially replace Prime Minister Benjamin Netanyahu if he can maintain a fragile coalition through a parliamentary vote. This marks a concrete step toward instability in a nation at war, with internal political pressure mounting alongside external security challenges. <a href="https://www.nytimes.com/2026/12/06/world/middleeast/israel-government-gadi-eisenkot-prime-minister-netanyahu.html">Source: <em>New York Times</em>, <em>BBC</em></a></p>
+<h3>Russia Absorbs Hundreds of Disaffected Americans, Weaponizing Social Fracture</h3>
+<p>Hundreds of Americans across the political spectrum have relocated to Putin's Russia, bolstering Kremlin propaganda narratives about Western decline. These migrants cite economic dissatisfaction and ideological alienation, offering Moscow human assets for messaging while signaling real discontent within US society. <a href="https://www.nytimes.com/2026/12/07/world/europe/american-immigrants-russia.html">Source: <em>New York Times</em></a></p>
+<h3>Ukraine's Military Leadership Rejects Negotiation Framework</h3>
+<p>Lt. General Mykhailo Drapatyi, newly installed commander, stated there is "absolutely no reason" for talks with Russia, asserting the front has stabilized. This hardens Kyiv's diplomatic posture at a moment when Western fatigue and multiple regional conflicts complicate sustained support. <a href="https://www.nytimes.com/2026/12/06/world/europe/ukraine-army-commander.html">Source: <em>New York Times</em></a></p>
+<h3>Middle East Tensions Escalate; Houthis Strike Saudi Tower, US Casualties Mount</h3>
+<p>Yemeni Houthis damaged a Riyadh office tower—their fifth strike on a skyscraper in a month—with no reported injuries. Separately, US military operations in the Caribbean killed two people (claimed as narcotics traffickers, with no corroborating evidence); nearly 250 have died in similar strikes since mid-2025. These incidents signal sustained hostility and collateral risk. <a href="https://www.nytimes.com/2026/12/06/world/middleeast/houthi-riyadh-tower-strike.html">Source: <em>New York Times</em>, <em>Le Monde</em>, <em>DW</em></a></p>
+<h3>Democratic Senate Leadership Transitions; Schumer to Step Down in 2028</h3>
+<p>Seventy-six-year-old Chuck Schumer announced he will cede Democratic Senate leadership in 2028, bowing to mounting pressure from younger colleagues to make way for a new generation to oppose Trump. This signals potential internal reshuffle ahead of 2028 elections. <a href="https://www.lemonde.fr/international/article/2026/12/07/le-chef-des-democrates-au-senat-chuck-schumer-annonce-qu-il-passera-le-flambeau-en-2028_6818959_3210.html">Source: <em>Le Monde</em></a></p>
+<h3>French Presidential Race Crystallizes Around Market-Liberal Order Agenda</h3>
+<p>David Lisnard, mayor of Cannes, consolidates support from voters seeking economic liberalism combined with security and order—territory between Marine Le Pen and Édouard Philippe. This reflects a coherent constituency distinct from both traditional right and far-right camps. <a href="https://www.lemonde.fr/election-presidentielle-2027/article/2026/12/07/presidentielle-2027-david-lisnard-receptacle-des-electeurs-epris-de-liberalisme-economique-et-d-une-profonde-demande-d-ordre-et-de-securite_6819058_6205049.html">Source: <em>Le Monde</em></a></p>
+<h3>Russia Absorbs Demographic Hemorrhage from Ukraine Conflict</h3>
+<p>Over 700,000 Russian soldiers killed since February 2022 compounds pre-existing population collapse from the USSR's fall, with severe implications for long-term growth potential and military capacity. This represents a structural wound to Russian demographics and economic resilience. <a href="https://www.lemonde.fr/idees/article/2026/12/07/la-guerre-en-ukraine-aggrave-les-sequelles-demographiques-de-l-effondrement-de-l-urss-alors-que-vladimir-poutine-pretend-en-effacer-les-traces_6819064_3232.html">Source: <em>Le Monde</em></a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Early-Stage Deeptech Valuations Surge Over 50% in 2026</h3>
+<p>European and global deeptech startups are seeing valuations climb more than 50% year-on-year, signaling renewed investor appetite for hard-tech despite macro headwinds. This reflects confidence in quantum, biotech, space, and energy sectors among institutional LPs seeking structural returns. <a href="https://sifted.eu/articles/early-stage-deeptech-valuations-soaring-report/">Source: <em>Sifted</em></a></p>
+<h3>YouTube Excludes AI-Generated Content from Subscription Revenue Pools</h3>
+<p>Google's YouTube will bar entirely AI-generated music from revenue-sharing under its Premium subscription model, effectively cutting monetization for synthetic-only tracks. This policy move establishes content authenticity boundaries as AI proliferates, impacting European music-tech startups relying on algorithmic composition. <a href="https://www.frenchweb.fr/breaking-news/youtube-exclut-les-titres-entierement-generes-par-ia-des-revenus-d-abonnement/d45fe937-5fb7-4d9f-9f30-0fdf960e2006">Source: <em>FrenchWeb</em></a></p>
+<h3>French Social Housing Compliance Deepens; 757 Communes Fail SRU Targets</h3>
+<p>The Abbé Pierre Foundation reports 757 French municipalities have failed to meet 2023–2025 social housing quotas under the SRU (Solidarité et Renouvellement Urbain) law, requiring 20–25% of housing stock be social. This persistent gap signals either regulatory weakness or structural financing barriers that entrepreneurs addressing affordable housing must navigate. <a href="https://www.lemonde.fr/societe/article/2026/12/07/creation-de-logements-sociaux-757-communes-ne-respectent-pas-la-loi-sru_6819071_3224.html">Source: <em>Le Monde</em></a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Federal Reserve Expected to Raise Rates as Economists Downplay Stock Volatility</h3>
+<p>A Financial Times poll of economists shows consensus that the Fed will raise rates this week, prioritizing persistent inflation over equity market turbulence. Rate-setters are likely to deliver a 25–50 basis-point hike despite recent jobs data weakness, maintaining disinflationary bias. <a href="https://www.ft.com/content/26ce9b75-1a84-4039-9ec7-9eea51f7d7b6">Source: <em>Financial Times</em></a></p>
+<h3>India Retail Margin Lending Hits Record Amid Confidence Surge</h3>
+<p>Indian stock margin loans reached an all-time high in December as retail traders leverage positions, betting India's outperformance versus Asia will persist. This signals confidence but also systemic leverage risk if sentiment inverts. <a href="https://www.bloomberg.com/news/articles/2026-12-07/india-s-stock-margin-loans-hit-record-as-retail-confidence-soars">Source: <em>Bloomberg</em></a></p>
+<h3>Taiwan Equities Plunge 5% on Nvidia Compliance Review of Chip Shipments</h3>
+<p>Taiwan's Taiex Index dropped 5% after Nvidia announced it is reevaluating product shipments from Taiwan for US export control compliance. This directly threatens Taiwan's semiconductor export revenue and signals tightening US-China tech decoupling. <a href="https://www.bloomberg.com/news/articles/2026-12-07/taiwan-stocks-tumble-5-as-nvidia-reviews-chip-shipments">Source: <em>Bloomberg</em></a></p>
+<h3>China's Copper Market Flares Again; Shanghai Exchange Signals Tight Supply</h3>
+<p>Shanghai Futures Exchange copper spreads are widening again, less than a month after a historic short squeeze prompted rare regulatory intervention. This suggests structural tightness in physical copper inventories and potential for renewed volatility. <a href="https://www.bloomberg.com/news/articles/2026-12-07/china-s-copper-spread-flares-again-in-warning-of-tight-market">Source: <em>Bloomberg</em></a></p>
+<h3>Vietnam Greenlit $919 Million Trump Tower in Hanoi</h3>
+<p>Vietnam announced plans for a 23.9 trillion dong ($919 million) Trump-branded development project in Hanoi as the Trump family business expands into Southeast Asia. This capital inflow reflects both brand premium and geopolitical alignment seeking during a US administration shift. <a href="https://www.bloomberg.com/news/articles/2026-12-07/vietnam-says-919-million-trump-tower-project-planned-in-hanoi">Source: <em>Bloomberg</em></a></p>
+<h3>UK Banks Report Illusory Rate Cuts for 2027; Fees and Account Charges Rise</h3>
+<p>A <em>Le Monde</em>-Panorabanques survey reveals British banks will cut overdraft rates under new regulation but offset declines through higher card fees and account maintenance charges. Net consumer benefit is negligible. <a href="https://www.lemonde.fr/argent/article/2026/12/07/la-baisse-en-trompe-l-il-des-tarifs-bancaires-pour-2027_6819067_1657007.html">Source: <em>Le Monde</em></a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>AI Data Center Capex Forecast Cut 40% Through 2030; Financing Remains Bottleneck</h3>
+<p>Neocloud providers supplying AI compute to Microsoft, Meta, and Anthropic will spend roughly 40% less than projected through 2030 due to financing, permitting, and construction obstacles. This signals infrastructure constraints may become the limiting factor for AI scaling, not chip supply. <a href="https://www.bloomberg.com/news/articles/2026-12-07/ai-computing-neoclouds-set-to-spend-40-less-on-data-center-woes">Source: <em>Bloomberg</em></a></p>
+<h3>SoftBank's Credit Risk Hits 17-Year Peak Amid OpenAI Revenue Slowdown</h3>
+<p>SoftBank Group's credit risk index surged to its highest level since 2009 as slowing revenue growth at OpenAI raises concerns about the company's ability to recoup massive AI bets. This marks a concrete signal of AI CapEx stress transmitting through major institutional investors. <a href="https://www.bloomberg.com/news/articles/2026-12-07/softbank-credit-risk-hits-highest-since-2009-on-openai-woes">Source: <em>Bloomberg</em></a></p>
+<h3>LG Energy Solution Halts Global Battery Production After Cyberattack</h3>
+<p>South Korean battery maker LG Energy Solution suspended output across all global facilities after detecting a weekend cyberattack, raising concerns that AI-era security breaches are spilling into critical manufacturing. This is one of the most extensive digital halts in the sector. <a href="https://www.bloomberg.com/news/articles/2026-12-07/lg-energy-halts-all-global-output-after-cyberattack-shares-drop">Source: <em>Bloomberg</em></a></p>
+<h3>Japan's Largest IPO Cancelled Due to Data Leak; WHI Holdings Deal Stalled</h3>
+<p>WHI Holdings postponed what was to be Japan's biggest IPO of 2026 (¥105 billion / $652 million) backed by Bain Capital and Singapore's GIC after a data breach derailed the listing plan. This marks a high-profile failure of a major capital formation event. <a href="https://www.bloomberg.com/news/articles/2026-12-07/japan-s-biggest-ipo-of-year-shelved-because-of-data-leak">Source: <em>Bloomberg</em></a></p>
+<h3>Standard Chartered Suffers Extensive Digital Banking Outage; Services Remain Disrupted</h3>
+<p>UK-based Standard Chartered experienced one of its most severe regional digital banking outages across Asia and Africa, with online transactions still disrupted after 24+ hours. This signals operational fragility in critical fintech infrastructure. <a href="https://www.bloomberg.com/news/articles/2026-12-07/stanchart-restores-mobile-banking-services-after-major-outage">Source: <em>Bloomberg</em></a></p>
+<h3>Wise Expands into UAE Payments Market Amid Regional Growth Push</h3>
+<p>Fintech unicorn Wise rolled out multicurrency accounts in the United Arab Emirates to capture large regional money flows. This targets crowded but high-volume Middle East remittance and corporate payment corridors. <a href="https://www.bloomberg.com/news/articles/2026-12-07/wise-looks-to-crowded-middle-east-payments-market-for-growth">Source: <em>Bloomberg</em></a></p>
+<h3>Moore Threads Shares Rise as $1.2B IPO Lockup Expires; Chip Delivery Announced</h3>
+<p>Chinese AI chipmaker Moore Threads reversed early losses to gain after announcing major product delivery as a one-year lockup from its $1.2 billion IPO expired. This reflects market interest in domestic semiconductor alternatives to Nvidia. <a href="https://www.bloomberg.com/news/articles/2026-12-07/moore-threads-shares-rise-as-lockup-of-1-2-billion-ipo-expires">Source: <em>Bloomberg</em></a></p>
+<h3>Kioxia Commits $14 Billion Share Buyback Ahead of US Listing</h3>
+<p>Japanese memory chip-maker Kioxia announced a ¥2.2 trillion ($13.7 billion) share buyback to offset dilution from planned American Depositary Share listing, signaling confidence in valuation and appetite for US capital markets. <a href="https://www.bloomberg.com/news/articles/2026-12-07/kioxia-shares-poised-to-advance-after-14-billion-buyback-plans">Source: <em>Bloomberg</em></a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>Data Infrastructure is Becoming a Civilizational Chokepoint</strong></p>
+<p>LG Energy's global cyberattack shutdown, Standard Chartered's 24+ hour regional banking outage, and WHI Holdings' IPO cancellation over a data breach all occurred within a single weekend. These are not isolated incidents—they reveal that critical manufacturing, finance, and capital markets now depend on interconnected digital systems where a single breach or attack cascades across continents within hours. Neither happened due to exotic zero-days; both exploited known vectors that had escaped remediation.</p>
+<p>This matters because it signals that the infrastructure layer—the unglamorous plumbing of cloud, networks, and authentication—has become <em>the</em> limiting factor for scaled capital deployment and industrial activity. AI-driven deeptech startups can design quantum chips or fusion reactors, but if their cloud environment gets compromised (or if their chip fab's production network goes dark), financing and manufacturing grind to a halt. VCs are beginning to price this risk into due diligence, and insurance premiums for cyber and operational resilience are spiking.</p>
+<p>For you as a deeptech founder: this is an opportunity <em>and</em> a constraint. First, bulletproof your digital infrastructure and third-party vendor ecosystem before scaling manufacturing. Second, any deeptech raising &gt;€50M will now face explicit cyber-resilience scrutiny from institutional LPs—treat this as a due-diligence requirement, not a compliance checkbox. Third, this validates a category of defensive deeptech that hasn't</p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
