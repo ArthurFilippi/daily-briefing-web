@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>US fiscal brinkmanship is reshaping alliance commitments.</strong> Trump administration conditioning military aid to Ukraine on Congressional spending passage signals a willingness to weaponize budget deadlines for geopolitical leverage. This precedent—mixing domestic gridlock with security guarantees—destabilizes NATO calculus and raises hedging costs for allies, particularly France and Germany navigating energy independence and defense spending simultaneously. For NASDAQ/SP500 exposure: expect elevated volatility in defense equities and increased rotation toward sovereign-debt hedges.</p>
+</li>
+<li>
+<p><strong>China's import surge and stimulus hesitation reveal structural overcapacity, not demand recovery.</strong> November copper and crude imports jumped, but stimulus measures remain cautious and equity support is rhetorical. This divergence—physical commodity hoarding without underlying consumption growth—signals deflationary pressure ahead. Supply chains reconfiguring around tariff risk (US-China) and sanctions-avoidance (AI chip smuggling via Europe) are compressing margins for exporters globally, particularly in semiconductors and materials.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Trump threatens Ukraine aid suspension if US government shuts down Friday.
+- Germany's far-right AfD poised to win state premiership in Saxony-Anhalt today.
+- China's November commodity imports jump despite fading stimulus optimism.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Trump Administration Threatens Ukraine Aid Cut Over US Budget Impasse</h3>
+<p>The Pentagon has prepared contingency plans to suspend military support to Kyiv if Congress fails to pass spending legislation by Friday's deadline, according to a defense ministry memo reviewed by the Wall Street Journal. Republicans and Democrats remain at loggerheads over fiscal 2027 appropriations. This marks an escalation beyond rhetoric: conditioning security commitments on domestic political outcomes fundamentally alters the risk calculus for European defense spending and NATO cohesion. <strong>Source:</strong> <a href="https://www.lemonde.fr/international/live/2026/12/08/en-direct-guerre-en-ukraine-l-administration-trump-menace-de-suspendre-l-aide-americaine-en-cas-de-shutdown_6818765_3210.html">Le Monde</a>, <a href="https://www.dw.com/en/trump-threatens-ukraine-aid-cuts-if-us-government-shuts-down/a-80163841">DW</a></p>
+<h3>AfD Set to Claim First German State Premiership</h3>
+<p>Lawmakers in Saxony-Anhalt are expected to elect a candidate from the Alternative for Germany party to lead the state unless mainstream parties successfully block the vote. This represents a critical institutional breakthrough for Europe's most significant far-right movement and signals deepening fragmentation within German federalism ahead of likely snap national elections. <strong>Source:</strong> <a href="https://www.nytimes.com/2026/12/08/world/europe/germany-afd-saxony-anhalt.html">New York Times</a></p>
+<h3>Pakistan's Mining Security Crisis Threatens Foreign Investment</h3>
+<p>Reko Diq copper and gold project sustained a "brutal attack," jeopardizing Pakistan's efforts to attract US and international capital into critical minerals extraction. The assault underscores the state's inability to secure high-value infrastructure, compounding existing doubts about investment climate in the region amid broader geopolitical volatility. <strong>Source:</strong> <a href="https://www.nytimes.com/2026/12/08/world/asia/pakistan-attack-reko-diq-mine.html">New York Times</a></p>
+<h3>UK Social Media Ban Takes Effect May 2027</h3>
+<p>Under-16s will face outright prohibition from social platforms, marking a legislative edge beyond existing age-gating frameworks. The measure follows overwhelming parental support (89%) in a national consultation and reflects growing regulatory consensus across democracies on youth digital protection. <strong>Source:</strong> <a href="https://www.lemonde.fr/pixels/article/2026/12/08/au-royaume-uni-l-interdiction-des-reseaux-sociaux-aux-moins-de-16-ans-prendra-effet-en-mai-2027_6819223_4408996.html">Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>French Nuclear Subsidy Clears Brussels Unprecedented €70 Billion Threshold</h3>
+<p>The European Commission is poised to authorize state aid to EDF for six EPR2 reactors at approximately €70 billion—the largest public subsidy for a single enterprise in EU history. This signals Brussels' strategic pivot toward decarbonization infrastructure over traditional competition rules, normalizing sovereign-scale capital mobilization for deeptech energy. The precedent will likely unlock comparable support for other member states' critical infrastructure but may trigger Member State fragmentation over industrial policy harmonization. <strong>Source:</strong> <a href="https://www.lemonde.fr/economie/article/2026/12/08/nucleaire-la-commission-europeenne-entend-valider-l-aide-de-l-etat-francais-a-edf-pour-six-reacteurs-epr2_6819224_3234.html">Le Monde</a></p>
+<h3>French Government Prepares Repeated 49.3 Budgetary Procedures</h3>
+<p>Prime Minister Sébastien Lecornu is preparing to invoke Article 49.3 (circumventing parliamentary votes) repeatedly to pass the 2027 budget, with tacit tolerance from the National Rally. This procedural normalization—once reserved for exceptional crises—reflects institutional stress in French governance and signals prolonged executive-legislature friction, raising uncertainty for long-term tech policy continuity. <strong>Source:</strong> <a href="https://www.lemonde.fr/politique/article/2026/12/08/budget-2027-sebastien-lecornu-en-passe-d-enclencher-une-serie-de-49-3-avec-le-soutien-tacite-du-rn_6819355_823448.html">Le Monde</a></p>
+<h3>Viktor Raises $100M Series B at $2 Billion Valuation</h3>
+<p>The AI startup closed a funding round led at a $2 billion valuation, reinforcing investor conviction in enterprise modeling and simulation software. The round underscores sustained appetite for European deeptech despite macro headwinds and signals confidence in B2B AI defensibility over consumer-facing models. <strong>Source:</strong> <a href="https://sifted.eu/articles/viktor-ai-startup-funding-round/">Sifted</a></p>
+<h3>Arondite Secures $30M from HV Following UK Military Contract Wins</h3>
+<p>The defense-tech startup raised $30 million in a financing round led by HV Capital following successful procurement by UK armed forces. The capital mobilization reflects accelerating institutional demand for European sovereign defense innovation and validates the domestic procurement pathway as viable fundraising signal. <strong>Source:</strong> <a href="https://sifted.eu/articles/defence-startup-arondite-fundraise-uk-military-contracts/">Sifted</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>RBA Pauses at 18-Year High of 4.85% as Core Inflation Surges</h3>
+<p>Australia's central bank held rates unchanged after aggressive tightening, acknowledging economic weakness (unemployment at 5-year high, household spending near stall) while core inflation remains "stubbornly strong." The November core reading jumped, trapping the RBA between recession risk and price stability, the developed world's starkest policy dilemma. This divergence—persistent inflation amid demand erosion—parallels structural imbalances in Japan and portions of eurozone. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/videos/2026-12-08/rba-holds-cash-rate-at-18-year-high-of-4-85-video">Bloomberg</a></p>
+<h3>Iron Ore Collapses to November Lows as China Stimulus Fades</h3>
+<p>Spot prices fell to late-November levels following a Politburo meeting that reiterated vague support for stocks and real estate without announcing new concrete measures. The collapse signals traders' loss of confidence in demand recovery narratives and suggests physical commodities are pricing in continued Chinese deflationary conditions despite rhetorical policy support. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-08/iron-ore-drops-to-late-november-low-as-china-stimulus-hopes-fade">Bloomberg</a></p>
+<h3>China's Copper Imports Surge to Two-Year High on Arbitrage Opportunity</h3>
+<p>November copper inflows reached their highest level since late 2024 as domestic supply tightness drove local prices above global levels, opening profitable reimport windows. Simultaneously, crude oil imports topped 50 million tons—above pre-war levels—as refiners resumed stockpiling. These commodity dynamics reflect hoarding for hedging, not underlying consumption acceleration. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-08/china-copper-imports-jumped-in-november-as-arbitrage-window-open">Bloomberg</a>, <a href="https://www.bloomberg.com/news/articles/2026-12-08/china-rebuilds-oil-stocks-as-imports-jump-above-pre-war-levels">Bloomberg</a></p>
+<h3>Japanese Investors Buy Most German Sovereign Bonds in 20 Months</h3>
+<p>Japanese institutions acquired the largest volume of German government debt in October since April 2024, fleeing French assets on fiscal concerns. This capital flow—from surplus aging economies into stable northern European sovereigns—compounds France's refinancing pressure and signals growing skepticism about eurozone fiscal consolidation credibility. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-08/japan-investors-buy-most-german-sovereign-bonds-in-20-months">Bloomberg</a></p>
+<h3>India's Retail Margin Lending Hits Record ₹1.59 Trillion ($17.1B)</h3>
+<p>Outstanding leveraged positions by retail traders reached all-time highs last week amid broad equity rally, raising systemic vulnerability to volatility shocks and regulatory tightening. The concentration of leverage in a single market amid regulatory uncertainty replicates late-2007 dynamics in developed markets. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/newsletters/2026-12-08/india-stock-rally-fuels-record-leveraged-bets-by-retail-traders">Bloomberg</a></p>
+<h3>China Repeats Vow to Support Stocks and Real Estate Without Detail</h3>
+<p>The Politburo reiterated commitment to prop up equity and property sectors heading into 2027 but announced no fiscal injections or specific measures. The rhetorical-only posture—after months of similar statements—signals either exhaustion of policy tools or reluctance to deploy fiscal ammunition, undermining market confidence in support credibility. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/videos/2026-12-08/china-repeats-vow-to-support-stocks-real-estate-video">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>AI-Quantum Computing Nexus Accelerates Encryption Migration Timelines</h3>
+<p>Financial institutions, government agencies, and enterprises are rushing to upgrade cryptographic infrastructure as AI models and quantum computing advances compress threat horizons for legacy encryption. The convergence of two previously separate risk vectors—AI-assisted cryptanalysis and quantum advantage—has collapsed planning cycles from years to months, creating emergency compliance demand and systemic vulnerability windows. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/features/2026-12-08/ai-quantum-computing-discoveries-presents-threats-to-world-s-secrets">Bloomberg</a></p>
+<h3>Nvidia Admits Blocking Sales to Super Micro Over Smuggling Concerns</h3>
+<p>General Counsel Tim Teter revealed Nvidia rejected several transactions with server manufacturer Super Micro Computer due to end-user diligence failures related to potential chip smuggling. The testimony exposes export-control enforcement occurring at OEM level rather than government-enforced checkpoints, fragmenting supply chains and creating de facto chip quotas by vendor discretion. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-07/nvidia-blocked-some-super-micro-deals-over-concerns-about-smuggled-chips">Bloomberg</a></p>
+<h3>Chinese Smugglers Reroute AI Chips Through European Networks</h3>
+<p>Following intensified US crackdown on illegal trading in Southeast Asia, Chinese technology entities are routing restricted AI semiconductor procurement through European intermediaries. This regulatory arbitrage fractures enforcement and suggests US export controls are displacing rather than eliminating prohibited flows, creating new vulnerability surface in allied supply chains. <strong>Source:</strong> <a href="https://www.ft.com/content/e743600e-c23c-4e10-960b-421d689f8fa0">Financial Times</a></p>
+<h3>NASA's Roman Space Telescope Releases First Scientific Images</h3>
+<p>The observatory, launched August 2026, released initial datasets including a 10-gigapixel Milky Way core image and billion-pixel Carina Nebula composite. Roman's infrared aperture and gigapixel-scale resolution mark generational leap in exoplanet detection and dark matter mapping, with practical spinoffs expected in autonomous systems and computational imaging. <strong>Source:</strong> <a href="https://www.theverge.com/science/1051726/nasa-roman-space-telescope-photos">The Verge</a></p>
+<h3>Lego Begins Shipping 3D-Printed Components With Embedded Mechanisms</h3>
+<p>The Danish toymaker is producing bricks containing functional mechanisms—including working clock gearboxes—via laser-fused plastic additive manufacturing. The industrial shift signals production feasibility for complex micro-assemblies and validates distributed AM infrastructure for consumer goods, with implications for supply chain decentralization and mass customization timelines. <strong>Source:</strong> <a href="https://www.theverge.com/gadgets/1051747/lego-is-beginning-to-ship-3d-printed-parts-like-this-working-clock-gearbox">The Verge</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>Nvidia's Export-Control Drift: When Compliance Becomes Supply Rationing</strong></p>
+<p>Nvidia General Counsel Tim Teter's admission that the company unilaterally blocked sales to Super Micro Computer over end-user risk reveals a structural shift in semiconductor geopolitics: US export controls are now administered privately, at vendor discretion, without formal government mandates. Teter described blocking transactions due to concerns about "smuggled chips," yet acknowledged this was not government direction but Nvidia's own diligence framework.</p>
+<p>This privatization of enforcement has three cascading effects. First, it centralizes supply-chain gating in the hands of a single company, creating de facto quotas and competitive disadvantage for non-Chinese rivals unable to access Nvidia's allocation. Super Micro, a major Chinese-serving OEM, is effectively locked out regardless of technical legitimacy. Second, it creates perverse incentives: Chinese entities now route procurement through Europe (as reported today) or through smaller chipmakers with less compliance infrastructure. Third, it normalizes vendor-led geopolitical sorting, inviting antitrust scrutiny while simultaneously making US regulatory intent opaque—Nvidia can claim it's following "best practices," not following orders.</p>
+<p><strong>For you as an aspiring deeptech entrepreneur:</strong> This signals that geopolitical chokepoints are moving upstream, from policy to corporate compliance. If you're building in semiconductors, defense, or critical materials, anticipate that large US vendors will impose unilateral conditions on your supply access. The strategic opportunity lies in either (a) building non-US-dependent supply chains early (harder, requires capital), or (b) positioning your company as "compliant" infrastructure—i.e., tools that help vendors audit end-users, reducing their liability and your friction. The latter path is less glamorous but more immediately fundable in 2027.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📄 Resources</div>
+  <ul>
+<li>
+<p><strong><a href="https://www.lemonde.fr/international/live/2026/12/08/en-direct-guerre-en-ukraine-l-administration-trump-menace-de-suspendre-l-aide-americaine-en-cas-de-shutdown_6818765_3210.html">Trump's Defense Doctrine in Real Time</a></strong> — Le Monde live coverage of budget-Ukraine linkage. Essential for founders in defense/sovereign tech.</p>
+</li>
+<li>
+<p><strong><a href="https://www.bloomberg.com/news/articles/2026-12-07/nvidia-gave-china-assurances-to-win-approval-to-buy-israeli-firm">Nvidia's Export-Control Testimony (Full 183-Page Transcript Implications)</a></strong> — Bloomberg's reconstruction of Teter's disclosure reveals historical pattern of Nvidia's geopolitical concessions dating to 2020 Mellanox acquisition.</p>
+</li>
+<li>
+<p><strong><a href="https://www.lemonde.fr/economie/article/2026/12/08/nucleaire-la-commission-europeenne-entend-valider-l-aide-de-l-etat-francais-a-edf-pour-six-reacteurs-epr2_6819224_3234.html">France's Nuclear Subsidy Precedent: Resetting EU Industrial Policy</a></strong> — €70B authorization signals reopening of strategic state aid playbook. Critical for French deeptech founders seeking sovereign capital.</p>
+</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Tuesday, December 08 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📄 Resources"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
