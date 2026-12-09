@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>US-China chip decoupling is now collateral damage to geopolitics, not export policy.</strong> The Nvidia indictment (smuggling via Megaspeed), Pentagon scrutiny of Jensen Huang's Taiwan ties, and lender pressure on neocloud startups to drop Chinese clients reveal a structural shift: Western tech infrastructure is being weaponized to enforce containment. This tightens margins for any AI/semiconductor company with cross-strait exposure and amplifies volatility in semiconductor supply chains—headwinds for NASDAQ-heavy tech allocations through 2027.</p>
+</li>
+<li>
+<p><strong>AI valuation multiples are fracturing along capability lines, not stage.</strong> While deeptech (Quobly's €140M Series A for quantum; Gorilla's $1.7B facility for India AI) commands premium capital, non-AI SaaS multiples are collapsing, Citigroup just cut South Korea's Kospi target by 25%, and the memory supercycle is showing "cracks"—suggesting AI-agnostic software and hardware vendors face duration risk. This divergence will persist as long as AI ROI remains unproven at scale.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Houthis strike Riyadh's Kingdom Tower; 13 injured, strategic escalation in Red Sea corridor.
+- France's PM Lecornu invokes Article 49.3 for 2027 budget; RN political leverage intact.
+- Quobly raises €140M Series A for silicon-based quantum computing industrialisation.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Houthi Attack on Saudi Arabia's Kingdom Tower Escalates Regional Tensions</h3>
+<p>Yemen-backed Houthi forces struck Riyadh's 99-storey landmark early Wednesday, injuring 13 people and reinforcing their demonstrated ability to penetrate deep into Saudi territory. The attack follows reported Saudi airstrikes in Yemen that killed six, marking a new cycle of tit-for-tat escalation. This signals sustained targeting of symbolic civilian infrastructure to amplify political pressure and undermine Saudi economic confidence. <strong>Source:</strong> <a href="https://www.lemonde.fr/international/article/2026/12/09/les-houthistes-ciblent-la-tour-kingdom-center-au-c-ur-de-riyad-apres-des-frappes-saoudiennes-meurtrieres-au-yemen_6819652_3210.html">Le Monde</a></p>
+<h3>French Budget 2027: Lecornu Deploys Article 49.3 Amid RN Kingmaker Dynamics</h3>
+<p>Prime Minister Lecornu activated France's constitutional bypass (Article 49.3) on Tuesday to force adoption of the 2027 social security budget without a parliamentary vote. The move hinges on Marine Le Pen's National Rally refraining from tabling a censure motion—a dependency that underscores structural fragmentation in France's executive coalition. This precedent recycles a tool Lecornu had vowed to abandon, exposing continued legislative gridlock. <strong>Source:</strong> <a href="https://www.lemonde.fr/politique/article/2026/12/09/budget-2027-sebastien-lecornu-entame-son-marathon-de-49-3-en-esperant-echapper-a-la-censure-grace-au-rn_6819723_823448.html">Le Monde</a></p>
+<h3>Sweden Deploys Patriot Air Defence in Poland for NATO Reinforcement</h3>
+<p>Sweden stationed its air defence system in Poland for the first time, rotating into the NATO-secured Rzeszów base and replacing Dutch units on the Eastern flank. This operational deepening of NATO's northeastern posture reflects persistent Russian threat perceptions and institutionalises Swedish military integration into alliance architecture. <strong>Source:</strong> <a href="https://www.lemonde.fr/international/live/2026/12/09/en-direct-guerre-en-ukraine-la-suede-a-deploye-pour-la-premiere-fois-son-systeme-de-defense-aerienne-patriot-en-pologne_6818765_3210.html">Le Monde</a></p>
+<h3>Poland's Tusk Presses China on Ukraine Stance During Beijing Visit</h3>
+<p>Prime Minister Donald Tusk joined a cohort of European leaders meeting Chinese officials, attempting to reshape Beijing's posture on the Ukraine conflict and trade relations. His framing of Russia as an existential European threat suggests Warsaw is testing whether China views security commitments as negotiable geopolitical leverage. <strong>Source:</strong> <a href="https://www.nytimes.com/2026/12/08/world/europe/tusk-poland-china-russia-ukraine.html">New York Times</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Dotfile Raises €10.2M Series A to Accelerate US Regtech Expansion</h3>
+<p>Parisian compliance automation platform Dotfile closed a Series A led by Proofpoint Capital and Companyon Ventures, targeting New York office launch in Q1 2027. The firm already derives over one-third of revenue from US operations, positioning this capital for deepening AI-driven regulatory automation in a higher-margin market. <strong>Source:</strong> <a href="https://www.frenchweb.fr/dotfile-leve-10-2-millions-d-euros-pour-accelerer-aux-etats-unis/900000101">FrenchWeb</a></p>
+<h3>Quobly Expands Series A to €140M for Silicon-Based Quantum Industrialisation</h3>
+<p>The Franco-European quantum computing startup increased its Series A to €140M to accelerate manufacturing of silicon-based quantum processors, marking one of Europe's largest quantum-focused raises. This scale of capital reflects growing VC conviction that silicon pathways (vs. superconducting qubits) offer a viable route to scaled quantum advantage within 5-7 years. <strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/08/quantique-quobly-porte-sa-serie-a-a-140-millions-deuros-pour-industrialiser-son-pari-du-silicium/">Maddyness</a></p>
+<h3>Hugo Mercier's Twin AI Agent Faces Meta's Muse Competitive Pressure</h3>
+<p>Twin co-founder Mercier publicly escalated competitive posturing against Meta's AI shopping agent (Muse), which integrates with WhatsApp and already counts Accor, Carrefour, and LeBonCoin as French partners. The head-to-head contest signals European AI agent builders must differentiate on vertical depth rather than horizontal reach. <strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/08/hugo-mercier-co-fondateur-de-lagent-ia-twin-engage-dans-un-bras-de-fer-avec-meta-on-va-gagner/">Maddyness</a></p>
+<h3>SaaS Valuation Multiples Collapse for Non-AI Vendors</h3>
+<p>Analysis confirms that non-AI SaaS multiples are under sustained compression as capital rotates toward AI-integrated software. Pure-play SaaS companies are losing pricing power relative to AI-first competitors, forcing accelerated M&amp;A and feature bundling to remain venture-fundable. This trend reinforces structural headwinds for traditional European B2B software. <strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/08/saas-les-multiples-de-valorisation-des-entreprises-sans-ia-s-effondrent/">Maddyness</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Trump Administration Pressures Federal Reserve on Interest Rate Cuts</h3>
+<p>President Trump and aide Natalie Harp directly contacted Fed Board members demanding rate reductions, escalating constitutional concerns about central bank independence. This signals Trump's intent to use political pressure as a monetary policy lever—a tactic that historically destabilizes asset markets and complicates Fed communication. <strong>Source:</strong> <a href="https://www.ft.com/content/b7038898-3d17-49fd-a619-8093cab65a36">Financial Times</a> | <a href="https://www.nytimes.com/2026/12/08/business/economy/us-trade-deficit-ai-chips.html">New York Times</a></p>
+<h3>US Trade Deficit Swells on AI Chip Imports Despite Trump's Tariff Agenda</h3>
+<p>October's trade deficit expanded as US data centre buildout drove record AI semiconductor imports, directly contradicting White House decoupling objectives. The divergence between policy intent and macro reality underscores the structural demand for high-end chips—a pressure that tariffs alone cannot suppress. <strong>Source:</strong> <a href="https://www.nytimes.com/2026/12/08/business/economy/us-trade-deficit-ai-chips.html">New York Times</a></p>
+<h3>Trump Media's $2.5B Bitcoin Wager Unravels; Multiple Margin Calls Triggered</h3>
+<p>The parent company of Truth Social liquidated portions of its Bitcoin holdings as crypto valuations declined, triggering margin calls on leveraged positions. This microcosm of speculative excess reveals fragility in entities that loaded duration risk during 2024–2025 bull runs without hedging strategies. <strong>Source:</strong> <a href="https://www.ft.com/content/16d2bb74-57a5-4391-8149-ed98c8385c58">Financial Times</a></p>
+<h3>Market Pricing Elevated Interest Rates Through 2029 Despite Inflation Hopes</h3>
+<p>Bond markets are pricing Fed rates above current levels for the next three years, contrasting with consensus economist forecasts of easing. This term structure reflects deep uncertainty about whether the Fed can durably suppress inflation without real economic damage—a regime shift unfavourable to duration-heavy equity allocations. <strong>Source:</strong> <a href="https://www.ft.com/content/44011f93-07c1-452a-8337-cd96a34acab8">Financial Times</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Nvidia Faces Criminal Indictment Over Megaspeed Chip Smuggling to China</h3>
+<p>US Justice Department charged a Chinese entrepreneur with orchestrating Nvidia AI chip diversions via Megaspeed, a Singapore intermediary connected to Huang's personal scandal. The indictment expands scrutiny of whether Nvidia's senior leadership had knowledge of or deliberately obscured export violations—a legal and reputational escalation that threatens the company's annual 10-Q filing deadline. <strong>Source:</strong> <a href="https://www.lemonde.fr/economie/article/2026/12/09/affaire-nvidia-l-inculpation-aux-etats-unis-d-un-chinois-lie-a-megaspeed-precise-les-contours-du-trafic-de-puces-vers-la-chine_6819586_3234.html">Le Monde</a></p>
+<h3>ByteDance Accelerates AI Development Under Co-Founder Liang Rubo</h3>
+<p>ByteDance reorganised its AI labs under co-founder Liang Rubo to close the competitive gap with OpenAI and Anthropic, signalling Beijing's determination to retain domestic AI autonomy despite US export controls. The reshuffle indicates Chinese companies view talent and capital concentration—not chip access—as the binding constraint on frontier AI development. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-09/bytedance-reshuffles-leadership-to-quicken-ai-development">Bloomberg</a></p>
+<h3>Anthropic Bans Claude from Cryptography Research to Mitigate State Actor Risks</h3>
+<p>Anthropic restricted Claude from developing methods to break cryptographic systems after discovering model-induced weaknesses in encryption standards—a preemptive policy response to US intelligence warnings that Chinese state hackers are stockpiling encrypted Western files for future decryption. This marks the first major AI lab safety restriction tied directly to geopolitical harm scenarios. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/videos/2026-12-09/anthropic-bans-claude-use-for-cryptography-video">Bloomberg</a> | <a href="https://www.theverge.com/ai-artificial-intelligence/1052360/anthropic-claude-cryptography-encryption-research">The Verge</a></p>
+<h3>Samsung Acquires Modexus for $14.5B in Largest Korean Overseas Takeover</h3>
+<p>Samsung completed its largest-ever international acquisition, purchasing cooling-systems specialist Modexus for $14.5B to anchor its data centre infrastructure play. The valuation signals Samsung's conviction that thermal management—not raw chip fabrication—is the scarce resource in AI hardware scaling. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-08/samsung-to-buy-modexus-for-14-5-billion-in-data-center-push">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Memory Supercycle Breaks: When AI Capex Collides with Demand Uncertainty</strong></p>
+<p>Bloomberg's latest check-in on semiconductor memory revealed "cracks" emerging in what was forecasted as a decade-long supercycle driven by AI training and inference buildout. Meanwhile, Citigroup cut its 2027 South Korea Kospi target by 25%, citing "earnings uncertainty" in the AI trade—a candid admission that Wall Street no longer believes the chip rally is self-sustaining. Critically, this erosion is <em>not</em> cyclical demand destruction; it's uncertainty about whether capex returns will justify the multibillion-dollar data centre spends currently underway.</p>
+<p>The pattern reveals a structural truth: the AI hardware boom was always dependent on confidence in AI monetisation models. As OpenAI's governance drama, Nvidia's smuggling indictment, and ByteDance's internal reorganisation pile up, institutional investors are signalling that <em>execution risk</em> has outpaced supply fundamentals. When a market reprices on confidence rather than demand, corrections tend to be sharp and long-tailed.</p>
+<p>For founders, this moment is instructive. The window for raising capital on "AI infrastructure" theses has tightened dramatically. Investors are now discriminating ruthlessly between companies solving <em>proximate problems</em> (Modexus: thermal management; Gorilla: financing mechanisms) and those betting on perpetual capex growth. If you're a deeptech founder fundraising in Q1 2027, your pitch must de-link your model from AI demand elasticity or accept a valuation reset.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li>
+<p><strong><a href="https://foreignpolicy.com/2026/12/08/jensen-huang-nvidia-hearing-geopolitics-china-taiwan/">Nvidia's Geopolitical Moment</a></strong> — Foreign Policy analysis on why Huang's claim of geopolitical ignorance strains credulity given Nvidia's Taiwan exposure and business model.</p>
+</li>
+<li>
+<p><strong><a href="https://www.ft.com/content/b86fb1a2-f147-4a71-8da1-8376b93f8bc5">The Carry Trade's Dollar Reckoning</a></strong> — FT explainer on how rising US rate expectations are destabilising emerging market liquidity and hitting commodity currencies; directly relevant to SP500/NASDAQ hedging strategies.</p>
+</li>
+<li>
+<p><strong><a href="https://www.ft.com/content/259dcf79-0aec-476c-8e47-1283e2894ee5">China Shock 2.0: The End of Western Producer Dominance</a></strong> — Structural macro analysis of how Chinese export competition is reshaping global trade patterns beyond traditional cost arbitrage.</p>
+</li>
+</ul>
+<hr />
+<p><em>Sources: Reuters, Bloomberg, Financial Times, Le Monde, New York Times, Sifted, Maddyness, FrenchWeb — 24-hour cycle, Wednesday December 09 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
