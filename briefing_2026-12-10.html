@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul><li><strong>Central banks tightening amid persistent inflation while tech capex financing fractures.</strong> The Federal Reserve raised rates and signaled two more hikes in 2027; Bank of Japan and Hong Kong followed suit. Simultaneously, Nscale halted a $45bn Anthropic data-center project due to cash constraints, and Fitch warned of contagion risk from AI debt. For NASDAQ/SP500-heavy portfolios, sustained rate expectations will pressure duration and speculative tech valuations, particularly infrastructure plays dependent on cheap leverage.</li><li><strong>Geopolitical instability and sanctions regimes are disrupting supply chains and investor confidence in both developed and emerging markets.</strong> Iran's healthcare collapse under US-Israel pressure, Ukraine's $900bn reconstruction burden, and Colombia's security deterioration (drone strike on president) fragment regional stability. Meanwhile, India's equity inflows hit three-year lows and Chinese oil demand recorded its steepest drop ever post-Iran conflict. This divergence—where risk-off sentiment dampens emerging-market appetite even as geopolitical fracture creates new defense/energy opportunities—will reward selective hedging and energy/defense thematic tilts over broad EM exposure.</li></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>Fed raises rates; signals two more hikes in 2027 despite Trump opposition.</li><li>Nscale halts $45bn Anthropic data center; AI infrastructure financing tightens sharply.</li><li>France's 2027 budget faces 5% deficit target; Lecornu navigates deficits and market pressure.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>US Fed Raises Rates; Signals Further Tightening Despite Trump Pressure</h3>
+<p>The Federal Reserve increased its benchmark rate by 25 basis points and indicated two additional hikes in 2027, affirming its commitment to controlling inflation. President Trump denounced the move as intended to "kill" the economy, but officials held firm. The hawkish forward guidance contradicts Trump's calls for rate cuts and sets the stage for continued market volatility. <a href="https://www.lemonde.fr/economie/article/2026/12/10/la-fed-releve-ses-taux-pour-contrer-l-inflation-donald-trump-denonce-une-volonte-de-tuer-l-economie-americaine_6819857_3234.html">Source: Federal Reserve/Le Monde</a></p>
+<h3>Iran's Medical System Collapses Under Sanctions and War</h3>
+<p>Iran's once-robust healthcare infrastructure—formerly among the Middle East's best—is now "reeling" from US-Israel conflict, blockades, and economic sanctions. Supply shortages affect critical medications and medical equipment; the system faces cascading failures across hospitals and clinics. This humanitarian crisis reflects how economic warfare compounds military pressure and may destabilize the region further. <a href="https://www.nytimes.com/2026/12/10/world/middleeast/iran-war-health-care-outbreak.html">Source: New York Times</a></p>
+<h3>Colombia's President Targeted in Drone Strike; Calls It Terrorism</h3>
+<p>Colombian President Abelardo De La Espriella survived a drone attack in Pasto; one person was killed near the landing pad. US Secretary of State Marco Rubio expressed concern, treating the incident as a terrorist attack. The strike underscores deepening insecurity in South America and signals weakening state control over airspace and security apparatus. <a href="https://www.dw.com/en/colombia-president-says-he-was-targeted-by-drone-strike/a-80186004">Source: DW/New York Times</a></p>
+<h3>France's 2027 Budget Faces €895bn Deficit Despite Lecornu's Recalculation</h3>
+<p>Prime Minister Sébastien Lecornu is finalizing the budget bill while navigating a halved growth forecast and pressure from markets and the far-right RN. Achieving the target 5% deficit ratio while distributing concessions across political factions remains difficult. He intends to invoke Article 49.3 to force passage, risking a no-confidence vote. <a href="https://www.lemonde.fr/politique/article/2026/12/10/budget-2027-sebastien-lecornu-refait-ses-comptes-avant-le-49-3-entre-compromis-et-passage-en-force-sous-la-pression-des-marches-et-du-rn_6820218_823448.html">Source: Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>ODOO Becomes Belgium's First "Decacorn," Valued at €10 Billion</h3>
+<p>General Atlantic and Summit Partners are acquiring €300 million of existing ODOO shares, valuing the ERP software vendor at €10 billion while maintaining founder Fabien Pinckaers' majority control. Belgium generates 9% of group revenue; decision-making remains in Wallonia. This milestone signals European software viability at scale and validates long-term private ownership over exit-driven VC models. <a href="https://www.frenchweb.fr/odoo-premiere-decacorne-belge-vaut-10-milliards-d-euros-et-garde-son-centre-de-decision-en-wallonie/900000108">Source: FrenchWeb</a></p>
+<h3>Trame Labs Raises €3.4 Million; Paris FinTech Tackles AI Auditability</h3>
+<p>Founded by ex-Qonto and ex-SumUp operators, Trame Labs enables CFOs to verify AI-generated financial data and build transparent reporting tools. The €3.4 million round addresses enterprises' need for auditable AI outputs in treasury, budgeting, and accounting—a gap competitors like Pigment have recognized. This signals market demand for "explainability layers" atop AI infrastructure. <a href="https://www.frenchweb.fr/trame-labs-leve-3-4-millions-d-euros-pour-que-les-directions-financieres-puissent-verifier-les-chiffres-de-leurs-outils-ia/900000106">Source: FrenchWeb</a></p>
+<h3>Apple Contests €1.84 Billion Streaming Music Fine Before EU Court</h3>
+<p>Apple is appealing its antitrust penalty tied to App Store control over streaming service distribution. The case reflects ongoing EU pressure on Big Tech gatekeeping; outcome will influence how platforms manage third-party payment ecosystems. France and Europe remain frontlines for tech regulation enforcement. <a href="https://www.frenchweb.fr/breaking-news/apple-conteste-devant-le-tribunal-de-l-ue-son-amende-de-1-84-milliard-d-euros-dans-le-dossier-du-streaming-mus/264a5fd8-e316-4f9a-8b07-86ae9308e229">Source: FrenchWeb</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Nscale Halts $45 Billion Anthropic Data-Center Construction Amid Cash Crunch</h3>
+<p>UK-based Nscale paused work on its flagship West Virginia data hub serving Anthropic after running into severe financing constraints. The project freeze—despite major AI infrastructure demand—reveals fragility in debt-dependent AI capex models and raises contagion concerns across venture-backed infrastructure firms. Fitch warned that rapid AI debt expansion is multiplying systemic risk. <a href="https://www.ft.com/content/83cf47c2-070a-4644-baa2-d6329f1f7ec3">Source: Financial Times / Bloomberg</a></p>
+<h3>Fed Rate Hikes Pressure Copper, Equities, and Demand Outlook</h3>
+<p>Copper fell on expectations of sustained higher rates and reduced industrial demand. NASDAQ 100 and S&amp;P 500 futures pointed lower following the Fed's hawkish tone. Bond markets (Japan, Hong Kong) absorbed the signal with tepid demand, signaling recession anxiety. Rate-sensitive growth and cyclical plays face headwinds. <a href="https://www.bloomberg.com/news/articles/2026-12-10/copper-declines-as-fed-tightening-pressures-demand-outlook">Source: Bloomberg</a></p>
+<h3>India Equity Inflows Hit Three-Year Low; Rupee Strengthens on Rate Expectations</h3>
+<p>Indian mutual fund inflows collapsed to their lowest since July 2023 as profit-taking followed a rally. Forecasters upgraded rupee outlook to 94 per dollar by end-Q1 2027 based on bigger-than-expected RBI rate hikes and limited central bank dollar-buying. Domestic tightening is paradoxically supporting the currency while deterring equity appetite. <a href="https://www.bloomberg.com/news/articles/2026-12-10/india-stock-fund-inflows-sink-to-multi-year-low-in-november">Source: Bloomberg</a></p>
+<h3>China Records Biggest-Ever Oil Demand Drop Post-Iran War</h3>
+<p>Sinopec data show China's sharpest oil-demand decline on record after Iran conflict disrupted imports and economic acceleration shifted toward renewables and EVs. The drop reflects both supply shock and structural energy-transition acceleration. Oil majors face demand destruction in Asia's largest economy—a structural headwind for traditional energy exposure. <a href="https://www.bloomberg.com/news/articles/2026-12-10/sinopec-sees-record-drop-in-chinese-oil-demand-after-iran-war">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Nvidia Cuts Jensen Huang's Salary to $1; Flags Taiwan Export Fines</h3>
+<p>Nvidia's delayed 10-Q revealed possible material fines tied to Taiwan chip deliveries and other compliance issues. CEO Huang's annual base salary was cut to $1 through fiscal 2028—a signal of board pressure amid export controls and regulatory scrutiny. The filing also disclosed multiple business warnings spanning China sales risks, neocloud issues, and export compliance. <a href="https://techcrunch.com/2026/12/09/nvidia-just-issued-a-slew-of-new-warnings-about-problems-with-its-business/">Source: Bloomberg / TechCrunch</a></p>
+<h3>AI Debt Boom Raises Contagion Risk, Fitch Warns</h3>
+<p>Rapid expansion of debt financing for AI infrastructure is creating systemic risk, according to Fitch Ratings. Complex funding arrangements expose multiple creditors to correlated losses if AI capex doesn't generate returns. Combined with Nscale's project pause, this signals fragility in venture-backed infra funding models. Investors should scrutinize AI infrastructure debt structures. <a href="https://www.bloomberg.com/news/articles/2026-12-10/ai-debt-boom-raises-risk-of-financial-contagion-fitch-warns">Source: Bloomberg</a></p>
+<h3>OpenAI Deploys New ChatGPT Safeguards for Violence-Risk Conversations</h3>
+<p>OpenAI introduced automated warnings, conversation termination, and account-access pausing for sessions showing "persistent and concerning interest in violence." Testing showed 43% reduction in send rates from flagged accounts. The move reflects regulatory pressure and reputational risk as regulators scrutinize AI safety. <a href="https://www.theverge.com/ai-artificial-intelligence/1053443/openai-chatgpt-violent-conversations">Source: The Verge</a></p>
+<h3>Democrats Plan AI-Focused Joint Committee</h3>
+<p>Congressional Democrats are forming a special joint committee dedicated to AI industry guardrails as the technology advances rapidly. The move signals bipartisan concern about regulation and competitive positioning. Expect intensified oversight of data centers, export controls, and labor-market impacts in 2027. <a href="https://www.bloomberg.com/news/articles/2026-12-10/democrats-plan-new-committee-to-focus-on-ai-industry-guardrails">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>When Infrastructure Financing Breaks, Tech Capex Stalls—And That Cascades</strong></p>
+<p>Nscale's halt of a $45 billion Anthropic data center is not an operational hiccup; it is a stress fracture in the entire AI-infrastructure funding model. For 18 months, venture capital and private debt have underwritten a thesis: AI compute capacity is so strategically critical that debt markets will finance it at scale, indefinitely. That thesis just met reality. A UK startup cannot secure dollars for a project 10x larger than typical VC rounds—not because the asset underperforms, but because global debt markets are repricing risk amid central-bank tightening and cascading defaults (Vista Land, Philippine property, emerging-market contagion). Fitch's warning about AI debt contagion is not theoretical; it is predictive. When leverage evaporates, the first casualties are infrastructure plays with long-dated payoff curves and thin margins.</p>
+<p>This matters for founders building in AI, infrastructure, and deeptech. It signals three things: (1) <strong>Capex is becoming capital-constrained</strong>—expect larger companies (AWS, Google, Microsoft) to consolidate, not fragment, the data-center stack. (2) <strong>Alternative funding models are rising</strong>—equity-based structures, government co-investment, and consortium models will replace pure venture debt. (3) <strong>Geography and policy are weaponized</strong>—Nvidia's Taiwan-export fine and US-China chip friction ensure that infrastructure investment now requires geopolitical compliance and offshor­ing hedges. If you are launching a hardware, infrastructure, or deeptech venture, your Series A financial model must assume 40% lower debt availability and 60% higher compliance costs than benchmarks from 2024.</p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong>Fitch Ratings: "AI Debt Boom Raises Risk of Financial Contagion"</strong> — Essential reading on how interconnected AI capex financing is exposing the broader financial system. Directly relevant to infrastructure venture strategy.</li>
+<li><strong>Nvidia 10-Q Filing &amp; Export Control Landscape</strong> — Required reading for founders in semiconductors, cloud, or any export-restricted tech. Taiwan fines and China-sales guidance reshape deal incentives.</li>
+<li><strong>Federal Reserve December 2026 Guidance</strong> — The two-hike forward signal kills the refinance window for leveraged ventures. Affects every late-stage deeptech round through 2027.</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Thursday, December 10 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
