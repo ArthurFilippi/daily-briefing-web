@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>Israel's Eisenkot ousts Netanyahu; Gadi Eisenkot becomes PM after centre-right coalition vote.</li><li>Texas grid operator freezes 18 AI data centre projects pending reliability audit.</li><li>Lemlist reaches $270M valuation without external funding; Paris ecosystem shows profitless growth viability.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Israel's Eisenkot Takes Office; Netanyahu Era Ends</h3>
+<p>Gadi Eisenkot, a centre-right former military chief, became Prime Minister after a 58–50 parliamentary vote, replacing Benjamin Netanyahu as Israel's longest-serving premier. Trump congratulated him; Eisenkot pledged to "change the course" of the country, signalling potential policy shifts toward Palestinian governance and international rehabilitation. The coalition is fragile, with both left and right opposition vying to destabilise it. <a href="https://www.bbc.co.uk/news/articles/cvj6lg1nk2p2o">Source: BBC, NYT</a></p>
+<h3>France's Right-Wing Abstention Strategy Secures Budget Passage</h3>
+<p>Prime Minister Sébastien Lecornu is set to pass both the 2027 budget and social security financing law via implicit deals with Marine Le Pen's National Front (RN), which will abstain rather than censure. This marks a structural shift: the far-right becomes a de facto governing partner without portfolio, forcing centrist concessions on spending and policy. Le Pen herself faces legal jeopardy—the Court of Cassation will rule on her appeal 4 March 2027, potentially before 2027 presidential elections. <a href="https://www.lemonde.fr/politique/article/2026/12/11/budget-2027-entre-sebastien-lecornu-et-le-rn-itineraire-d-une-entente-implicite_6820643_823448.html">Source: Le Monde</a></p>
+<h3>Meloni Reverses Centrist Pivot, Realigns With European Far-Right</h3>
+<p>Italy's hard-right PM Giorgia Meloni is rebuilding ties with Spain's Abascal and France's Le Pen after a 2022–2026 period of moderation. As right-wing parties surge across Western Europe—notably in Germany, where the AfD's Ulrich Siegmund won Saxony-Anhalt despite Merz's CDU strategy to isolate it—Meloni sees opportunity to lead a new coalition. This signals a normalisation of hard-right governance, raising long-term policy risk for EU harmonisation on regulation and digital markets. <a href="https://www.nytimes.com/2026/12/11/world/europe/italy-meloni-abascal-le-pen.html">Source: NYT</a></p>
+<h3>Modi–Carney Trade Talks; India–Canada Repair</h3>
+<p>Indian PM Narendra Modi is visiting Canada to discuss a proposed free trade agreement and repair strained bilateral relations. Separately, India's government is pushing data-centre expansion (backed by Amazon, Google, local conglomerates) but faces mounting protests over water depletion and power strain in regions like Visakhapatnam and Thane. Modi's AI ambitions collide with grassroots resource politics. <a href="https://www.dw.com/en/india-news-modi-in-canada-as-new-delhi-ottawa-seek-closer-ties/live-80196014?maca=en-rss-en-all-1573-rdf">Source: DW</a></p>
+<h3>Nvidia's Export Controls Face Congressional Scrutiny</h3>
+<p>US lawmakers continue to press Nvidia on how advanced chips reached China despite export controls. Nvidia has announced plans to retain ownership of some AI systems supplied abroad to track end-users, a measure that hasn't satisfied Congress. This signals ongoing friction between commercial scaling and national-security doctrine, with no resolution in sight. <a href="https://www.dw.com/en/us-lawmakers-blast-nvidia-as-it-outlines-new-chip-controls/a-80196000?maca=en-rss-en-all-1573-rdf">Source: DW</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Lemlist Hits $270M Valuation Without a Funding Round</h3>
+<p>French sales-tech startup Lemlist has reached a €250M ($270M) valuation organically, without external capital injection, via strong unit economics and profitability. This contradicts the conventional VC thesis and positions Lemlist as a model for European deeptech founders: profitable growth, founder control, sustainable scaling. Worth watching as a template for post-2024 capital efficiency. <a href="https://www.maddyness.com/2026/12/10/lemlist-sans-levee-de-fonds-atteint-une-valorisation-de-270-millions-de-dollars/">Source: Maddyness</a></p>
+<h3>Mistral AI Eyes Ÿnsect's Former Site</h3>
+<p>Mistral AI, backed by €600M+ in commitments, is in early-stage talks to occupy the abandoned site of Ÿnsect, a failed insect-farming deeptech unicorn. This signals real estate consolidation and suggests Mistral is planning significant capex for training/inference infrastructure—aligning with broader AI infrastructure constraints outlined above. <a href="https://www.frenchweb.fr/breaking-news/mistral-ai-pourrait-il-s-installer-sur-l-ancien-site-d-ynsect/426dc9c7-eb4c-4393-b5d1-f32e662c0932">Source: FrenchWeb</a></p>
+<h3>TF1–M6 Merger Revived; €1.9B Valuation</h3>
+<p>Four years after antitrust rejection, TF1 and Bouygues have opened exclusive negotiations with RTL Group to acquire M6 at €1.9B ($2.05B). The strategy pivots on redefining the market: French broadcasters now argue video-on-demand (Netflix, YouTube, etc.) is the true competitive set, not linear TV. French regulator Autorité de la Concurrence is expected to revisit. This marks a rare second chance at consolidation in legacy media. <a href="https://www.frenchweb.fr/tf1-veut-racheter-m6-et-mise-sur-le-streaming-gratuit/900000112">Source: FrenchWeb</a></p>
+<h3>Macron Calls for European Coalition Behind Mistral</h3>
+<p>President Macron has publicly urged European unity behind Mistral AI, framing it as a strategic asset against US/China dominance in LLMs. This is not a funding announcement but a political signal: France is positioning Mistral as a geopolitical lever. OVHCloud re-entered the SBF 120 index, while M6 exited, reflecting shifting valuations in French tech. <a href="https://www.maddyness.com/2026/12/10/ia-emmanuel-macron-appelle-leurope-a-faire-bloc-derriere-mistral/">Source: Maddyness</a></p>
+<h3>Factorial Acquires Kenjo, Launches AI Lab via AGYN Buy</h3>
+<p>Spanish HR-tech unicorn Factorial has agreed to acquire fellow HR-SaaS player Kenjo and bought AGYN (an AI consultancy) to launch its own AI lab. This is a consolidation move in the crowded back-office automation space, following the ecosystem map showing 134 AI-native back-office firms globally. Factorial is pivoting from pure SaaS to AI-native + M&amp;A strategy. <a href="https://www.frenchweb.fr/breaking-news/factorial-signe-un-accord-pour-racheter-kenjo-et-acquiert-agyn-pour-lancer-son-laboratoire-d-ia/91f1200b-75b8-49b5-972e-a1ba2512340c">Source: FrenchWeb</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Texas Grid Halts 18 AI Data Centre Projects</h3>
+<p>The Texas Electric Reliability Council (ERCOT) has suspended 18 artificial-intelligence data-centre projects following an audit ordered by Governor Greg Abbott in August. Abbott cited concerns that unchecked AI demand growth risked grid "reliability and stability." This is the first major infrastructure veto of the AI boom and reflects physical scarcity (not just chips) constraining deployment. <a href="https://www.lemonde.fr/pixels/article/2026/12/11/ia-au-texas-le-gestionnaire-du-reseau-electrique-met-un-coup-de-frein-a-dix-huit-projets-de-centres-de-donnees_6820656_4408996.html">Source: Le Monde</a></p>
+<h3>China Resumes US Sorghum Purchases; Trump–Xi Meet Looms</h3>
+<p>China has booked sorghum cargoes from the US this week, ending a months-long lull, ahead of an expected Trump–Xi meeting at the G20 summit near Miami. This signals tactical trade de-escalation but masks deeper structural tensions on tariffs and AI chip restrictions. Watch for any bilateral announcements on chip access or LNG. <a href="https://www.bloomberg.com/news/articles/2026-12-11/china-resumes-us-sorghum-purchases-before-expected-trump-xi-meet">Source: Bloomberg</a></p>
+<h3>Emerging Market Selloff Driven by AI Capex Fears</h3>
+<p>EM stocks and currencies slumped, led by tech-heavy Taiwan and South Korea, on concerns over AI chip export controls, financing constraints, and rising US rates. Iron ore fell to a three-week low; Indian gold ETFs saw inflows of ₹90.76B, the highest in 10 months, as investors flee equities. The rout signals that EM-heavy growth portfolios are exposed to AI capex volatility. <a href="https://www.bloomberg.com/news/articles/2026-12-11/em-stocks-currencies-drop-on-worries-over-ai-higher-us-rates">Source: Bloomberg</a></p>
+<h3>Japan Bond Rally on Tech Rout; Haven Demand Surges</h3>
+<p>Japanese government bonds rallied as a tech rout (driven by AI financing jitters) pushed capital into havens. Japan is simultaneously plotting tax breaks for M&amp;A to spur corporate consolidation, signalling an attempt to offset structural deflationary pressures. This is a tail risk for USD/JPY carry trades and suggests Bank of Japan policy may pivot if EM contagion spreads. <a href="https://www.bloomberg.com/news/articles/2026-12-11/japan-bonds-rally-as-ai-driven-stock-selloff-spurs-haven-demand">Source: Bloomberg</a></p>
+<h3>Novatek Courts China; Europe's Russian LNG Ban Imminent</h3>
+<p>Russia's largest LNG exporter, Novatek, is in talks with Chinese buyers for long-term supply deals as Europe prepares to ban Russian LNG imports in 2027. This represents a de facto energy decoupling and forces Russia into Asian energy partnerships, reducing European supply diversification. Implications for energy security and sanctions evasion remain fluid. <a href="https://www.bloomberg.com/news/articles/2026-12-11/novatek-in-talks-with-china-as-europe-s-russian-lng-ban-looms">Source: Bloomberg</a></p>
+<h3>Stellantis Chief Under Pressure; Stock Down 70% Since June 2025</h3>
+<p>Italian-Brazilian Antonio Filosa, who took over Stellantis in June 2025, is facing pressure from investors, rating agencies, and staff over strategy. The company's stock has fallen 70% under his tenure. No major restructuring has been announced, and the market is pricing in a leadership reset. <a href="https://www.lemonde.fr/economie/article/2026/12/11/stellantis-antonio-filosa-le-patron-du-constructeur-automobile-sous-pression_6820650_3234.html">Source: Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Texas Grid Freeze Signals AI Infrastructure Crunch</h3>
+<p>The Texas grid operator's suspension of 18 AI data-centre projects underscores a critical bottleneck: electricity and cooling capacity, not chips. This pressures companies like Nscale, which has paused an Anthropic data-centre build and dropped a $1.65B acquisition. The implication: AI capex is shifting from chip supply to real-estate, power, and connectivity—favoring utilities and infrastructure over pure software plays. <a href="https://www.bloomberg.com/news/articles/2026-12-10/texas-grid-postpones-18-ai-projects-in-abbott-mandated-audit">Source: Bloomberg, Sifted</a></p>
+<h3>Dario Amodei Named Time Person of the Year</h3>
+<p>Anthropic CEO Dario Amodei was named Time's Person of the Year, reflecting mainstream recognition of AI's societal impact and Anthropic's focus on safety. This elevates the narrative around responsible AI development but also intensifies regulatory scrutiny. It's a PR win for Anthropic but a potential headwind for open-source competitors. <a href="https://www.bbci.co.uk/news/articles/c6d71w0v1030o?at_medium=RSS&amp;at_campaign=rss">Source: BBC</a></p>
+<h3>US Government and Frontier Labs Plotting Open-Weight Model Restrictions</h3>
+<p>Sources indicate the US government is coordinating with frontier AI labs (OpenAI, Anthropic, others) to constrain open-weight model releases, citing safety/national-security concerns. This is a de facto industrial policy move to entrench proprietary moats and would effectively ban democratised AI development. European regulators may resist, creating transatlantic regulatory arbitrage. <a href="https://news.ycombinator.com/item?id=50847856">Source: HN / Twitter</a></p>
+<h3>Cyberattacks Hit Multiple Jurisdictions; RBNZ, South Africa Ports, US Unemployment</h3>
+<p>The Reserve Bank of New Zealand took its website offline to patch cybersecurity flaws; South African ports suffered disruptions; US state unemployment benefit systems were hit. This signals rising sophistication and coordination of attacks on critical infrastructure. Watch for downstream impacts on market microstructure and payment systems. <a href="https://www.bloomberg.com/news/articles/2026-12-11/rbnz-website-offline-due-to-potential-cybersecurity-threat">Source: Bloomberg, NYT</a></p>
+<h3>BAE Lands £3.85B ($5B) UK Typhoon Contract</h3>
+<p>BAE Systems won a 10-year, £3.85B contract to support Royal Air Force Typhoon fighter maintenance and pilot training. This is a bellwether for sustained defence spending in NATO's eastern flank (Germany is installing anti-ballistic radars in Poland and Romania). Deeptech defence plays remain durable. <a href="https://www.bloomberg.com/news/articles/2026-12-11/bae-lands-3-85-billion-contract-to-support-uk-typhoon-fighters">Source: Bloomberg</a></p>
+<h3>OpenAI Hires Uber's Georgie Jeffreys as CMO</h3>
+<p>OpenAI has poached Georgie Jeffreys, a veteran Uber marketing executive, to serve as Chief Marketing Officer. This signals OpenAI is shifting from product-led growth (reliant on early adopter enthusiasm) toward brand/consumer positioning—a natural evolution as LLMs commoditise and competitive differentiation moves to trust and narrative. <a href="https://www.bloomberg.com/news/articles/2026-12-10/openai-hires-uber-s-georgie-jeffreys-as-its-marketing-chief">Source: Bloomberg</a></p>
+<h3>H-1B Wage Rules Raise Costs for US Tech Firms</h3>
+<p>New H-1B visa rules mandate significant wage hikes for hundreds of thousands of workers, pressuring operating costs at banks and Big Tech. This is a labour-market friction that may accelerate offshoring or remote hiring in lower-cost jurisdictions. <a href="https://www.bloomberg.com/news/articles/2026-12-11/us-firms-face-higher-costs-as-new-rules-hike-h-1b-workers-wages">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Energy Veto: Why Texas Halting AI Data Centres Matters More Than Any Chip Sanction</strong></p>
+<p>Texas's grid operator freezing 18 AI data-centre projects is not a supply-chain hiccup—it is structural. For two years, the AI boom narrative rested on a false sc</p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
