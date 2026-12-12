@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>France orders 500,000-passenger Ryanair data breach affecting major carrier operations.</li><li>Huawei Ascend AI shipments exceed 1 million units; Chinese tech acceleration continues.</li><li>Three quantum startups (Alice &amp; Bob, Quandela, Quobly) advance toward French sovereign system.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Ukraine Ceasefire Signals Amid Escalating Attacks</h3>
+<p>Trump brokered tentative "holiday ceasefires" between Putin and Zelenskyy following separate phone calls. Simultaneously, Russian strikes killed at least 29 civilians on buses in a single Ukrainian city, and three senior Ukrainian military figures died in a Kyiv car explosion. The ceasefire—framed as Christmas and New Year truces—remains vaguely defined with unclear scope and enforcement. <strong>Source:</strong> <a href="https://www.bbc.co.uk/news/articles/c6y80m73jd1go">BBC</a>, <a href="https://www.lemonde.fr/international/article/2026/12/12/donald-trump-se-felicite-du-merveilleux-cadeau-de-vladimir-poutine-une-treve-de-quelques-jours-en-ukraine-aux-contours-incertains_6821041_3210.html">Le Monde</a></p>
+<h3>Israel's Government Transition: Netanyahu Out, Eisenkot In</h3>
+<p>Benjamin Netanyahu was ousted this week, ending his tenure as Israel's dominant political figure. New PM Gadi Eisenkot's ambassador to the US, Yechiel Leiter (Netanyahu ally), immediately resigned to avoid compromising the new administration's standing with Western partners as Israel seeks to rehabilitate its international image. This marks a rare rupture in Netanyahu's historic political resilience. <strong>Source:</strong> <a href="https://www.lemonde.fr/international/article/2026/12/12/l-ambassadeur-d-israel-aux-etats-unis-demissionne-apres-l-arrivee-du-nouveau-premier-ministre-gadi-eisenkot_6820906_3210.html">Le Monde</a>, <a href="https://www.nytimes.com/2026/12/12/world/middleeast/netanyahu-israel-new-government.html">NYT</a></p>
+<h3>Targeted Terror Incidents Across Western Cities</h3>
+<p>A 19-year-old white supremacist, bearing a swastika on body armor, killed one person outside a Milwaukee mosque before being shot by an armed bystander. German authorities arrested an Iraqi suspect with alleged Islamic State ties for plotting a Christmas market attack in Cologne. Threat levels remain elevated across German Christmas markets. <strong>Source:</strong> <a href="https://www.bbc.co.uk/news/articles/cq4gnd3v81dro">BBC</a>, <a href="https://www.dw.com/en/man-held-over-suspected-cologne-christmas-market-attack-plot/a-80206348">DW</a></p>
+<h3>US Budget Averted; French Budget Survives Confidence Vote</h3>
+<p>Senate passed $1.2 trillion spending bill (82–14) on Friday, now awaiting Trump signature to prevent December shutdown. In Paris, PM Sébastien Lecornu invoked Article 49.3 on social-security financing; opposition censure motions failed, preserving both government and 2027 budget framework despite National Rally leverage. <strong>Source:</strong> <a href="https://www.ft.com/content/279cd337-c20c-4e8b-ba73-6fc95491b07c">FT</a>, <a href="https://www.lemonde.fr/politique/article/2026/12/12/budget-2027-sebastien-lecornu-evite-la-censure-et-continue-son-pas-de-deux-avec-le-rn_6821038_823448.html">Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Three French Quantum Startups Advance in Sovereignty Program</h3>
+<p>Alice &amp; Bob, Quandela, and Quobly were selected for the next phase of France's sovereign quantum-computer initiative. Pasqal and C12 did not advance. The program aims to deliver a European-controlled quantum platform, reducing dependence on US and Chinese systems. Funding quantum relies on sustained public commitment and industrial alignment—a multi-year bet on decentralized computing infrastructure. <strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/11/ordinateur-quantique-souverain-alice-bob-quandela-et-quobly-retenus-pour-la-prochaine-phase-pasqal-et-c12-recales/">Maddyness</a></p>
+<h3>French Startups Raised €54M This Week</h3>
+<p>Recent fundraising activity in France totaled €54 million across multiple rounds. BLYNT, a voice-AI startup co-founded by ex-Sonos engineers and Benjamin Lalanne, secured €5.6M pre-seed funding to teach AI agents domain-specific language for enterprise use. DAPHNI led the round, signaling institutional appetite for applied AI in professional sectors. <strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/11/les-startups-francaises-ont-leve-54-millions-deuros-cette-semaine/">Maddyness</a>, <a href="https://www.frenchweb.fr/blynt-leve-5-6-millions-d-euros-pour-apprendre-aux-agents-vocaux-le-langage-des-metiers/900000114">FrenchWeb</a></p>
+<h3>Netherlands Leads EU AI-Driven Public Service Cuts</h3>
+<p>The Netherlands is using AI to systematically reduce government headcount, a policy France lacks time or political consensus to pursue. Dutch agencies are automating administrative and compliance functions—a template other Western states will monitor. This divergence highlights regulatory fragmentation and competitive disadvantage for high-tax EU economies facing digital-first transformation. <strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/11/ia-services-publics-reforme-pays-bas-france/">Maddyness</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Netflix Secures $3.5B World Cup Rights; Streaming Wars Escalate</h3>
+<p>Netflix acquired exclusive US broadcast rights to the 2030 and 2034 FIFA World Cups for approximately $3.5 billion, outbidding Fox Sports. The deal signals Netflix's pivot toward live sports as a retention moat; sports content commands premium advertising and subscription loyalty. Market responded positively; this positions streaming incumbents as infrastructure plays, not pure software. <strong>Source:</strong> <a href="https://www.nytimes.com/2026/12/11/business/netflix-fifa-world-cup-media-rights.html">NYT</a></p>
+<h3>CMBS Bondholders Suffer Complete Loss in Unprecedented Event</h3>
+<p>Investors in a commercial mortgage-backed security tied to New York's largest mall suffered 100% loss—a first for the asset class. This underscores ongoing distress in office-and-retail real estate amid hybrid-work adoption and e-commerce cannibalization. Systemic stress in real estate financing remains a macro headwind; expect further valuation marks downward in Q1 2027. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-11/cmbs-bondholders-suffer-100-loss-in-unprecedented-wipeout">Bloomberg</a></p>
+<h3>Oil Prices Hit 6-Month Lows; Geopolitical Risk Retreats</h3>
+<p>Brent crude fell to its lowest level in months, dropping ~25% since late October, on optimism surrounding Middle East de-escalation and Ukraine ceasefire prospects. Lower oil volatility reduces inflation pressure and energy-transition investment urgency, potentially dampening renewable capex cycles. Paradoxically, stable lower energy costs improve margin visibility for data-center operators. <strong>Source:</strong> <a href="https://www.nytimes.com/2026/12/11/business/oil-stocks-iran-israel.html">NYT</a></p>
+<h3>China Orders State Firms Into Property Rescue; Structural Shift</h3>
+<p>Beijing directed state-owned enterprises to support property sector reforms, signaling state-directed industrial restructuring to revive the crisis-hit real estate market. This reflects Beijing's willingness to subordinate SOE returns to political stability. For emerging-market equity positioning, watch China-focused funds for policy whipsaw risks and credit deterioration if rescue fails. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-12/china-orders-state-firms-to-back-property-push-reforms">Bloomberg</a></p>
+<h3>Iconiq Closes $5.66B Flagship VC Fund</h3>
+<p>Iconiq Capital, managing &gt;$100B in AUM, raised $5.66 billion for its next venture flagship. This reflects strong LP conviction in growth-stage tech despite AI valuation skepticism. For later-stage startup founders seeking institutional capital, this signals availability—but valuations remain discipline-tested. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-12/iconiq-raises-5-66-billion-for-its-next-flagship-venture-fund">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Huawei Ascend Shipments Cross 1 Million; Chinese AI Chip Surge Accelerates</h3>
+<p>Huawei reported Ascend AI computing product shipments exceeded 1 million units in 2026, beating internal forecasts and signaling robust adoption despite US sanctions pressure. The Chinese company projects continued growth—a direct challenge to Nvidia's global dominance. For semiconductor-exposed ETF holdings (like those heavy on NVIDIA), monitor Chinese capacity displacement carefully; geopolitical bifurcation of chip supply now spans consumer-grade to enterprise AI hardware. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-12/huawei-says-ascend-shipments-topped-1-million-beat-expectations">Bloomberg</a></p>
+<h3>Anthropic Enters Nasdaq 100; AI Firms Gain Index Weight</h3>
+<p>Anthropic PBC and four peers join the Nasdaq 100 during annual reconstitution. This marks formalization of AI-company centrality in US equity benchmarks and raises index-replication demand for Anthropic shares. For S&amp;P 500 and NASDAQ-tilted portfolios, index inclusion liquidity events often trigger retail/passive inflows. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-12/anthropic-to-enter-nasdaq-100-coreweave-exit-in-index-reshuffle">Bloomberg</a></p>
+<h3>OpenAI Misses Q4 Revenue Target by 42% on Enterprise Weakness</h3>
+<p>OpenAI fell short of fourth-quarter revenue goals across multiple business lines, including a 42% miss on enterprise product sales targets. This signals slowing adoption velocity among Fortune 500 clients—potential sign of integration challenges or value-realization delays. Expect intensified competition from Claude and others as enterprises delay or redirect GenAI spending. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-11/openai-misses-product-revenue-goal-by-42-wjs-says">Bloomberg</a></p>
+<h3>Trump Signs Cybersecurity Memo; AI Defensive Systems Mandated</h3>
+<p>President Trump issued an executive order mandating increased AI use in federal cyberdefense and obliging private firms to share breach intelligence. This formalizes government demand for AI-driven security—potential tailwind for defense contractors and enterprise cybersecurity vendors. Regulatory clarity around data-sharing may accelerate SOC automation and AI-threat detection adoption. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-11/trump-signs-memo-to-boost-use-of-ai-to-protect-federal-networks">Bloomberg</a></p>
+<h3>Texas Data Centers to Consume $167B in On-Site Power Infrastructure</h3>
+<p>Utility survey identified $167 billion in planned on-site power generation projects across Texas data-center developments. Developers are trading water-use efficiency for higher power draw—a constraint that pushes nuclear, gas, and distributed renewable procurement. This capital intensity confirms data-center sector's dependence on energy-infrastructure coordination; watch for regulatory bottlenecks and grid-reliability debates. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-11/texas-survey-identifies-167-billion-of-on-site-power-projects">Bloomberg</a></p>
+<h3>Zoox Co-founder's Hyprlabs Launches Shape-Shifting Delivery Robot</h3>
+<p>Tim Kentley-Klay (Zoox co-founder) founded Hyprlabs, a robotics company building morphological delivery bots designed to eliminate customer delivery fees—a unit-economics bet that speed/autonomy offset margins. Early-stage robotics targeting last-mile delivery face high capex and regulatory uncertainty. This signals venture appetite for autonomous hardware, though pathway to profitability remains steep. <strong>Source:</strong> <a href="https://techcrunch.com/2026/12/11/zoox-co-founders-newest-project-is-a-shape-shifting-delivery-robot/">TechCrunch</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>Data Breaches as Infrastructure Risk: Ryanair, Jet2, Woolworths, and Maryland's Unemployment System</strong></p>
+<p>Over 48 hours, three major European airlines (Ryanair, Jet2, Wizz Air)—affecting 575,000+ customers—suffered breaches via compromised third-party payment processors. Simultaneously, Australian grocery chain Woolworths faced pre-Christmas inventory disruptions from cyberattacks, and Maryland declared a state emergency after hackers infiltrated unemployment-insurance systems, affecting at least 25 US states. These incidents share a pattern: <strong>critical infrastructure depends on fragile third-party supply chains, and attackers now target chokepoints rather than individual firms.</strong></p>
+<p>The Ryanair breach is particularly acute because payment-processor compromise cascaded across competitors sharing the same vendor—a systemic vulnerability. Woolworths' supply-chain disruption occurred one week before Christmas, maximizing economic pain and forcing customers toward competitors. Maryland's unemployment breach suggests AI-accelerated attack sophistication targeting state-level systems. For entrepreneurs and CISOs, the lesson is stark: third-party risk management has become a core business-continuity problem, not an IT footnote. For founders building B2B SaaS or fintech, customers will demand forensic audit trails, liability insurance, and incident-response playbooks—raising compliance costs but differentiating mature players.</p>
+<p><strong>Sources:</strong> <a href="https://www.dw.com/en/ryanair-data-breach-exposes-personal-details-of-500-000-passengers/a-80206375">DW</a>, <a href="https://www.bloomberg.com/news/articles/2026-12-12/woolworths-shelves-thin-out-as-stores-feel-cyberattack-effects">Bloomberg</a>, <a href="https://www.nytimes.com/2026/12/11/business/economy/maryland-unemployment-insurance-cyberattack.html">NYT</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li>
+<p><strong><a href="https://www.nytimes.com/2026/12/11/business/energy-environment/energy-demand-permits-data-centers.html">Trump's Permitting Law &amp; Infrastructure Acceleration</a></strong> — Streamlined approvals reshape energy-infrastructure timelines; relevant for founders in energy-tech, grid software, and distributed power.</p>
+</li>
+<li>
+<p><strong><a href="https://www.bloomberg.com/news/articles/2026-12-12/modi-eyes-major-trade-deals-in-global-trip-as-us-talks-drag-on">Modi's Global Trade Offensive</a></strong> — India repositioning itself outside US bilateral framework; watch for supply-chain reshoring and India-EU tech partnerships.</p>
+</li>
+<li>
+<p><strong><a href="https://www.maddyness.com/2026/12/11/ordinateur-quantique-souverain-alice-bob-quandela-et-quobly-retenus-pour-la-prochaine-phase-pasqal-et-c12-recales/">Quantum Sovereignty Race Enters Execution Phase</a></strong> — France's three-startup lineup compresses competition; funding/M&amp;A consolidation likely by 2028.</p>
+</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Saturday, December 12 2026 | École Polytechnique Strategic Analysis</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
