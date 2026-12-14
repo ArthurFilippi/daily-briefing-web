@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>US-China techno-strategic decoupling is forcing rare-earth &amp; semiconductor supply into crisis mode.</strong> Rare earth prices have surged 100x domestically in China; supply disruptions now threaten Nvidia chip production. At the G20 in Miami, Xi and Trump will negotiate against a backdrop of physical scarcity, not just tariffs. For NASDAQ/SP500-heavy portfolios, semiconductor upside is capped until supply clarity emerges; defense/energy names gain relative premium.</p>
+</li>
+<li>
+<p><strong>Europe is repositioning from spectator to player in great-power competition, but without unified strategy.</strong> NATO members (UK, Poland, Germany) are preparing for intensified Russian sabotage; Israel is resetting ties with Washington under new leadership; European investors quietly hedge by betting on humanoid startups and diversifying pension capital into non-US deeptech. Brussels' geopolitical anxiety is translating into fragmented industrial policy bets rather than coordinated action.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Serbia explosives blast kills 14, injures 1,700; sabotage suspected.
+- G20 Miami: Xi, Trump to meet amid rare-earth shortage standoff.
+- Anthropic CEO confirms no AI models deemed too dangerous to release.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3><strong>Serbia Factory Blast Kills 14 as Sabotage Remains Open Question</strong></h3>
+<p>A series of explosions at an explosives manufacturing site in Barič devastated the adjacent village, killing at least 14 people and injuring over 1,700, with thousands still displaced. Officials have opened three parallel investigations: technical failure, human error, or deliberate sabotage. The blast pattern and magnitude suggest coordinated detonations—survivors described it as "ten thunderstorms"—yet no evidence yet points conclusively to any cause. Serbia has declared three days of national mourning.
+<em>Source: Bloomberg, BBC, Le Monde</em></p>
+<h3><strong>China Earthquake Deaths Reach 61 as Xi Mobilizes Rescue Operations</strong></h3>
+<p>A magnitude 5.8 earthquake struck Gansu Province in northwestern China early Monday, killing 61 people and injuring roughly 100 others. President Xi Jinping issued emergency orders directing all available resources to rescue operations. The quake occurred amid broader geopolitical tensions as Xi traveled to Miami for G20 talks with Trump, underscoring domestic crisis-management pressures.
+<em>Source: Le Monde</em></p>
+<h3><strong>Russia to Intensify Sabotage Campaigns Against Europe in 2027, UK Warns</strong></h3>
+<p>A declassified British intelligence assessment warns that the Kremlin will escalate covert sabotage operations across NATO territories in coming months to undermine Alliance cohesion on Ukraine support. This follows weeks of suspected Russian interference in power grids, rail networks, and industrial facilities across the continent. The assessment signals that conventional military posturing will be complemented by asymmetric hybrid warfare, particularly targeting critical infrastructure and political narratives.
+<em>Source: The New York Times</em></p>
+<h3><strong>Israel's New Government Launches Diplomatic Reset, EU Praises Initiative</strong></h3>
+<p>Israel's foreign minister announced a comprehensive effort to repair relations damaged under the previous Netanyahu administration. Prime Minister Gadi Eisenkot signaled openness to resetting ties with Washington and regional partners. The EU publicly welcomed the "reset" initiative, suggesting Brussels sees room for stabilized Middle Eastern diplomacy independent of US polarization.
+<em>Source: DW, The New York Times</em></p>
+<h3><strong>Colombia Faces Accelerating Drone-Based Terrorist Attacks; Military Counts Six Dead</strong></h3>
+<p>Six Colombian military personnel were killed in a coordinated attack using explosive-laden drones, the latest in an escalating pattern of autonomous airborne assaults. President Abelardo de la Espriella acknowledged that weaponized drones now represent "one of the greatest security challenges" and committed to acquiring counter-UAS technology and tactics. The incident echoes proliferation risks seen in Ukraine and suggests non-state actors are operationalizing advanced autonomous weapons.
+<em>Source: Le Monde</em></p>
+<h3><strong>Rare Earth Supply Crisis Sets Stakes for Trump-Xi Meeting</strong></h3>
+<p>Prices for certain rare earth metals have surged to 100 times domestic Chinese levels, creating severe supply constraints for semiconductor production. Nvidia's advanced chip manufacturing now faces material risk from supply disruptions. At the G20, Trump and Xi will confront a tangible physical scarcity underlying trade negotiations—not just rhetorical tension. Control over rare earth processing and refined metals has become a central leverage point for both powers.
+<em>Source: The New York Times</em></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3><strong>European Pension Funds Begin Redirecting Capital Toward Domestic Startups</strong></h3>
+<p>Major asset managers including Amundi are signaling a strategic shift: European pension and institutional capital, traditionally tilted toward US equities, is being repositioned toward European and emerging-market infrastructure and tech plays. The trend reflects both geopolitical hedging and recognition that European founders are building in humanoid robotics, deeptech, and infrastructure—sectors where domestic champions can capture value insulated from US regulatory or trade blows.
+<em>Source: Sifted</em></p>
+<h3><strong>Investor Consensus Emerges Around Humanoid Robotics as Next-Gen Deployment Play</strong></h3>
+<p>Venture and corporate investors are coalescing around 5–10 humanoid robotics companies seen as scalable infrastructure plays for 2027–2030. These firms bridge robotics, AI, and industrial automation—sectors where European and Israeli teams compete with US entrants. For founders, the message is clear: robotics + autonomous systems now command premium valuations in a venture environment skeptical of pure AI consumption plays.
+<em>Source: Sifted</em></p>
+<h3><strong>Mid-Stage VC Firm Dawn Capital Struggles Amid SaaS Profitability Crisis</strong></h3>
+<p>Structural headwinds in venture capital's mid-market—where companies need $20M–$100M growth capital but face margin compression—are forcing well-known firms to retrench. Dawn Capital's troubles signal that generic SaaS scaling models no longer guarantee exits. European mid-stage funds are recalibrating toward deeptech, biotech, and infrastructure, away from horizontal software-as-a-service bets that dominated 2020–2023.
+<em>Source: Sifted</em></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3><strong>G20 Miami Opens with US-China Trade Tensions and Geopolitical Undercurrents</strong></h3>
+<p>The G20 summit convened December 14–15 in Miami with US President Trump hosting and Chinese President Xi attending in person for the first time in over a year. Xi held preliminary talks with EU leadership before meeting Trump privately. While the official agenda emphasizes economic coordination, wars in Ukraine and Iran, trade imbalances, and rare earth supply will dominate closed-door negotiations. European leaders remain uncertain about Trump's endgame and are quietly building relationships with incoming Democratic officials.
+<em>Source: Bloomberg, Le Monde</em></p>
+<h3><strong>China Admits Trade Imbalances While Demanding EU Avoid 'De-Sinicization'</strong></h3>
+<p>In remarks to EU partners at the G20, Xi acknowledged Beijing's persistent trade surpluses but framed them as natural market outcomes. He warned Brussels against what he termed "de-Sinicization"—interpreted as pushback against EU efforts to reduce supply-chain dependency on Chinese goods. The statement signals Beijing's awareness that European decoupling is accelerating and suggests China will resist, not adapt to, Western reshoring initiatives.
+<em>Source: Financial Times</em></p>
+<h3><strong>BP Strategy Day Signals Leadership Transition Under Outsider CEO Meg O'Neill</strong></h3>
+<p>BP held a major investor strategy session on December 15, eight months into Meg O'Neill's tenure as the company's first-ever external chief executive. The meeting marks a formal recalibration away from previous management and sets direction on energy transition, capital allocation, and returns. Investors are watching for signals on whether the energy major will maintain upstream oil/gas exposure or accelerate low-carbon pivots.
+<em>Source: Bloomberg</em></p>
+<h3><strong>Euronext, Euroclear Engage in Settlement Services Turf War Amid Cost Pressures</strong></h3>
+<p>Market infrastructure giants Euronext and Euroclear are locked in competitive friction over post-trade settlement services, with both cutting fees and each claiming operational superiority. Banks blame excessive settlement costs for trading overhead; the battle reflects competition for a critical but commoditizing infrastructure layer in European capital markets. Consolidation or regulatory intervention may force eventual resolution.
+<em>Source: Bloomberg</em></p>
+<h3><strong>Japan Inc. Posts Highest Business Confidence in Three Decades</strong></h3>
+<p>The Bank of Japan's quarterly survey recorded the longest streak of corporate optimism in 25 years, with both large and small firms reporting bullish outlooks on capex and employment. Sentiment reflects yield curve normalization, yen stabilization, and modest wage growth. The trend suggests Japanese equities may outperform in 2027 if macro conditions hold.
+<em>Source: Financial Times</em></p>
+<h3><strong>Indian IPO Market Sets Record for Third Straight Year</strong></h3>
+<p>India's initial public offering market reached an all-time high in 2026, with 116 companies already cleared to go public in 2027 and another 90 awaiting approval. Record fundraising reflects strong domestic growth, retail investor participation, and wealth-creation dynamics. For emerging-market focused portfolios, India's capital formation momentum is a structural tailwind.
+<em>Source: Bloomberg</em></p>
+<h3><strong>Wall Street Banks Project Double-Digit Equity Gains in 2027 Amid Tech Rebound</strong></h3>
+<p>Major lenders including Goldman Sachs and Morgan Stanley issued 2027 forecasts predicting broad equity indices will gain 11–14%, betting that the artificial intelligence sector sell-off has bottomed and growth concerns have been overpriced. The outlook hinges on Fed policy clarity and recession avoidance. For NASDAQ-heavy portfolios, strategists see downside risks if earnings disappointment or credit stress resurface, but consensus tilts bullish into year-end and Q1 2027.
+<em>Source: Financial Times</em></p>
+<h3><strong>Carlsberg India IPO Eyes $397M Raise at ₹404–425/Share Price Range</strong></h3>
+<p>Carlsberg India Limited, the country's second-largest brewer, priced its IPO at 404–425 Indian rupees per share ($4.4–$4.65), targeting up to $397 million in gross proceeds. The offering reflects confidence in India's consumption growth and organized retail consolidation. Pricing suggests investors value the company at a premium multiple relative to global beverage peers, reflecting India's growth narrative.
+<em>Source: Bloomberg</em></p>
+<h3><strong>Sembu Corp Acquires Stakes in Thai Power Utilities for $340M</strong></h3>
+<p>Singaporean utility company Sembcorp Industries agreed to purchase minority stakes in two units of B.Grimm Power Plc for S$441 million ($340 million). The deal signals regional infrastructure capital flows into Thailand's power sector, driven by rising electricity demand from AI data centers and industrial expansion.
+<em>Source: Bloomberg</em></p>
+<h3><strong>Traders Bet RBI Has Completed Its Hiking Cycle</strong></h3>
+<p>Indian interest-rate swap markets are pricing in expectations that the Reserve Bank of India's December rate increase represents the final tightening move in the current cycle. Traders anticipate rate cuts beginning in early 2027 as inflation moderates. The shift signals confidence in RBI's disinflationary progress and may support equity valuations.
+<em>Source: Bloomberg</em></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3><strong>Black Box India Lands $500M US Data Center Infrastructure Contract</strong></h3>
+<p>Black Box Limited, an Indian technology and infrastructure firm, announced its largest-ever contract: a $500+ million deal with an unnamed global technology company to build large-scale US data center capacity. The deal underscores demand for AI training and inference infrastructure outside of densely-populated Tier-1 US markets and suggests Indian engineering firms are capturing complex buildout work.
+<em>Source: Bloomberg</em></p>
+<h3><strong>Anthropic CEO Reaffirms No AI Models Too Dangerous to Deploy</strong></h3>
+<p>Dario Amodei, Anthropic's CEO, stated publicly that the company has no artificial intelligence models it deems too risky or unpredictable to release, even as the firm continues safety assessments on increasingly powerful systems. Amodei also told CBS's 60 Minutes that the US must maintain technical leadership over China in AI development to prevent authoritarian abuse (hacking, surveillance, military dominance). The statement signals Anthropic's confidence in its safety frameworks but also reflects mounting pressure to compete commercially against rivals like OpenAI.
+<em>Source: Bloomberg</em></p>
+<h3><strong>MIT Professors Propose New Engineering University to Address Talent Shortage</strong></h3>
+<p>Faculty leaders at MIT have outlined a plan for a new institution dedicated to accelerating engineering education and addressing critical shortages in the field. The proposal suggests structural capacity gaps in US STEM higher education, particularly for hands-on engineering training. If realized, it signals venture and corporate demand for talent outpacing traditional supply pipelines.
+<em>Source: Union Leader</em></p>
+<h3><strong>Young Audiences Losing Interest in AI-Generated Content Despite Hype</strong></h3>
+<p>Audience research shows declining engagement with AI-created media among younger viewers, despite widespread commercial deployment across streaming and social platforms. The trend suggests that content quality, originality, and human curation remain decisive factors for user retention—a warning that AI-generated bulk content may cannibalize rather than capture value. Implications ripple through media, entertainment, and advertising tech sectors betting on automated content creation.
+<em>Source: Kidscreen</em></p>
+<h3><strong>Apple Poised for Massive 2027 Product Launch Cycle, Including Smart Glasses</strong></h3>
+<p>Apple is preparing to commemorate the iPhone's 20th anniversary with an unusually dense product launch calendar, including rumored augmented reality glasses and multiple iPhone variants. The scale of launches suggests Apple is betting on wearables and AR/VR to drive next-decade growth as smartphone markets mature. Market timing suggests competitive pressure from Vision Pro alternatives and Chinese smartphone makers.
+<em>Source: TechCrunch</em></p>
+<h3><strong>Australia Faces Escalating Wave of Coordinated Cyberattacks; Retailers Hit</strong></h3>
+<p>Australia is experiencing a surge in sophisticated cyberattacks spanning utilities (Origin Energy), major retailers (Woolworths), and healthcare (Monash IVF). Woolworths was unable to provide timeline for restoring online shopping; Monash IVF saw patient data leaked. Prime Minister met with AI and cybersecurity chiefs to coordinate response. The incidents underscore both rising attack sophistication and gaps in critical infrastructure resilience, particularly in customer-facing systems. For cybersecurity vendors, the incident wave validates spending momentum.
+<em>Source: Bloomberg</em></p>
+<h3><strong>Comcast Weighs Rebranding Peacock as Entertainment Spin-Off Approaches</strong></h3>
+<p>Comcast is exploring a name change for its Peacock streaming service ahead of spinning off its entertainment business in 2027. The rebranding signals corporate intent to distance the streaming product from cable-era connotations and position it as a standalone media competitor. Timing suggests streaming economics and competitive pressure (Netflix, Disney, Amazon) are driving M&amp;A and portfolio rationalization across legacy media.
+<em>Source: Bloomberg</em></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <h3><strong>Rare Earth Pricing Crisis Becomes Central Bargaining Chip at G20</strong></h3>
+<p><strong>The fact:</strong>
+Rare earth metal prices in China have climbed to 100 times their domestic reference levels. This scarcity is now limiting Nvidia's advanced semiconductor production, forcing the company to manage allocation and potential customer disappointment. The supply constraint exists in a supply-and-demand equilibrium that is physically real, not speculative—China controls 70%+ of global rare earth processing, and geopolitical tension has curtailed exports.</p>
+<p><strong>Broader pattern:</strong>
+This marks a threshold moment in the US-China techno-strategic decoupling: for the first time, the decoupling is not rhetorical (tariffs, export controls) or regulatory (chip design restrictions) but <em>material and physical</em>. Rare earth shortage cannot be solved by negotiation over intellectual property or tariff rates alone. It requires either: (a) new mining capacity outside China, taking 5–10 years to ramp; (b) stockpiling, which is expensive and temporary; or (c) accepting dependency and paying monopoly prices. Trump and Xi will confront this tangible scarcity at the G20 negotiating table. The outcome will determine whether the US can sustain advanced chip production independence or must negotiate a truce that partially restores Chinese export channels.</p>
+<p><strong>Implication for a future entrepreneur:</strong>
+If you are building semiconductor, defense electronics, or critical infrastructure hardware, rare earth supply—not just supply chain risk management—is now a core strategic input, not a downstream procurement detail. Consider: (1) establishing long-term supply contracts or partnerships with non-Chinese processors <em>now</em>, before geopolitical tensions close channels; (2) exploring alternative material substitutes or less rare-earth-intensive design architectures; (3) investing in domestic refining or recycling infrastructure as a defensible moat. Founders who secure rare earth supply will capture pricing power. Those who don't will face production ceilings and margin compression.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li>
+<p><strong>Rare Earth Shortages and Advanced Chip Supply:</strong> <em>The New York Times</em> analysis of pricing dynamics and Nvidia's production exposure. <a href="https://www.nytimes.com/2026/12/13/business/china-us-rare-earths.html">Link</a></p>
+</li>
+<li>
+<p><strong>European Pension Capital Reallocation Trends:</strong> Sifted's investigation into how institutional investors are repositioning away from US equities toward European and emerging-market deeptech. <a href="https://sifted.eu/articles/europe-investing-startups-pension-funds/">Link</a></p>
+</li>
+<li>
+<p><strong>UK Defense Assessment on Russian Sabotage Escalation:</strong> Declassified intelligence warning on 2027 hybrid warfare campaigns targeting NATO infrastructure. <a href="https://www.nytimes.com/2026/12/13/world/europe/russia-ukraine-uk-warning.html">Link</a></p>
+</li>
+</ul>
+<hr />
+<p>*Sources:</p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
