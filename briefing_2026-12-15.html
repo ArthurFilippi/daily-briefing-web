@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>Drones strike 25% of world's nations; Ukraine absorbs 58% of attack volume.</li><li>Monzo raises £500M at $9.4B; Europe's VC lobby launches to challenge EU ruleset.</li><li>Kodiak AI operates driverless trucks daily for Ikea; no human safety driver on US highways.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Drone Strikes Reach Record Global Footprint</h3>
+<p>One-quarter of the world's nations were targeted by drone strikes during 2026, with Ukraine accounting for 58% of all recorded attacks. This threshold reflects both the proliferation of unmanned systems and their integration into asymmetric warfare doctrine. The concentration in Ukraine demonstrates how a single conflict has become a testing ground for drone tactics that are now proliferating across other theatres. <strong>Source:</strong> <a href="https://legrandcontinent.eu/fr/2026/12/15/un-quart-des-pays-du-monde-ont-ete-touches-par-des-frappes-de-drones-en-2026/">Le Grand Continent</a></p>
+<h3>Serbia Ammunition Blast Exposes European Defence Vulnerability</h3>
+<p>An explosion at Serbia's Baric arms facility—one of only two major European plants producing chemicals for ammunition, mines, and attack drones—has intensified existing ammunition shortages across the continent. The incident underscores NATO's dependency on legacy industrial bases and signals that disruption to dual-use manufacturing can ripple through allied arsenals. Recovery timelines remain unclear, amplifying urgency around European munitions capacity investment. <strong>Source:</strong> <a href="https://www.ft.com/content/95e9dc76-f8d5-45ae-92b4-8e3656eda078">Financial Times</a></p>
+<h3>Europeans Unite on Ukraine at G20; Trump Signals Ambiguity</h3>
+<p>European leaders presented a unified bloc in support of Ukraine during the Miami G20 summit, directly rebutting Putin's video-linked address in which he blamed neighbours for the war. Trump, hosting the summit at his Florida resort, stated "it takes two to tango" to end the conflict—language that many interpreted as equivocation. Xi Jinping and Trump met for bilateral talks; expectations for US-China breakthrough remain low. <strong>Source:</strong> <a href="https://www.bbc.co.uk/news/articles/c5y4jzjxy7wko">BBC</a>; <a href="https://www.lemonde.fr/international/article/2026/12/15/au-g20-les-europeens-opposent-a-vladimir-poutine-un-bloc-uni-en-soutien-a-l-ukraine_6821770_3210.html">Le Monde</a></p>
+<h3>Algeria Escalates Extradition Demands to France</h3>
+<p>Algeria submitted 33 formal extradition requests to France in 2026—nearly triple the cumulative total (12) from 2024–2025 combined. The requests target political opponents, influencers, and former officials. The spike signals resumption of bilateral judicial dialogue, though French officials view some demands as politically motivated. <strong>Source:</strong> <a href="https://www.lemonde.fr/international/article/2026/12/15/l-algerie-multiplie-les-demandes-d-extradition-a-la-france-alors-que-le-dialogue-judiciaire-reprend-timidement_6821779_3210.html">Le Monde</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Ledger Veterans Launch €8M Cybersecurity Startup</h3>
+<p>Former executives from Ledger, the Paris-based hardware wallet company, have raised $8 million for a new cybersecurity venture. The round underscores continued investor appetite for founders with proven exit track records and expertise in a category where hardware/software convergence drives defensibility. <strong>Source:</strong> <a href="https://sifted.eu/articles/exclusive-ledger-execs-raise-8m-round-for-cybersecurity-startup/">Sifted</a></p>
+<h3>Resoil Accelerates Carbon-Transition Farming via Acquisition</h3>
+<p>Resoil, a deeptech platform serving low-carbon agriculture, has completed an acquisition to broaden its services. The deal signals consolidation within AgTech as carbon-credit mechanisms and soil-health methodologies become commoditised, forcing smaller players to merge or fold. <strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/15/agriculture-bas-carbone-resoil-rachete-sysfarm-et-change-de-dimension/">Maddyness</a></p>
+<h3>Tech VCs Form EU Lobbying Firm; Atomico and EQT Lead Coalition</h3>
+<p>Venture capital firms including Atomico and EQT have established a dedicated lobbying entity to shape EU startup policy, citing a "mishmash of rules" that hampers scaling. The move represents collective recognition that European founders face regulatory fragmentation; the lobby aims to harmonise data, employment, and tax rules across member states. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-15/tech-vcs-create-lobby-firm-to-bolster-startups-influence-in-eu">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Chinese Borrowing Costs Sink to 1.5% Amid Deflation Bets</h3>
+<p>China's ten-year yields fell to historic lows of 1.5%, defying global bond sell-offs as investors bet on deflationary pressures. This inverts normal risk-free-rate dynamics and signals capital flight into Chinese sovereign debt despite slowing domestic demand and investment collapse. For SPX/NASDAQ portfolios, this underscores that capital reallocation away from US rates is a real macro force. <strong>Source:</strong> <a href="https://www.ft.com/content/9ec23ddf-39b0-4ed0-ae4c-31348ee693df">Financial Times</a></p>
+<h3>Nvidia Extends Payment Terms to Amazon and Meta; Competitive Signal</h3>
+<p>Nvidia has offered Amazon and Meta extended payment terms of up to one year, allowing customers to defer chip payments significantly. The gesture reveals confidence in sustained demand but also signals Nvidia's need to retain megaclient loyalty amid emerging competition and softening AI spending momentum doubts. <strong>Source:</strong> <a href="https://www.ft.com/content/a825f06a-ebb9-42d8-9cae-433dc71b181d">Financial Times</a></p>
+<h3>China's Economic Activity Falters in November</h3>
+<p>Industrial growth slowed and investment deteriorated in November, extending signs of strain in China's export-led model. Consumer spending remains weak despite government subsidies, exposing depth of domestic rebalancing challenges. Coal output lagged year-ago levels despite heating-season demand, constrained by tighter safety inspections. <strong>Source:</strong> <a href="https://www.ft.com/content/a3722faf-93b0-4776-8f44-1104a675df3d">Financial Times</a></p>
+<h3>US-India Trade Pact Signed at G20; RBI Inflation Pressure Persists</h3>
+<p>Trump and Indian leadership signed a bilateral trade agreement at the Miami summit targeting tariff reductions on US agricultural, defence, and aerospace exports. Concurrently, India's November consumer prices rose to 6.17%, breaching the Reserve Bank's 6% tolerance ceiling for a second consecutive month—pressuring monetary policy flexibility. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/newsletters/2026-12-15/us-india-trade-pact-signed-as-inflation-keeps-rbi-under-pressure">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Kodiak AI Operates Driverless Trucks Daily for Ikea; No Human Safety Driver</h3>
+<p>Autonomous trucking firm Kodiak has officially removed the human safety operator from its long-haul semitrucks on public highways, launching daily driverless freight runs between Dallas and Houston for Ikea. The fleet transitioned after four years of supervised testing across 800,000 miles. This marks the first sustained commercial deployment of unattended Level 4 autonomy in US trucking, validating the business case for logistics providers willing to absorb the capital and regulatory burden. <strong>Source:</strong> <a href="https://www.theverge.com/transportation/1055949/kodiak-ai-driverless-trucks-ikea-freight-texas">The Verge</a>; <a href="https://techcrunch.com/2026/12/14/kodiak-ai-makes-the-leap-to-commercial-driverless-trucking-on-public-highways/">TechCrunch</a></p>
+<h3>OpenAI Launches Skydive for Mac Voice Control; Privacy Concerns Loom</h3>
+<p>OpenAI released Skydive, a ChatGPT feature enabling voice-driven control of Mac computers—opening applications, writing messages, managing windows. The tool arrives as Apple struggles to compete in AI assistant capabilities; however, privacy risks around continuous voice capture and data retention remain unaddressed. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/videos/2026-12-15/openai-s-skydive-brings-mac-voice-control-privacy-risks-video">Bloomberg</a>; <a href="https://www.frenchweb.fr/breaking-news/avec-skydive-openai-permet-de-piloter-son-mac-a-la-voix-depuis-chatgpt/">FrenchWeb</a></p>
+<h3>Oracle Confirms Sale of Microsoft's Abandoned GPUs; Signals Capex Efficiency</h3>
+<p>Oracle revealed that it immediately resold GPUs Microsoft abandoned after winding down a large cloud contract, turning a loss into profit. The incident illustrates both over-provisioning in the AI infrastructure arms race and Oracle's ability to monetise stranded capacity—a signal that not all AI capex translates to productive revenue. <strong>Source:</strong> <a href="https://techcrunch.com/2026/12/14/oracle-said-it-immediately-sold-microsofts-abandoned-gpus/">TechCrunch</a></p>
+<h3>Rakuten's Credit Risk Jumps; Massive Data Breach Fallout Widens</h3>
+<p>Japanese conglomerate Rakuten's credit risk—measured by default-swap spreads—surged more than any other major Japanese firm over the past month following a major data breach. The incident highlights how cybersecurity failures cascade into financial risk premiums and capital-access costs for technology-dependent businesses. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-15/rakuten-s-credit-risk-jumps-the-most-among-major-japanese-firms">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Bifurcation of Global Chip Infrastructure</strong></p>
+<p>Oracle's resale of Microsoft's abandoned GPUs, Nvidia's payment-term concessions, and the US backing a $3.5B AI computing campus in Argentina together reveal a critical structural shift: the global AI supply chain is fragmenting along geopolitical lines, and over-provisioning is now a feature, not a bug.</p>
+<p>For 18 months, tech investors treated AI capex as an unqualified good—each hyperscaler's race to build capacity was seen as vindication of AI demand. But Oracle's profitable GPU flip and Nvidia's willingness to extend payment terms to retain Amazon and Meta signal that <em>actual demand is not matching deployed capacity</em>. The gap is real and widening.</p>
+<p>Simultaneously, the US government's decision to back Argentina's Vaca Muerta AI campus (rather than leaving it to private finance) and China's offer of payment terms to smaller cloud providers indicates that geopolitical actors are now consciously <em>duplicating</em> AI infrastructure capacity to hedge against supply-chain interdependency. This is the computing equivalent of strategic petroleum reserves.</p>
+<p><strong>For an aspiring deeptech founder:</strong> This signals two diverging paths. First, commodity chip provisioning (GPU rental, cloud services) is becoming a low-margin, over-subscribed market where pricing power erodes quickly. Second, <em>specialty silicon and workload-specific accelerators</em> (domain-specific chips for biotech simulation, synthetic biology, quantum-adjacent tasks) will command premium multiples because they cannot be easily duplicated by geopolitical competitors. The next two years will reward founders solving <em>narrow, defensible problems with custom hardware</em>, not generalised compute.</p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong><a href="https://legrandcontinent.eu/fr/2026/12/15/les-nouvelles-fonderies-de-la-guerre/">NATO's AI Defence Challenge</a></strong> — Le Grand Continent analysis on why Europe's AI industrial base lags and must accelerate investment before it becomes a strategic vulnerability.</li>
+<li><strong><a href="https://www.bloomberg.com/news/articles/2026-12-15/copper-falls-to-one-year-low-on-ai-spending-doubts-fed-hikes">Copper's Decline &amp; AI Capex Reality Check</a></strong> — Bloomberg on how industrial-metals weakness is pricing in lower-than-expected AI infrastructure buildout.</li>
+</ul>
+<hr />
+<p><em>Sources: Reuters, Financial Times, Bloomberg, Le Monde, BBC, TechCrunch, The Verge — Tuesday, December 15 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
