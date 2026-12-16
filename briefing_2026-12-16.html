@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>G20 ends with Trump favoring Putin; Zelensky excluded from dealmaking pressure.</li><li>Nvidia stock halves from October; Huang admits chip smuggling to China widespread.</li><li>Mistral raises €229M debt; Calcore and Bootstrap Europe fuel European deeptech consolidation.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Trump closes G20 summit with open alignment to Putin; Ukraine sidelined</h3>
+<p>Trump used the Miami G20 to position Russia as more negotiation-ready than Ukraine, telling allies he believed Putin wanted a deal while Zelensky did not. He held informal dinner with Xi Jinping and hosted the summit at his private golf club, drawing criticism from European leaders who left the gathering fractious. The two-day meeting yielded minimal progress on AI governance, the stated regulatory agenda. This positioning reflects Trump's transactional approach to US-Russia relations and signals reduced US commitment to Ukraine's negotiating power.
+<strong>Source:</strong> <a href="https://www.bbc.co.uk/news/articles/cqkgr5yeze9po?at_medium=RSS&amp;at_campaign=rss">BBC</a>, <a href="https://www.nytimes.com/live/2026/12/15/us/trump-g20-summit">NYT</a>, <a href="https://lemonde.fr/international/article/2026/12/16/au-g20-de-miami-donald-trump-fait-etalage-de-sa-proximite-avec-vladimir-poutine_6822135_3210.html">Le Monde</a></p>
+<h3>Iran faces winter energy crisis despite global gas reserves</h3>
+<p>Despite being a major gas producer, Iran is experiencing severe energy shortfalls as winter demand peaks. Decades of underinvestment and policy mismanagement, compounded by ongoing conflict, have crippled infrastructure. The energy deficit threatens both domestic stability and export revenues, deepening Iran's economic isolation.
+<strong>Source:</strong> <a href="https://www.nytimes.com/2026/12/16/world/middleeast/iran-gas-economy-winter.html">NYT</a></p>
+<h3>India coal mine blast kills 18; rescue ongoing in West Bengal</h3>
+<p>A coal mine explosion in Asansol, West Bengal, has claimed 18 lives so far; ten additional remains were located inside the blast site, and seven severely decomposed bodies were recovered earlier. Many miners remain trapped. This incident follows similar regulatory and safety failures across Indian mining operations.
+<strong>Source:</strong> <a href="https://www.dw.com/en/india-death-toll-in-asansol-coal-mine-blast-at-18-many-still-trapped/live-80235556?maca=en-rss-en-all-1573-rdf">DW</a></p>
+<h3>Japan court orders city to register same-sex marriage performed in France</h3>
+<p>A Japanese court ruled that a city must register a same-sex marriage legally conducted in France, in defiance of Japan's non-recognition of such unions. The ruling reflects growing tension between Japan's domestic law and international human rights norms, with the case likely to accelerate marriage equality debate in parliament.
+<strong>Source:</strong> <a href="https://www.nytimes.com/2026/12/16/world/asia/japan-france-same-sex-marriage.html">NYT</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Mistral secures €229M debt facility with Bpifrance guarantee</h3>
+<p>Mistral AI closed a €229 million debt raise backed by state-owned Bpifrance, marking a shift from equity toward leverage to fund operations and competitive scaling. The move reflects confidence in the French AI champion's path to positive unit economics amid global AI consolidation.
+<strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/15/mistral-leve-229-millions-deuros-en-dette-avec-bpifrance-en-garantie/">Maddyness</a></p>
+<h3>Bootstrap Europe closes €183M Fund IV for deeptech; Bpifrance joins co-investors</h3>
+<p>Bootstrap Europe, the European deep-tech debt fund, closed its fourth vehicle at €183 million with backing from Bpifrance, Germany's KfW Capital, and the European Investment Fund. The fund will deploy capital across 30–40 portfolio companies, targeting hardware and infrastructure rather than pure software. This signals institutional confidence in European sovereign technology stacks.
+<strong>Source:</strong> <a href="https://www.frenchweb.fr/avec-183-millions-d-euros-et-le-soutien-de-bpifrance-bootstrap-europe-mise-sur-la-dette-pour-financer-la-deeptech-europeenne/900000119">FrenchWeb</a></p>
+<h3>Calcore raises €31M for data center build-out; targets 2-year deployment</h3>
+<p>Calcore, an infrastructure-as-a-service player, raised €31 million to accelerate data center deployment across Europe. The capital will fund operational sites within two years, positioning the company to capture AI workload demand amid data sovereignty concerns.
+<strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/15/calcore-leve-31-millions-deuros-pour-mettre-des-data-centers-en-service-en-deux-ans/">Maddyness</a></p>
+<h3>360Learning acquires Simbel; expands into workforce training stack</h3>
+<p>360Learning, the €200M-funded French HR-tech unicorn, acquired Simbel to deepen its platform into administrative and financial management of corporate training. The deal follows earlier acquisitions of Looop and eLamp, signaling vertical integration within enterprise learning infrastructure.
+<strong>Source:</strong> <a href="https://www.frenchweb.fr/pourquoi-360learning-rachete-simbel-cinq-ans-apres-avoir-leve-200-millions-de-dollars/900000120">FrenchWeb</a>, <a href="https://www.maddyness.com/2026/12/15/apres-les-rachats-de-looop-et-delamp-360learning-met-la-main-sur-simbel/">Maddyness</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Global stocks on brink of erasing 2026 gains as AI trade unravels</h3>
+<p>Major equity indices are approaching year-end near flat or negative territory as the artificial intelligence rally that drove markets through Q1–Q3 has reversed sharply. Nvidia's $2.9 trillion market value destruction since October, coupled with diverging central bank policies and China growth concerns, is pushing equities toward grim year-end milestones. This reversal calls into question the durability of AI-driven valuation premiums.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-16/global-stocks-on-brink-of-losing-2026-gains-as-ai-trade-unravels">Bloomberg</a></p>
+<h3>Wall Street M&amp;A approaches $5 trillion for 2026 on AI-fueled dealmaking</h3>
+<p>Investment banking revenues are projected to reach a near-record $5 trillion in total M&amp;A volume for 2026, sustained largely by AI-related acquisitions and infrastructure deals. While headline numbers remain strong, the unraveling of pure AI plays suggests future deal velocity will depend on proven operational synergies and cost savings, not speculative AI upside.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-16/ai-fueled-deals-drive-wall-street-to-brink-of-5-trillion-year">Bloomberg</a></p>
+<h3>Nvidia admits chip smuggling to China; Huang testimony reveals scope</h3>
+<p>Nvidia CEO Jensen Huang disclosed to US lawmakers that his company's cutting-edge semiconductors have been systematically smuggled into China despite export controls, contradicting years of public denials. The admission signals that US-China chip competition is more acrimonious than markets priced in, with geopolitical risk now embedded in semiconductor valuations.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-16/nvidia-chip-smuggling-into-china-how-it-works">Bloomberg</a></p>
+<h3>TSMC commits $22.6B Texas fab; accelerates US chipmaking independence</h3>
+<p>Taiwan Semiconductor Manufacturing has selected a Texas site for a $22.6 billion chip plant, expanding its US manufacturing footprint amid US-China trade tensions. The investment locks in long-term US geopolitical preference for semiconductors manufactured domestically, reducing reliance on Taiwan-based production during future conflicts.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-16/tsmc-picks-site-for-22-6-billion-chipmaking-plant-in-texas">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Mettle Capital closes $335M debut fund targeting Indian AI startups</h3>
+<p>Three former Peak XV Partners investors launched Mettle Capital and closed a $335 million debut fund focused on early-stage Indian AI and tech founders. The fund will deploy checks between $5 million and $30 million per company, betting that India's low-cost talent and regulatory arbitrage will generate a new wave of unicorns despite global AI consolidation.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-16/mettle-closes-335-million-debut-fund-to-back-india-ai-startups">Bloomberg</a>, <a href="https://techcrunch.com/2026/12/15/three-former-sequoia-investors-raise-335m-to-make-20-bets-on-indian-founders/">TechCrunch</a></p>
+<h3>SmartNews posts 80% valuation haircut post-IPO; AI threatens news aggregation</h3>
+<p>Japanese news aggregator SmartNews saw its valuation slashed 80% following a public market debut, reflecting the rapid obsolescence of its business model in the face of large language models. The company's surrender to AI disruption serves as a cautionary tale for founders building consumer applications in crowded information markets.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-16/japan-unicorn-s-80-valuation-cut-is-a-lesson-in-the-power-of-ai">Bloomberg</a></p>
+<h3>Goodfire raises $200M at $2.1B valuation; OpenAI safety auditor scales</h3>
+<p>Goodfire, an AI safety and interpretability startup hired by OpenAI as a safety auditor, raised $200 million at a $2.1 billion valuation. The funding reflects growing investor confidence in AI safety as a defensible, high-margin business; Goodfire's proximity to OpenAI signals that safety infrastructure is becoming a critical moat within AI ecosystems.
+<strong>Source:</strong> <a href="https://techcrunch.com/2026/12/15/goodfire-one-of-openais-safety-auditors-raises-200m-at-2-1b-valuation">TechCrunch</a></p>
+<h3>Halter's smart cattle collars reach $5.3B valuation after capital flight from agtech</h3>
+<p>New Zealand-based Halter, which makes IoT collars for livestock management, hit a $5.3 billion valuation in a fresh funding round. The valuation reflects renewed investor appetite for hard-tech applications in agriculture, bucking years of flight from agtech toward pure-play SaaS. For deeptech entrepreneurs, this signals that hardware+software convergence in regulated verticals (animal husbandry, energy) can command outsized capital.
+<strong>Source:</strong> <a href="https://techcrunch.com/2026/12/15/cash-cow-halters-smart-collars-now-have-it-valued-at-5-3b/">TechCrunch</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Chip Control Battle Is Now the Economic Battlefield</strong></p>
+<p>The past 24 hours have crystallized a uncomfortable fact: semiconductor production and AI chip access are no longer peripheral to geopolitical strategy—they <em>are</em> the strategy. Nvidia's admission that cutting-edge chips are being systematically smuggled into China despite export controls; TSMC's $22.6B commitment to US manufacturing; Trump's embrace of Putin at the G20 while allies fume; Mettle Capital targeting Indian AI talent at $5–30M checks—these are not separate events. They are symptoms of a single structural shift: the weaponization of supply chains and the fragmentation of the global technology ecosystem.</p>
+<p>For six decades, American semiconductor leadership and open trade in components were assumed to be permanent. That assumption is now dead. What replaces it is a world in which chip access determines geopolitical leverage, regional investment flows, and which nations can build sovereign AI stacks. Europe is learning this lesson expensively: Mistral's €229M debt raise, Bootstrap Europe's €183M fund, Calcore's data center plays—these are not venture bets. They are national security infrastructure investments masquerading as startups. India's $335M Mettle fund similarly reflects a bet that geopolitical arbitrage (US-China decoupling) will create a new, capital-efficient innovation hub outside the contested zones.</p>
+<p>For the 21-year-old entrepreneur at Polytechnique: the game has fundamentally changed. Capital will now flow toward founders and teams building <em>resilient, geographically diversified, or sovereignty-aligned</em> infrastructure—not pure software. If you are building AI models, you are competing against trillion-dollar labs. If you are building chips, infrastructure, or tools that operate in fragmented ecosystems, you are riding the largest secular capital reallocation since cloud computing. The question is not "Will AI matter?" It is "Who controls the electrons and the geography where they flow?"</p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li>
+<p><strong>[Bloomberg] "The U.S. Has the Chips but China Controls the Robots"</strong> — Essential primer on how US chip dominance paired with Chinese manufacturing automation creates a stalemate in which supply chains become weapons. Directly relevant to understanding why deeptech infrastructure is now a venture thesis.</p>
+</li>
+<li>
+<p><strong>[FT] "How Should Europe Deal With a Mercantilist China?"</strong> — Post-G20 analysis of EU strategic options as Trump aligns with Russia and China expands economic muscle. Essential context for founders considering European vs. US regulatory regimes.</p>
+</li>
+<li>
+<p><strong>[Le Grand Continent] "L'Europe géopolitique, format Kandinsky"</strong> — French-language deep dive on whether the East-West European division is still the organizing principle. Relevant to understanding how capital and talent will redistribute within the EU as US-led blocs solidify.</p>
+</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Wednesday, December 16 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
