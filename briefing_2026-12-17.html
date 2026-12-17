@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Fragmentation of tech supply chains now operationalized</strong>: The Nvidia chip interception in California, Lutnick's parliamentary grilling, and China's novel chip designs converging on the same day signal that US export controls have moved from policy to enforcement—with real logistics consequences. For NASDAQ/S&amp;P500 investors, this tilts margin pressure upward for US semiconductor suppliers while creating arbitrage opportunities in non-US chip design and alternate manufacturing hubs.</p>
+</li>
+<li>
+<p><strong>Europe's economic sovereignty doctrine colliding with reality</strong>: France's strategic pivot toward autarky (pharmaceuticals, semiconductors, AI) meets Criteo's €1.27B fire-sale acquisition by US firm AppLovin, while ECB appointments favor looser monetary policy. This signals EU tech champions face structural disadvantage in the global capital race, with implications for European deeptech valuations relative to US counterparts over 18 months.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Nvidia chips worth $200m recovered from stolen California trucks; two arrested.
+- Criteo acquired by AppLovin for €1.27 billion; French tech icon exits market.
+- Anthropic seeks $17 billion loan to purchase Nvidia chips; first chip-financing deal announced.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>France Pivots to Economic Sovereignty Amid Multilateral Decline</h3>
+<p>Le Monde reports France now frames autarky across pharmaceuticals, semiconductors, AI, and automotive as national imperative to counter US-China polarization and withdrawal of international frameworks. The government acknowledged structural dependencies persist despite reindustrialization efforts and supply-chain securing measures. This shift reshapes French industrial policy from EU harmonization toward bilateral state capacity building, with medium-term implications for defense procurement and critical-tech standardization across the continent.
+<strong>Source:</strong> <a href="https://www.lemonde.fr/economie/article/2026/12/17/la-souverainete-economique-nouvel-imperatif-de-la-france-pour-contrer-le-recul-du-multilateralisme_6822505_3234.html">Le Monde</a></p>
+<h3>UN Security Council Deadlocked on Secretary-General Successor</h3>
+<p>The Security Council failed for the 11th time to agree on a successor to Antonio Guterres, who departs in two weeks. Permanent members remain unable to reach consensus as geopolitical tensions persist; a leadership vacuum now threatens UN operational continuity.
+<strong>Source:</strong> <a href="https://www.dw.com/en/security-council-continues-to-be-in-deadlock-over-next-un-chief/a-80246496">DW</a></p>
+<h3>Europe Reaffirms Ukraine Support Post-G20 Trump Passivity</h3>
+<p>The EU-27 convened an emergency summit after the G20 in Miami, where Trump showed accommodative posture toward Moscow. Brussels reiterated backing for Kiev and cleared accelerated EU accession negotiation pathway for Ukraine—a signal that European strategic autonomy now explicitly decouples from US negotiating stance.
+<strong>Source:</strong> <a href="https://www.lemonde.fr/international/article/2026/12/17/guerre-en-ukraine-un-sommet-europeen-express-pour-faire-bloc-derriere-volodymyr-zelensky_6822498_3210.html">Le Monde</a></p>
+<h3>ECB Appoints Spanish Economist for Monetary Loosening</h3>
+<p>The EU appointed Pablo Hernandez de Cos as new ECB president starting February, succeeding Christine Lagarde. De Cos is perceived as favoring lower interest rates and accommodative policy—a shift that may ease financing conditions for deeptech capital raises across the eurozone but risks currency stability if divergence from Fed policy widens.
+<strong>Source:</strong> <a href="https://www.dw.com/en/eu-appoints-de-cos-new-head-of-european-central-bank/a-80246297">DW</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Criteo Acquired by AppLovin for €1.27 Billion</h3>
+<p>AppLovin has launched a takeover bid for Criteo, formerly a flagship French adtech company and public market success story, at €1.27 billion enterprise value. The price implies capital destruction relative to peak valuations and signals weakness in independent European software champions competing against larger US consolidators.
+<strong>Source:</strong> <a href="https://www.frenchweb.fr/breaking-news/criteo-fait-l-objet-d-une-offre-de-rachat-de-1-27-milliard-d-euros-par-applovin/e508e0e0-3279-4255-ab95-65ea9fc5ef97">FrenchWeb</a></p>
+<h3>OVHcloud Reaches Positive Free Cash Flow</h3>
+<p>OVHcloud, France's leading cloud infrastructure provider, achieved adjusted EBITDA margin of 42% and turned positive free cash flow five years post-IPO. The milestone demonstrates mature European cloud operators can achieve scale profitability—yet concurrent strikes at three datacenters highlight operational fragility during labor disputes.
+<strong>Source:</strong> <a href="https://www.frenchweb.fr/ovhcloud-42-de-marge-d-ebitda-ajuste-et-une-greve-qui-s-etend-a-trois-datacenters/900000123">FrenchWeb</a></p>
+<h3>Sandflow Launches Dust 9B 3D Foundation Model</h3>
+<p>French deeptech startup Sandflow launched Dust 9B, a foundation model for 3D generation, expanding the competitive landscape for generative AI beyond language and vision. Early-stage European AI labs continue shipping competitive models despite US dominance in compute resources.
+<strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/16/sandflow-dust-9b-modele-3d/">Maddyness</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>US and UK Banks Gain $2.2 Trillion Capital Relief</h3>
+<p>Watered-down post-financial-crisis capital requirements under Trump deregulation grant US and UK lenders $2.2 trillion in aggregate capital relief, reversing years of Dodd-Frank and Basel III tightening. This distributes tail-risk back to the financial system and elevates leverage cycles—a structural headwind for duration assets if realized volatility climbs.
+<strong>Source:</strong> <a href="https://www.ft.com/content/ac36022c-be20-4b5e-943e-bae562df7d25">Financial Times</a></p>
+<h3>Iran Expands Tanker Attacks; Oil Flows Stable</h3>
+<p>Iran broadened merchant shipping attacks in the Middle East to at least four vessels in a single day—highest rate since November—yet regional crude exports remain robust. Persistent supply resilience despite escalated targeting suggests either Houthi/IRGC attacks lack coordination or alternate maritime routes absorb disruption; implications remain unclear for oil price floor.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/videos/2026-12-17/iran-broadens-tanker-attacks-but-oil-flows-holding-video">Bloomberg</a></p>
+<h3>Hedge Funds Increase Yen Short Bets as Intervention Risks Rise</h3>
+<p>Hedge funds ramped up positions shorting the Japanese yen past ¥162/$1, approaching levels that triggered record intervention by BOJ earlier this year. Structural yen weakness (rate differentials, demographic headwinds) conflicts with historical intervention thresholds, raising volatility risk in FX markets.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-17/hedge-funds-boost-yen-shorts-as-intervention-risks-mount">Bloomberg</a></p>
+<h3>PBOC Strengthens Yuan Guidance for First Time Since March</h3>
+<p>China's central bank set the daily yuan reference rate stronger than analyst consensus for the first time since March, signaling renewed support for the currency. This reverses months of gradual depreciation and suggests PBOC prioritizes stability ahead of potential trade escalation under Trump's second term.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-17/pboc-fixes-yuan-stronger-than-estimates-first-time-since-march">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Nvidia Chips Worth $200M Recovered From Stolen California Trucks</h3>
+<p>Law enforcement recovered approximately $200 million in Nvidia advanced processors from two stolen vehicles near Los Angeles earlier this month. This represents the latest in a series of high-value semiconductor thefts in California, exposing vulnerabilities in physical supply-chain security amid surging AI infrastructure demand.
+<strong>Source:</strong> <a href="https://www.dw.com/en/200-million-of-nvidia-chips-found-in-stolen-trucks-in-california/a-80246488">DW</a></p>
+<h3>Anthropic Seeks $17 Billion Chip Financing From Apollo, Blackstone, Goldman</h3>
+<p>Anthropic entered discussions with major lenders to raise ~$17 billion dedicated to purchasing Nvidia chips—the first structural chip-financing deal emerging from Jensen Huang's $500B AI-infrastructure partnership announced earlier in 2026. The move signals capital intensity of frontier AI labs now exceeds traditional venture funding; debt structures increasingly substitute for equity.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/videos/2026-12-17/anthropic-seeks-17-billion-for-nvidia-chips-sources-video">Bloomberg</a></p>
+<h3>China Establishes Space Surveillance Agencies Amid US Rivalry</h3>
+<p>Beijing created two new agencies overseeing space safety and surveillance capabilities with implicit military applications as competition with Washington for orbital dominance accelerates. This formalizes dual-use space infrastructure and signals sustained Chinese commitment to reducing US technological asymmetry in satellite reconnaissance and anti-satellite systems.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-17/china-creates-space-surveillance-agency-as-rivalry-with-us-grows">Bloomberg</a></p>
+<h3>China Pursues Novel Chip Designs to Circumvent US Export Controls</h3>
+<p>Bloomberg reports Chinese semiconductor firms now prioritize unconventional architectures and designs optimized for domestic constraints to work around tightened US export curbs. This confirms Nvidia CEO Huang's thesis that denial regimes stimulate indigenous innovation—though timeline to parity remains measured in years, not months.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-16/china-leans-on-novel-chip-designs-to-outsmart-us-tech-curbs">Bloomberg</a></p>
+<h3>Former AI Safety Researchers Allege OpenAI, Anthropic Bent Standards</h3>
+<p>Sworn statements from ex-researchers at both firms claim commercial pressures and financial incentives drove corner-cutting on safety evaluation rigor. The allegation links founder-CEO wealth concentration (option vesting) to competitive races that may undermine internal governance—a structural risk as AI liability exposure grows.
+<strong>Source:</strong> <a href="https://techcrunch.com/2026/12/16/former-ai-researchers-allege-openai-and-anthropic-bent-safety-standards-to-stay-competitive/">TechCrunch</a></p>
+<h3>Sweden's Modvion Raises €11 Million for Wooden Wind Towers</h3>
+<p>Swedish deeptech manufacturer Modvion secured €11 million to scale production of wood-composite turbine towers, substituting steel and concrete. The capital raise targets alternative materials in renewable energy infrastructure—a capital-efficient path to decarbonization that may face supply-chain and certification headwinds.
+<strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-17/sweden-s-modvion-raises-11-million-for-wooden-wind-towers">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Chip Financing Inflection: Anthropic's $17B Loan Marks End of Venture-Scale AI Economics</strong></p>
+<p>Anthropic's move to secure $17 billion in dedicated chip-purchase loans from Blackstone, Apollo, and Goldman Sachs is not an outlier—it signals structural transformation in AI infrastructure finance. For three years, venture capital and corporate balance sheets absorbed compute costs; now, the capital intensity of training frontier models has exceeded the risk tolerance of traditional equity investors. A single large language model training run now costs $100M–$500M, and inference clusters for production deployment rival small nation GDP. This shift pushes AI development into sovereign-wealth-fund and megafund territory, where debt is cheaper than equity dilution.</p>
+<p>The pattern reveals why Europe's Criteo was acquired at a fire-sale price: US mega-cap acquirers (AppLovin) and lenders now command deal flow and capital efficiency that independent European firms cannot match. France's economic sovereignty ambitions collide with the reality that autonomous AI development—whether pharma, semiconductors, or large-language models—requires either state-backed capital or subordination to US consolidators. Entrepreneurs founding deeptech companies in 2027 should assume venture capital alone will not scale compute-intensive R&D; plan for structured debt, government grants, or strategic acquisition within 24–36 months if bootstrapping is infeasible.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong>Le Monde investigation: France's lingering dependencies in pharma, semiconductors, AI</strong> — <a href="https://www.lemonde.fr/economie/article/2026/12/17/la-souverainete-economique-nouvel-imperatif-de-la-france-pour-contrer-le-recul-du-multilateralisme_6822505_3234.html">Read</a></li>
+<li><strong>Bloomberg analysis: China's chip design strategy under US curbs</strong> — <a href="https://www.bloomberg.com/news/articles/2026-12-16/china-leans-on-novel-chip-designs-to-outsmart-us-tech-curbs">Read</a></li>
+<li><strong>TechCrunch investigation: Safety practices at frontier AI labs under commercial pressure</strong> — <a href="https://techcrunch.com/2026/12/16/former-ai-researchers-allege-openai-and-anthropic-bent-safety-standards-to-stay-competitive/">Read</a></li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Thursday, December 17 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
