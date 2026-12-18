@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Institutional governance is fracturing under geopolitical stress.</strong> Congress overrode Trump's Epstein veto; Germany expands surveillance powers; Britain-Israel diplomatic reset fails; Philippines removes VP for corruption—each reflects societies struggling to hold internal procedural norms as external threats (Russia, China, regional instability) erode consensus. For NASDAQ/SP500 portfolios heavy in mega-cap tech: regulatory fragmentation raises compliance costs and capex needs, but defensive posture favors established incumbents over disruptors.</p>
+</li>
+<li>
+<p><strong>AI sovereignty debates are displacing traditional chip/cloud competition as the primary tech policy battleground.</strong> China advancing AI rule-writing; UK pushing 10-year AI sovereignty plan; EU limiting Nvidia/RUN:AI deals; Anthropic funding $100M in molecular biology research to outflank competitors via scientific legitimacy—this signals that <em>proving</em> AI safety and control, not raw capability, now determines market access and capital flows. Deeptech founders should expect regulatory moats to matter more than speed-to-market in 2027.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Congress overrides Trump veto on Epstein files; transparency law enacted.
+- Germany expands spy agency powers amid Russian security threats.
+- Bank of Japan raises rates to 31-year high; yen holds gains.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Congress Overrides Trump Veto on Epstein Documents</h3>
+<p>Both chambers passed transparency legislation on Epstein-related files with near-unanimous bipartisan votes, overriding the president's veto within hours. Trump claimed privacy risks; lawmakers rejected the argument, signaling rare institutional defiance on a symbolic issue tied to judicial accountability. The rebuke foreshadows confrontational congressional dynamics when Democrats gain majority seats next month. <strong>Source:</strong> <a href="https://www.bbc.co.uk/news/articles/cqj9mmre7v1mo">BBC</a>, <a href="https://www.lemonde.fr/international/article/2026/12/18/affaire-epstein-le-congres-inflige-une-humiliation-a-donald-trump-en-surmontant-son-veto-et-impose-plus-de-transparence_6822758_3210.html">Le Monde</a></p>
+<h3>Germany Passes Intelligence Expansion Law Amid Russia Tensions</h3>
+<p>Legislation grants expanded surveillance authority to German spy services, overcoming civil liberties opposition, as allies view existing agencies as insufficient against Russian threats. Law moves forward despite criticism from privacy advocates; reflects broader European hardening posture toward Moscow. Critics warn erosion of constitutional checks. <strong>Source:</strong> <a href="https://www.nytimes.com/2026/12/18/world/europe/germany-new-intelligence-law.html">NYT</a></p>
+<h3>Britain Seeks Diplomatic Reset with Israel via Consulate Restoration</h3>
+<p>UK government pressed PM Gadi Eisenkot to restore its East Jerusalem consulate, nearly shuttered during peak bilateral tensions. Move signals British attempt to stabilize fractured Israeli relations before broader Middle East diplomatic initiatives. Reflects wider Western re-engagement with Israel governance after 2024–2025 estrangement. <strong>Source:</strong> <a href="https://www.nytimes.com/2026/12/18/world/europe/britain-israel-consulate-eisenkot-netanyahu.html">NYT</a></p>
+<h3>Gaza Governance Transition Begins: Cairo Trains New Police Force</h3>
+<p>Egypt and a Palestinian civilian authority signed agreement to train replacement police force for Gaza under post-Hamas governance model. First concrete institutional mechanism for civilian rule transfer; contingent on sustained ceasefire and donor funding. <strong>Source:</strong> <a href="https://www.bbc.co.uk/news/articles/ckg5rrpvl33go">BBC</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>NVIDIA Wins EU Approval for RUN:AI Acquisition</h3>
+<p>European Commission cancelled referral of the takeover, clearing the $650M+ acquisition of Israeli software firm without formal in-depth Phase II review. Marks rare green light for major chip/AI consolidation amid broader EU skepticism of Big Tech M&amp;A. Signals EU willing to approve deals enhancing European AI stack security over U.S. dominance concerns. <strong>Source:</strong> <a href="https://www.frenchweb.fr/breaking-news/nvidia-obtient-l-annulation-du-renvoi-du-rachat-de-run-ai-a-bruxelles/120f5858-8822-4f3d-b2c6-85a4fca39cd3">FrenchWeb</a></p>
+<h3>STMicroelectronics Expands into Lasers; Signs AWS Deal</h3>
+<p>French chipmaker announced new partnership with AWS and laser manufacturing setup at Tours facility, positioning for datacenter optics demand surge. Leverages European manufacturing subsidy environment and deepens ties to U.S. cloud infrastructure; part of broader European sovereign semiconductor strategy. <strong>Source:</strong> <a href="https://www.frenchweb.fr/breaking-news/stmicroelectronics-signe-un-nouvel-accord-avec-aws-et-prepare-la-production-de-lasers-a-tours/c913f8e1-4519-48bd-9034-26111216726e">FrenchWeb</a></p>
+<h3>Canadian Firm MDA Space Acquires Toulouse Satellite Specialist CLS</h3>
+<p>MDA bought 70% stake in Collect Localisation Satellites (CLS), France's Earth observation leader; CNES retained 30%. Deal consolidates European space-tech capacity under Canadian parent; worth €500M+ implied valuation. Signals strategic repositioning of European space assets toward integrated North American platforms. <strong>Source:</strong> <a href="https://www.frenchweb.fr/breaking-news/mda-space-prend-70-du-toulousain-cls-le-cnes-conserve-30/b9678e1c-dec0-459e-8129-ab3a306d41dd">FrenchWeb</a></p>
+<h3>EQT Opens Retail Co-Investment Vehicle for Scaleup Europe Fund</h3>
+<p>Swedish mega-fund EQT launched retail-accessible co-investment structure tied to its €5B+ Scaleup Europe fund, democratizing access to European growth-stage dealflow. Move signals confidence in mid-market European tech thesis and addresses LP capital limits. <strong>Source:</strong> <a href="https://www.frenchweb.fr/breaking-news/eqt-ouvre-aux-particuliers-un-vehicule-pour-co-investir-avec-le-scaleup-europe-fund/f31e561f-e6ea-43ef-ab06-0f059ca58a27">FrenchWeb</a></p>
+<h3>Greenly Acquires UK Carbon Footprinting Specialist for Food Supply Chains</h3>
+<p>French climate-tech startup Greenly expanded via acquisition of British firm specializing in food-sector emissions tracking, following earlier Swedish competitor buyout. Signals European climate-tech consolidation and vertical integration toward enterprise emissions accounting at scale. <strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/17/apres-le-rachat-de-son-rival-suedois-greenly-sempare-dun-specialiste-britannique-de-lempreinte-carbone-de-lalimentation/">Maddyness</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Bank of Japan Raises Rates to 31-Year High; Declares Deflation Era Over</h3>
+<p>BoJ hiked benchmark rate amid acceleration of inflation to fastest pace in one year, with two board dissents. Third rate increase of 2026—most hikes in one year since 1989. Signals sustained tightening cycle ahead despite yen strength risks. Yen held gains post-announcement. <strong>Source:</strong> <a href="https://www.ft.com/content/d7637fa3-197f-4c83-9b13-5ce3d6488898">FT</a>, <a href="https://www.bloomberg.com/news/articles/2026-12-18/japan-s-central-bank-raises-rates-to-31-year-high">Bloomberg</a>, <a href="https://www.nytimes.com/2026/12/17/business/boj-interest-rate-hike.html">NYT</a></p>
+<h3>U.S. Housing Market Collapses: Sales Down 15% YoY, Rates Exceed 7% for Third Month</h3>
+<p>Existing home sales plummeted as 30-year mortgage rates locked above 7% for three consecutive months. New construction output hit lowest levels in cycle. Demand destruction now visible across both resale and new-build segments. <strong>Source:</strong> <a href="https://www.lemonde.fr/economie/article/2026/12/18/aux-etats-unis-le-marche-immobilier-s-effondre-lourdement-penalise-par-le-cout-eleve-des-credits_6822754_3234.html">Le Monde</a></p>
+<h3>France's Minority Government Survives Confidence Vote After Pension Concessions</h3>
+<p>Prime Minister Lecornu secured budget passage by proposing more generous pension terms, staving off no-confidence motion in National Assembly. Reflects ongoing fragility of French minority administration; concessions may worsen fiscal trajectory. <strong>Source:</strong> <a href="https://www.ft.com/content/a27f4008-2ba1-46a5-b9ba-357cf8f35d94">FT</a></p>
+<h3>China's "National Team" Shifts Equity-Support Strategy to Smaller, Frequent Purchases</h3>
+<p>Chinese state apparatus altered intervention tactics, moving from large, concentrated buys to numerous small-cap acquisitions, per Citic Securities analysis. Reflects policy pivot toward broader market stabilization rather than flagship index support; suggests lower confidence in large-cap recovery. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-18/china-national-team-changes-stock-buying-strategy-citic-says">Bloomberg</a></p>
+<h3>India Pharma Sector Outperforms amid Weight-Loss Drug Boom; Nifty Pharma Index Up 37%</h3>
+<p>Indian pharmaceutical equities surged 37% in 2026 (Nifty Pharma Index) while broader Nifty 50 fell 2%, driven by GLP-1 agonist manufacturing and export tailwinds. Sector consolidation and pricing power emerging despite overall market weakness. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/newsletters/2026-12-18/india-pharma-stocks-outshine-market-in-2026-on-weight-loss-drug-boom">Bloomberg</a></p>
+<h3>Philippines Vice President Sara Duterte Convicted, Ousted for Life; Bars 2028 Presidential Run</h3>
+<p>Philippine Senate convicted Duterte of constitutional violation (unexplained wealth), removing her from office and imposing lifetime political ban. Dashes 2028 presidential frontrunner's ambitions; reinforces judicial independence against dynastic political pressure. <strong>Source:</strong> <a href="https://www.nytimes.com/2026/12/17/world/asia/philippines-sara-duterte-vice-president-impeachment-vote.html">NYT</a>, <a href="https://www.bloomberg.com/news/videos/2026-12-18/sara-duterte-ousted-as-philippines-vp-video">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Renesas Electronics Acquires U.S. Software Firm Aras for $2.25 Billion</h3>
+<p>Japanese chipmaker bought PLM/lifecycle management software specialist Aras in pursuit of hardware-software integration capabilities. Reflects broader semiconductor sector pivot toward embedded software value-capture and design-tool moats. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-18/japan-s-renesas-to-buy-us-software-firm-aras-for-2-25-billion">Bloomberg</a></p>
+<h3>Anthropic Launches $100M Molecular Biology Research Initiative; Publishes 270 AI Conjectures</h3>
+<p>AI safety lab published 270 molecular biology hypotheses generated by its models and allocated up to $100M in grants ($120k cash + $100k compute credits per researcher) to external teams validating predictions. Signals shift toward measurable scientific validation of AI reasoning capabilities and deeptech go-to-market via institutional legitimacy. <strong>Source:</strong> <a href="https://www.lemonde.fr/pixels/article/2026/12/18/ia-anthropic-publie-des-pistes-de-decouvertes-en-biologie-moleculaire-et-offre-jusqu-a-100-millions-de-dollars-pour-des-chercheurs-prets-a-les-tester_6822689_4408996.html">Le Monde</a></p>
+<h3>India's Deeptech Funding Collapses; First-Investment Count Drops 53% YoY</h3>
+<p>Indian deeptech startups securing initial institutional funding fell 53% in 2026 vs. 2025, amid broader VC risk-off stance and limited LP appetite for moonshot R&amp;D cycles. Copperhead (space propulsion startup) exemplifies funding drought affecting hard-tech founders. <strong>Source:</strong> <a href="https://techcrunch.com/2026/12/17/indias-deep-tech-ambitions-collide-with-its-vcs-risk-appetite/">TechCrunch</a></p>
+<h3>Thinking Machines Launches Real-Time AI Model After Seven-Month Delay</h3>
+<p>Murati's startup delivered limited-preview release of real-time inference model, marking tangible output after high-profile announcement cycle. Reflects industry-wide difficulty translating architectural breakthroughs into production systems; validates customer need for low-latency inference at scale. <strong>Source:</strong> <a href="https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/">TechCrunch</a></p>
+<h3>Baillie Gifford Increases Anthropic Stake; Maintains Nvidia Bullishness</h3>
+<p>Scottish asset manager raised Anthropic PBC shareholding post-listing, citing early-stage corporate AI adoption and continued capex boom in computing infrastructure. Signals institutional conviction that AI capex cycle remains multi-year regardless of model performance debates. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-18/baillie-gifford-raises-anthropic-stake-stays-bullish-on-nvidia">Bloomberg</a></p>
+<h3>NYC Passes Delivery Protection Act Limiting Amazon Third-Party Logistics</h3>
+<p>New York City Council approved regulation capping Amazon's last-mile delivery network flexibility—first U.S. city-level gig-labor control targeting mega-retailer. Amazon opposed via website banners and direct lobbying; passage signals political headwind for platform consolidation of fulfillment infrastructure. <strong>Source:</strong> <a href="https://www.theverge.com/policy/1058863/new-york-city-delivery-protection-act-passed-amazon">The Verge</a></p>
+<h3>Meta's Louisiana AI Datacenter Requires Seven New Gas Plants; Tests Permitting Regime</h3>
+<p>Entergy, Meta's utility partner, plans construction of seven gas-fired power stations to meet AI training cluster demand in rural Louisiana. Exemplifies scale of infrastructure externalities (and cost-shifting to local ratepayers) driven by hyperscaler capex concentration; tests recently enacted federal permitting acceleration law. <strong>Source:</strong> <a href="https://www.theverge.com/ai-artificial-intelligence/1058774/meta-ai-data-center-baaja-permitting-law">The Verge</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <h3><strong>The U.S. Commerce Secretary's Nvidia Chip-Smuggling Crisis Signals Breakdown in Tech Export Enforcement</strong></h3>
+<p>Howard Lutnick testified before Senate Banking Committee this week amid allegations that his Department of Commerce failed to prevent unauthorized Nvidia chip sales to China—a cornerstone of U.S. semiconductor containment strategy. Lutnick denied charges of lax oversight, claiming credit for smuggling prosecutions while deflecting blame onto predecessor Alice Huang (now expected to face indictment). The hearing grew combative; one Republican told him "you're hurting your country."</p>
+<p>This episode reveals a deeper pattern: <strong>the institutional capacity to enforce export controls on AI chips has collapsed faster than policy frameworks can adapt.</strong> Between 2024–2026, unauthorized shipments to China accelerated, enforcement actions lagged, and commercial pressure from Nvidia and other vendors weakened interagency coordination. Lutnick's denials suggest no appetite to tighten rules retrospectively. Meanwhile, Congress is simultaneously accelerating infrastructure permitting and Epstein document transparency—institutional bandwidth for tech governance is now split across incompatible priorities.</p>
+<p>For a 21-year-old deeptech founder, the implication is stark: <strong>assume U.S. export controls on AI chips and sensitive hardware will remain porous and politically volatile through 2027.</strong> This creates both risk (regulatory whiplash, retroactive enforcement) and opportunity (European or allied-nation alternatives to U.S. chips may gain traction if founders can build supply-chain resilience). The best hedge is to design systems that remain performant on commodity chips, not bleeding-edge Nvidia silicon—and to cultivate relationships with non-U.S. chipmakers (Intel, Qualcomm, AMD, MediaTek, or European firms) early.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong>[FT] "The fragmenting world order"</strong> — macroeconomic analysis of how G2 (U.S.-China) competition is dismantling post-Cold War institutions; directly relevant to your thesis on geopolitical risk in tech supply chains.</li>
+</ul>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
