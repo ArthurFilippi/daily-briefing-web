@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Insider-trading enforcement is shifting from equities to prediction markets and classified intelligence.</strong> The conviction of US Army Special Forces operative Gannon Van Dyke for wire fraud tied to Polymarket bets on Maduro's capture signals regulators' focus moving beyond traditional finance—where information asymmetries now flow through crypto prediction platforms and classified military knowledge. This creates regulatory arbitrage risk for retail traders in emerging market infrastructure; expect tighter oversight of Polymarket, Kalshi, and similar platforms in 2027, which could dampen retail participation in an already volatile segment.</p>
+</li>
+<li>
+<p><strong>Europe is bifurcating into sovereign defense-tech and energy infrastructure plays, while lagging in foundational AI.</strong> Mistral's two new Nvidia-partnered models, ATS's €50M acquisition by Australian EOS, Sablefell's €6.5M in sovereign AI defences, and Candela's €25M marine tech raise all cluster around critical infrastructure, autonomous systems, and strategic independence—yet European founders remain absent from large-scale LLM or chip design. This reveals a structural bet: Europe's comparative advantage lies in applied physics (robotics, energy, defence) rather than compute-intensive ML, though that position is fragile without compute sovereignty.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- France's 2027 budget passes after PM Lecornu survives no-confidence votes.
+- Ukrainian forces strike Crimea bridge; Russian train services disrupted.
+- US soldier convicted of $400k Polymarket fraud on Maduro intelligence.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Ukraine strikes Crimea bridge; Russia reports service disruption</h3>
+<p>Train operations were temporarily halted after the strike, though Russia's transport ministry offered limited detail on structural damage. The bridge remains a critical logistics artery for Russian forces in occupied Crimea. Absent independent verification, the military impact remains unclear but signals sustained Ukrainian strikes on key Russian infrastructure deeper within contested territory. <strong>Source:</strong> <a href="https://www.bbc.co.uk/news/articles/cvglrr7804rro">BBC</a></p>
+<h3>France's 2027 budget clears parliament after government survival vote</h3>
+<p>PM Sébastien Lecornu survived multiple no-confidence motions Friday and Saturday, allowing final passage of both the finance bill and social security funding framework before year-end. The National Rally's strategic abstention proved decisive. This represents France's first full budget adoption before the holiday break since 2017, stabilising fiscal planning but leaving underlying political fragility intact heading into 2027 election season. <strong>Source:</strong> <a href="https://www.lemonde.fr/politique/article/2026/12/19/budget-2027-sebastien-lecornu-survit-a-la-censure-et-fait-adopter-les-textes-grace-a-la-bienveillance-du-rn_6823252_823448.html">Le Monde</a></p>
+<h3>France's foreign minister visits Israel to restart diplomatic thaw</h3>
+<p>Jean-Noël Barrot undertook a 48-hour mission to Israel without imposing preconditions on Palestinian issues, marking a deliberate shift from earlier tensions. This follows a broader recalibration in Franco-Israeli relations. The visit signals Paris is decoupling bilateral ties from regional conflict positioning—a pragmatic retreat from earlier moral stances but potentially useful for European leverage in Middle East diplomacy. <strong>Source:</strong> <a href="https://www.lemonde.fr/international/article/2026/12/19/entre-la-france-et-israel-l-amorce-d-un-degel-diplomatique_6823352_3210.html">Le Monde</a></p>
+<h3>Japan announces major defense spending boost citing China threat</h3>
+<p>Tokyo approved a substantial increase in military expenditure, explicitly naming Beijing as Japan's "greatest strategic challenge." China immediately accused Japan of destabilising the region. This marks a formal acceleration in East Asian arms competition and validates ongoing market repricing of defence contractors across the region. <strong>Source:</strong> <a href="https://www.bbc.co.uk/news/articles/c804w4evprzko">BBC</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Mistral launches two new AI models in Nvidia partnership</h3>
+<p>The French AI startup delivered two new foundation models co-developed with Nvidia, capping 2026 with continued momentum in LLM competition. Mistral remains Europe's primary challenger to US-dominated large-model space but remains dependent on Nvidia infrastructure and US export policy. The move signals confidence in securing compute resources despite geopolitical tensions. <strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/18/mistral-boucle-lannee-en-degainant-deux-nouveaux-modeles-dia-developpes-avec-nvidia/">Maddyness</a></p>
+<h3>Munich DefenceTech startup ATS acquired by Australian EOS for €50 million</h3>
+<p>Autonomous Teaming Solutions, a two-year-old edge-AI and autonomous software firm, sold to Electro Optic Systems in a strategic acquisition reflecting strong appetite for applied autonomous defence capabilities. The deal validates European expertise in robotics and autonomous systems while revealing the continent's limited ability to retain deeptech in defence—Australian buyers often acquire European talent and IP rather than European companies scaling domestically. <strong>Source:</strong> <a href="https://eu-startups.com/2026/12/munich-based-defencetech-startup-ats-to-be-acquired-by-australias-eos-in-e50-million-deal">EU-Startups</a></p>
+<h3>Sablefell raises €6.5 million for sovereign AI cybersecurity defences</h3>
+<p>The British firm, addressing European demand for non-US defensive AI capabilities against infrastructure threats, closed pre-seed funding. This reflects growing market acceptance of "sovereign tech" positioning: vendors framing EU/UK regulatory dependency and geopolitical exposure as a customer acquisition lever. Expect similar narratives to accelerate through 2027. <strong>Source:</strong> <a href="https://eu-startups.com/2026/12/breaking-europes-dependence-on-us-cybertech-sablefell-secures-e6-5-million-for-sovereign-ai-defences">EU-Startups</a></p>
+<h3>Candela secures €25 million for electric hydrofoil marine technology</h3>
+<p>Swedish marine tech firm raised growth capital to scale production of its P-12 electric hydrofoil vessel addressing urban congestion. The round adds two new investors and signals capital's willingness to back European deep-tech in niche but defensible categories (marine, energy, robotics). <strong>Source:</strong> <a href="https://eu-startups.com/2026/12/swedish-marine-technology-company-candela-secures-e25-million-to-tackle-urban-congestion">EU-Startups</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>US soldier convicted of wire fraud in Polymarket Maduro betting case</h3>
+<p>Army Special Forces operative Gannon Van Dyke was found guilty of wire fraud after making over $400,000 in bets tied to classified knowledge of Maduro's capture in January 2026. He was acquitted on other charges including unlawful use of classified information. This marks the first criminal conviction for insider trading on a prediction market and signals regulatory intent to police information leakage through crypto platforms. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-18/soldier-found-guilty-of-wire-fraud-in-maduro-betting-case">Bloomberg</a></p>
+<h3>Blackstone Mortgage Trust forecloses on $244 million Manhattan Terminal Warehouse loan</h3>
+<p>The REIT is pursuing foreclosure on a Hudson Yards redevelopment project where Pacific Investment Management Co. and partners invested roughly $2 billion. This reflects broader stress in commercial real estate as cap rates reset and legacy debt structures face refinancing pressure in a higher-rate environment. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-19/blackstone-mortgage-trust-foreclosing-on-debt-of-nyc-s-terminal-warehouse">Bloomberg</a></p>
+<h3>SEC scraps decades-old equities trade-through rule</h3>
+<p>Regulators finalized removal of the rule requiring brokers to execute trades at the best available price, dismantling a protection framework dating to 2005 Reg SHO reforms. This benefits market makers and high-frequency traders at retail expense and signals a broader deregulatory push under the Trump administration. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-18/wall-street-regulator-scraps-equities-trade-through-rule">Bloomberg</a></p>
+<h3>VietJet takes delivery of 14 aircraft after resolving leasing dispute</h3>
+<p>The Vietnamese carrier will receive 14 new planes over two weeks following resolution of a prolonged legal dispute that had shadowed its expansion. This unblocks capacity growth but signals underlying fragility in Asian aviation sector financing and operating-lease structures. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-19/vietjet-to-take-delivery-of-14-new-aircraft-after-legal-dispute">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Anthropic restricts pretraining AI research; competitors asked how to contribute to open models</h3>
+<p>Anthropic announced expanded safeguards limiting external researchers' access to frontier pretraining work, citing misuse concerns. This triggered immediate community backlash and prompted counter-mobilisation around open-source alternatives. The move signals centralisation pressure in LLM development—as frontier labs lock down research, demand for reproducible open models will intensify, creating opportunity for orchestration platforms (Ray, Hugging Face infrastructure) but fragmenting the research commons. <strong>Source:</strong> <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research">Anthropic</a></p>
+<h3>Colossal Biosciences' dire wolf claims unravel; $10B valuation questioned</h3>
+<p>The de-extinction startup claimed to have recreated extinct dire wolves but independent review found the animals were not what the company publicly described. This undermines Colossal's core narrative as a unicorn-valued solution to extinction and raises questions about founder-led hype cycles in deeptech. Expect heightened scrutiny of biotech breakthrough claims post-launch. <strong>Source:</strong> <a href="https://techcrunch.com/2026/12/18/what-colossal-didnt-say-about-its-dire-wolves/">TechCrunch</a></p>
+<h3>Amazon backs Vistra nuclear project in Pennsylvania; invests in SMR construction</h3>
+<p>Amazon committed capital to a 12-unit small modular reactor build-out at Vistra's Pennsylvania site to power AI data-center expansion. This exemplifies the intersection of AI-driven power demand and capital's willingness to fund nuclear build. It also signals Amazon's bet against reliance on grid power and regulatory uncertainty, anchoring long-term energy supply to avoid future capacity constraints. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-19/amazon-plans-to-back-vistra-nuclear-project-in-pennsylvania">Bloomberg</a></p>
+<h3>Oracle-OpenAI data center gas pipeline delayed another three months</h3>
+<p>The natural gas infrastructure supporting a massive New Mexico data center for OpenAI faces another three-month postponement, further constraining compute availability for AI training. Repeated delays signal permitting and supply-chain friction in energy infrastructure, raising questions about feasibility of near-term AI scaling timelines. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-18/oracle-openai-data-center-gas-pipeline-delayed-for-three-months">Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Prediction Market Moment: Why Polymarket Insider Trading Matters More Than It Looks</strong></p>
+<p>Gannon Van Dyke's conviction for $400,000 in Polymarket profits tied to classified military intelligence about Maduro's capture is not primarily a story about one soldier's moral failure. It is the first regulatory enforcement action signalling that prediction markets are now infrastructure—not libertarian gambling sideshows—and information asymmetries flow through them with enough velocity and scale to warrant prosecution parity with traditional insider trading.</p>
+<p>Polymarket processed over $1 billion in notional volume in 2026 and attracted major venture capital. Its userbase overlaps heavily with crypto traders, retail investors, and increasingly institutional participants using it as a price discovery mechanism for geopolitical risk. The platform's transparency—all bets visible on-chain—created the forensic trail allowing investigators to link Van Dyke's bets to classified timelines of the Maduro operation. This is exactly what regulators feared: asymmetric information translated into tradeable claims within hours.</p>
+<p>For founders building in prediction markets, risk-estimation platforms, or information-disclosure infrastructure: the regulatory perimeter is hardening. The SEC and DOJ will now treat prediction market trades as securities or commodities requiring disclosure frameworks. This creates friction but also moat potential—platforms that implement robust know-your-customer, information-barrier, and sanctions screening will capture compliance-conscious institutional capital fleeing unvetted venues. Expect a Coinbase-style regulatory arbitrage in 2027, where mainstream VCs back prediction-market infrastructure with built-in guardrails over decentralised, anonymity-first competitors.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li>
+<p><strong>"Expanding Safeguards on AI Research"</strong> — Anthropic's policy statement on restricting pretraining access; reveals the centralisation logic driving frontier LLM labs and counter-incentivises open-source communities. <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research">Anthropic</a></p>
+</li>
+<li>
+<p><strong>"Colossal Biosciences Said It Recreated Extinct Dire Wolves. Here's What Really Happened."</strong> — New York Times investigation into de-extinction startup's overstated claims; a data-driven critique of founder-driven narrative risk in deeptech. <a href="https://www.nytimes.com/2026/12/18/climate/colossal-biosciences-deextinction-dire-wolf.html">NYT</a></p>
+</li>
+</ul>
+<hr />
+<p><em>Sources: RSS feeds (BBC, Le Monde, NYT, Bloomberg, TechCrunch, EU-Startups, Anthropic) — Saturday, December 19 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
