@@ -79,99 +79,72 @@ body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);heigh
   <div class="date" id="briefing-date"></div>
   <h1>Daily Briefing</h1>
   <div class="trends-label">📊 Macro trends</div>
-  <ul></ul>
+  <ul><li><strong>Political instability widening in core democracies.</strong> Israel's street violence escalates as Netanyahu challenges Eisenkot's legitimacy; France enters fractious 2027 presidential race with Hollande repositioning; Australia and Serbia face state-level cyber/security crises. This fragmentation raises policy execution risk and regulatory unpredictability—headwinds for large-cap US tech (NASDAQ-heavy portfolios face cyclical uncertainty if geopolitical friction delays enterprise capex).</li><li><strong>Infrastructure &amp; extraction playing catch-up after climate/security shocks.</strong> Chile suspends Anglo American's copper mine (environmental regulation tightening); India awards Essar Ports ₹80B inland logistics hub; Iraq court-signals oil majors back into Persian Gulf. Capital redirection away from disrupted regions toward stable, state-backed projects; commodity volatility likely to persist.</li></ul>
   <div class="stories-label">🗞 Top stories</div>
-  <ul></ul>
+  <ul><li>Israel protests turn violent; Netanyahu seeks Eisenkot ouster via street mobilization.</li><li>Bouygues, Free, Orange commit €750M advance for SFR telecom acquisition.</li><li>Chile orders Anglo American Los Bronces closure for 10 days after pollution spill.</li></ul>
 </div>
 <script>
   document.getElementById('briefing-date').textContent =
     new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
 </script>
 <div class="slide" id="slide-1">
-  <div class="slide-header">📄 TL;DR</div>
-  <p><strong>Macro trends:</strong></p>
-<ol>
-<li>
-<p><strong>Insider-trading enforcement is shifting from equities to prediction markets and classified intelligence.</strong> The conviction of US Army Special Forces operative Gannon Van Dyke for wire fraud tied to Polymarket bets on Maduro's capture signals regulators' focus moving beyond traditional finance—where information asymmetries now flow through crypto prediction platforms and classified military knowledge. This creates regulatory arbitrage risk for retail traders in emerging market infrastructure; expect tighter oversight of Polymarket, Kalshi, and similar platforms in 2027, which could dampen retail participation in an already volatile segment.</p>
-</li>
-<li>
-<p><strong>Europe is bifurcating into sovereign defense-tech and energy infrastructure plays, while lagging in foundational AI.</strong> Mistral's two new Nvidia-partnered models, ATS's €50M acquisition by Australian EOS, Sablefell's €6.5M in sovereign AI defences, and Candela's €25M marine tech raise all cluster around critical infrastructure, autonomous systems, and strategic independence—yet European founders remain absent from large-scale LLM or chip design. This reveals a structural bet: Europe's comparative advantage lies in applied physics (robotics, energy, defence) rather than compute-intensive ML, though that position is fragile without compute sovereignty.</p>
-</li>
-</ol>
-<p><strong>Top stories:</strong>
-- France's 2027 budget passes after PM Lecornu survives no-confidence votes.
-- Ukrainian forces strike Crimea bridge; Russian train services disrupted.
-- US soldier convicted of $400k Polymarket fraud on Maduro intelligence.</p>
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Russia escalates Black Sea drone campaign; EU prepares emergency protocol</h3>
+<p>Russia attacked three merchant vessels in the Black Sea, with the EU signaling preparation of an "emergency protocol" for hostile acts toward member states. Romania shot down a Russian drone over its airspace Saturday following the strikes near its coastline. This marks a tactical shift toward maritime harassment infrastructure rather than frontline combat, testing NATO cohesion and insurance appetite for corridor transit. Source: <a href="https://www.lemonde.fr/international/live/2026/12/20/en-direct-guerre-en-ukraine-les-attaques-de-drones-contre-trois-navires-marchands-en-mer-noire-attribuees-a-la-russie-continue-de-susciter-des-reactions_6823647_3210.html">Le Monde</a></p>
+<h3>Israel: Netanyahu mobilizes street opposition to Eisenkot government</h3>
+<p>Thousands protested in Tel Aviv Saturday, with at least 20 arrests as tensions escalated into stone-throwing and sound grenades. Netanyahu, ousted from office, called the rally to challenge Eisenkot's governing coalition, which is propped up by Arab MPs. This represents the second major mobilization in as many weeks, signaling deep institutional fracture and potential government instability risk. Source: <a href="https://www.dw.com/en/israel-protests-turn-violent-as-netanyahu-seeks-eisenkot-ouster/a-80267265">DW</a>, <a href="https://www.bbc.co.uk/news/articles/cqp9d9l7lxr5o">BBC</a></p>
+<h3>Australia's Home Affairs agency targeted in nationwide cyber-wave</h3>
+<p>Australia's Department of Home Affairs confirmed it was struck by cyberattacks as part of an unprecedented wave hitting multiple government and private sector targets. The campaign marks the most significant breach of a federal security agency in recent memory, raising questions about critical infrastructure resilience. Source: <a href="https://www.bbc.co.uk/news/articles/cqp8686d0k52o">BBC</a></p>
+<h3>Serbia seeks international investigation into factory explosion; Russian sabotage suspected</h3>
+<p>A factory explosion killed 16 people, with Serbian officials announcing an international investigation and declining to rule out any cause. US officials have privately alleged Russian involvement. This follows a pattern of infrastructure targeting in Eastern Europe and complicates Balkans geopolitics ahead of potential NATO/EU expansion discussions. Source: <a href="https://www.bbc.co.uk/news/articles/c8r4g4v691xgo">BBC</a></p>
 <hr />
 </div>
 <div class="slide" id="slide-2">
-  <div class="slide-header">🌍 Geopolitics & Policy</div>
-  <h3>Ukraine strikes Crimea bridge; Russia reports service disruption</h3>
-<p>Train operations were temporarily halted after the strike, though Russia's transport ministry offered limited detail on structural damage. The bridge remains a critical logistics artery for Russian forces in occupied Crimea. Absent independent verification, the military impact remains unclear but signals sustained Ukrainian strikes on key Russian infrastructure deeper within contested territory. <strong>Source:</strong> <a href="https://www.bbc.co.uk/news/articles/cvglrr7804rro">BBC</a></p>
-<h3>France's 2027 budget clears parliament after government survival vote</h3>
-<p>PM Sébastien Lecornu survived multiple no-confidence motions Friday and Saturday, allowing final passage of both the finance bill and social security funding framework before year-end. The National Rally's strategic abstention proved decisive. This represents France's first full budget adoption before the holiday break since 2017, stabilising fiscal planning but leaving underlying political fragility intact heading into 2027 election season. <strong>Source:</strong> <a href="https://www.lemonde.fr/politique/article/2026/12/19/budget-2027-sebastien-lecornu-survit-a-la-censure-et-fait-adopter-les-textes-grace-a-la-bienveillance-du-rn_6823252_823448.html">Le Monde</a></p>
-<h3>France's foreign minister visits Israel to restart diplomatic thaw</h3>
-<p>Jean-Noël Barrot undertook a 48-hour mission to Israel without imposing preconditions on Palestinian issues, marking a deliberate shift from earlier tensions. This follows a broader recalibration in Franco-Israeli relations. The visit signals Paris is decoupling bilateral ties from regional conflict positioning—a pragmatic retreat from earlier moral stances but potentially useful for European leverage in Middle East diplomacy. <strong>Source:</strong> <a href="https://www.lemonde.fr/international/article/2026/12/19/entre-la-france-et-israel-l-amorce-d-un-degel-diplomatique_6823352_3210.html">Le Monde</a></p>
-<h3>Japan announces major defense spending boost citing China threat</h3>
-<p>Tokyo approved a substantial increase in military expenditure, explicitly naming Beijing as Japan's "greatest strategic challenge." China immediately accused Japan of destabilising the region. This marks a formal acceleration in East Asian arms competition and validates ongoing market repricing of defence contractors across the region. <strong>Source:</strong> <a href="https://www.bbc.co.uk/news/articles/c804w4evprzko">BBC</a></p>
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>French telecom giants commit €750M for SFR acquisition</h3>
+<p>Bouygues Telecom, Free, and Orange signed the acquisition framework for SFR with a combined €750M advance payment secured. This marks the first material M&amp;A in France's telecoms oligopoly in over a decade, reshaping competitive dynamics and likely triggering EU/national regulatory review on market concentration. Completion expected mid-2027. Source: <a href="https://www.frenchweb.fr/breaking-news/rachat-de-sfr-bouygues-telecom-free-et-orange-signent-et-prevoient-750-millions-d-euros-d-avance/e8f63f1f-0837-468e-a515-bef71f7444c1">FrenchWeb</a></p>
 <hr />
 </div>
 <div class="slide" id="slide-3">
-  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
-  <h3>Mistral launches two new AI models in Nvidia partnership</h3>
-<p>The French AI startup delivered two new foundation models co-developed with Nvidia, capping 2026 with continued momentum in LLM competition. Mistral remains Europe's primary challenger to US-dominated large-model space but remains dependent on Nvidia infrastructure and US export policy. The move signals confidence in securing compute resources despite geopolitical tensions. <strong>Source:</strong> <a href="https://www.maddyness.com/2026/12/18/mistral-boucle-lannee-en-degainant-deux-nouveaux-modeles-dia-developpes-avec-nvidia/">Maddyness</a></p>
-<h3>Munich DefenceTech startup ATS acquired by Australian EOS for €50 million</h3>
-<p>Autonomous Teaming Solutions, a two-year-old edge-AI and autonomous software firm, sold to Electro Optic Systems in a strategic acquisition reflecting strong appetite for applied autonomous defence capabilities. The deal validates European expertise in robotics and autonomous systems while revealing the continent's limited ability to retain deeptech in defence—Australian buyers often acquire European talent and IP rather than European companies scaling domestically. <strong>Source:</strong> <a href="https://eu-startups.com/2026/12/munich-based-defencetech-startup-ats-to-be-acquired-by-australias-eos-in-e50-million-deal">EU-Startups</a></p>
-<h3>Sablefell raises €6.5 million for sovereign AI cybersecurity defences</h3>
-<p>The British firm, addressing European demand for non-US defensive AI capabilities against infrastructure threats, closed pre-seed funding. This reflects growing market acceptance of "sovereign tech" positioning: vendors framing EU/UK regulatory dependency and geopolitical exposure as a customer acquisition lever. Expect similar narratives to accelerate through 2027. <strong>Source:</strong> <a href="https://eu-startups.com/2026/12/breaking-europes-dependence-on-us-cybertech-sablefell-secures-e6-5-million-for-sovereign-ai-defences">EU-Startups</a></p>
-<h3>Candela secures €25 million for electric hydrofoil marine technology</h3>
-<p>Swedish marine tech firm raised growth capital to scale production of its P-12 electric hydrofoil vessel addressing urban congestion. The round adds two new investors and signals capital's willingness to back European deep-tech in niche but defensible categories (marine, energy, robotics). <strong>Source:</strong> <a href="https://eu-startups.com/2026/12/swedish-marine-technology-company-candela-secures-e25-million-to-tackle-urban-congestion">EU-Startups</a></p>
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>India awards Essar Ports ₹80B inland logistics concession</h3>
+<p>Essar Ports won a contract to build an integrated infrastructure hub at Dadri (near Delhi) worth approximately $867M, expanding its footprint from seaports into inland rail-and-truck freight. This signals India's strategic push to bypass maritime choke points and reduce dependence on coastal gateways for northern agricultural/industrial exports. Source: <a href="https://www.bloomberg.com/news/articles/2026-12-20/essar-ports-wins-bid-for-867-million-india-logistics-hub">Bloomberg</a></p>
+<h3>Hong Kong IPO pipeline stalls with 600 listings in abeyance</h3>
+<p>Hong Kong's listing boom—once touted as a fintech/AI hub revival—is losing momentum as 600 companies await clearance amid regulatory tightening and AI sector volatility. IPO volumes for 2026 have undershot expectations, raising doubts about the city's ability to retain capital raise dominance. Implications for SPAC-adjacent vehicles and emerging-market equity flows. Source: <a href="https://www.bloomberg.com/news/articles/2026-12-20/hong-kong-s-ipo-boom-loses-steam-with-600-deals-in-waiting">Bloomberg</a></p>
+<h3>Chile suspends Anglo American's Los Bronces copper mine for 10 days</h3>
+<p>Chilean regulators ordered a 10-day shutdown of Anglo American's Los Bronces copper operation after pollution spills contaminated water sources supplying Santiago. The company faces regulatory charges and criminal investigation, exemplifying tighter environmental enforcement in Latin America's mining belt. This caps a year of commodity supply friction. Source: <a href="https://www.dw.com/en/chile-suspends-anglo-american-copper-mine-after-pollution-spill/a-80267091">DW</a>, <a href="https://www.bloomberg.com/news/articles/2026-12-19/anglo-faces-copper-mine-shutdown-after-fresh-spill-in-chile">Bloomberg</a></p>
+<h3>Iraq courts US majors with new oil contracts as OPEC relations strain</h3>
+<p>Iraq is offering lucrative production-sharing agreements to Exxon and Chevron, partly to fund pipelines bypassing the Strait of Hormuz. This move signals Baghdad's pivot away from OPEC production discipline and toward revenue maximization—a structural shift that could widen crude pricing volatility and reshape Middle East geopolitics. Source: <a href="https://www.bloomberg.com/news/articles/2026-12-19/iraq-lures-exxon-chevron-with-oil-riches-as-opec-relations-sour">Bloomberg</a></p>
 <hr />
 </div>
 <div class="slide" id="slide-4">
-  <div class="slide-header">💼 Business & Finance</div>
-  <h3>US soldier convicted of wire fraud in Polymarket Maduro betting case</h3>
-<p>Army Special Forces operative Gannon Van Dyke was found guilty of wire fraud after making over $400,000 in bets tied to classified knowledge of Maduro's capture in January 2026. He was acquitted on other charges including unlawful use of classified information. This marks the first criminal conviction for insider trading on a prediction market and signals regulatory intent to police information leakage through crypto platforms. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-18/soldier-found-guilty-of-wire-fraud-in-maduro-betting-case">Bloomberg</a></p>
-<h3>Blackstone Mortgage Trust forecloses on $244 million Manhattan Terminal Warehouse loan</h3>
-<p>The REIT is pursuing foreclosure on a Hudson Yards redevelopment project where Pacific Investment Management Co. and partners invested roughly $2 billion. This reflects broader stress in commercial real estate as cap rates reset and legacy debt structures face refinancing pressure in a higher-rate environment. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-19/blackstone-mortgage-trust-foreclosing-on-debt-of-nyc-s-terminal-warehouse">Bloomberg</a></p>
-<h3>SEC scraps decades-old equities trade-through rule</h3>
-<p>Regulators finalized removal of the rule requiring brokers to execute trades at the best available price, dismantling a protection framework dating to 2005 Reg SHO reforms. This benefits market makers and high-frequency traders at retail expense and signals a broader deregulatory push under the Trump administration. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-18/wall-street-regulator-scraps-equities-trade-through-rule">Bloomberg</a></p>
-<h3>VietJet takes delivery of 14 aircraft after resolving leasing dispute</h3>
-<p>The Vietnamese carrier will receive 14 new planes over two weeks following resolution of a prolonged legal dispute that had shadowed its expansion. This unblocks capacity growth but signals underlying fragility in Asian aviation sector financing and operating-lease structures. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-19/vietjet-to-take-delivery-of-14-new-aircraft-after-legal-dispute">Bloomberg</a></p>
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>FAA whistleblower: AI system integration leaving air traffic controllers confused</h3>
+<p>An FAA controller reported that "hasty integration" of the SMART AI system has left colleagues "confused and frustrated," raising safety and training adequacy concerns. This underscores friction between AI rollout velocity and institutional readiness—a pattern likely to repeat across regulated infrastructure (power grids, telecoms, rail). Source: <a href="https://techcrunch.com/2026/12/19/faa-whistleblower-says-ai-rollout-is-leaving-air-traffic-controllers-confused-and-frustrated/">TechCrunch</a></p>
+<h3>DeepSeek v4.1 Flash achieves 812 token/s, reshaping inference cost economics</h3>
+<p>DeepSeek's latest flash variant reached production-grade speeds at &lt;$0.01 per million tokens, undercutting Claude and OpenAI by 60-70%. This represents the first credible challenger to US closed-model dominance in cost-aware deployment. Portfolio implication: watch for margin compression in SaaS AI-integration vendors relying on high-margin API licensing. Source: <a href="https://compute.cheap/models/deepseek-v4-1-flash">Compute.cheap</a></p>
+<h3>Anthropic restricts biology-adjacent code; researchers report capability gating</h3>
+<p>Anthropic's Claude for Science is refusing to assist with computational biomedical research ("biology-adjacent" tasks), triggering complaints from postdocs. This represents the first major capability gating by a leading lab for safety/policy reasons—expect similar moves across competitors and regulatory feedback loops. Source: <a href="https://news.ycombinator.com/item?id=50968353">Hacker News</a></p>
+<h3>MIT+NO CLAUDE License gains traction as AI licensing backlash grows</h3>
+<p>An open-source license explicitly forbidding use by Anthropic (MITNC-1.0) reached 1,783 upvotes on Hacker News, signaling developer frustration with vendor safety policies. This foreshadows fragmentation in the open-source AI ecosystem and potential license-based discrimination—a novel legal/commercial risk for AI vendors. Source: <a href="https://github.com/the-shop/mitnc">GitHub</a></p>
 <hr />
 </div>
 <div class="slide" id="slide-5">
-  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
-  <h3>Anthropic restricts pretraining AI research; competitors asked how to contribute to open models</h3>
-<p>Anthropic announced expanded safeguards limiting external researchers' access to frontier pretraining work, citing misuse concerns. This triggered immediate community backlash and prompted counter-mobilisation around open-source alternatives. The move signals centralisation pressure in LLM development—as frontier labs lock down research, demand for reproducible open models will intensify, creating opportunity for orchestration platforms (Ray, Hugging Face infrastructure) but fragmenting the research commons. <strong>Source:</strong> <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research">Anthropic</a></p>
-<h3>Colossal Biosciences' dire wolf claims unravel; $10B valuation questioned</h3>
-<p>The de-extinction startup claimed to have recreated extinct dire wolves but independent review found the animals were not what the company publicly described. This undermines Colossal's core narrative as a unicorn-valued solution to extinction and raises questions about founder-led hype cycles in deeptech. Expect heightened scrutiny of biotech breakthrough claims post-launch. <strong>Source:</strong> <a href="https://techcrunch.com/2026/12/18/what-colossal-didnt-say-about-its-dire-wolves/">TechCrunch</a></p>
-<h3>Amazon backs Vistra nuclear project in Pennsylvania; invests in SMR construction</h3>
-<p>Amazon committed capital to a 12-unit small modular reactor build-out at Vistra's Pennsylvania site to power AI data-center expansion. This exemplifies the intersection of AI-driven power demand and capital's willingness to fund nuclear build. It also signals Amazon's bet against reliance on grid power and regulatory uncertainty, anchoring long-term energy supply to avoid future capacity constraints. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-19/amazon-plans-to-back-vistra-nuclear-project-in-pennsylvania">Bloomberg</a></p>
-<h3>Oracle-OpenAI data center gas pipeline delayed another three months</h3>
-<p>The natural gas infrastructure supporting a massive New Mexico data center for OpenAI faces another three-month postponement, further constraining compute availability for AI training. Repeated delays signal permitting and supply-chain friction in energy infrastructure, raising questions about feasibility of near-term AI scaling timelines. <strong>Source:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-18/oracle-openai-data-center-gas-pipeline-delayed-for-three-months">Bloomberg</a></p>
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>When Safety Becomes Competitive Weaponization</strong></p>
+<p>Anthropic's decision to restrict Claude's engagement with "biology-adjacent" research is framed as a safety boundary. But it arrives amid 1,783 developers adopting a license that explicitly forbids Anthropic from using their code. These are not disconnected events—they reveal a deepening fracture in how AI labs balance safety governance with commercial pressure.</p>
+<p>The pattern: Anthropic gates capabilities (biology, synthetic data generation); developers weaponize open-source licenses in response; competitors (DeepSeek, OpenAI) gain market share by remaining permissive. The FAA whistleblower adds texture: even when labs <em>are</em> shipping integrated products (SMART system), institutional absorption is failing.</p>
+<p>For founders building in deeptech (biotech automation, materials discovery, synthetic biology modeling): assume that US-based foundational AI will face ad-hoc capability restrictions within 12–18 months. Hedge by licensing DeepSeek or investing in local fine-tuned models. The cost advantage (812 tok/s at $0.01/M) will accelerate adoption of non-US inference regardless of safety rhetoric. Build redundancy now.</p>
 <hr />
 </div>
 <div class="slide" id="slide-6">
-  <div class="slide-header">🔍 Signal of the Day</div>
-  <p><strong>The Prediction Market Moment: Why Polymarket Insider Trading Matters More Than It Looks</strong></p>
-<p>Gannon Van Dyke's conviction for $400,000 in Polymarket profits tied to classified military intelligence about Maduro's capture is not primarily a story about one soldier's moral failure. It is the first regulatory enforcement action signalling that prediction markets are now infrastructure—not libertarian gambling sideshows—and information asymmetries flow through them with enough velocity and scale to warrant prosecution parity with traditional insider trading.</p>
-<p>Polymarket processed over $1 billion in notional volume in 2026 and attracted major venture capital. Its userbase overlaps heavily with crypto traders, retail investors, and increasingly institutional participants using it as a price discovery mechanism for geopolitical risk. The platform's transparency—all bets visible on-chain—created the forensic trail allowing investigators to link Van Dyke's bets to classified timelines of the Maduro operation. This is exactly what regulators feared: asymmetric information translated into tradeable claims within hours.</p>
-<p>For founders building in prediction markets, risk-estimation platforms, or information-disclosure infrastructure: the regulatory perimeter is hardening. The SEC and DOJ will now treat prediction market trades as securities or commodities requiring disclosure frameworks. This creates friction but also moat potential—platforms that implement robust know-your-customer, information-barrier, and sanctions screening will capture compliance-conscious institutional capital fleeing unvetted venues. Expect a Coinbase-style regulatory arbitrage in 2027, where mainstream VCs back prediction-market infrastructure with built-in guardrails over decentralised, anonymity-first competitors.</p>
-<hr />
-</div>
-<div class="slide" id="slide-7">
   <div class="slide-header">📚 Deep Dives</div>
   <ul>
-<li>
-<p><strong>"Expanding Safeguards on AI Research"</strong> — Anthropic's policy statement on restricting pretraining access; reveals the centralisation logic driving frontier LLM labs and counter-incentivises open-source communities. <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research">Anthropic</a></p>
-</li>
-<li>
-<p><strong>"Colossal Biosciences Said It Recreated Extinct Dire Wolves. Here's What Really Happened."</strong> — New York Times investigation into de-extinction startup's overstated claims; a data-driven critique of founder-driven narrative risk in deeptech. <a href="https://www.nytimes.com/2026/12/18/climate/colossal-biosciences-deextinction-dire-wolf.html">NYT</a></p>
-</li>
+<li><strong>Chile mining crisis &amp; commodity supercycle mechanics:</strong> <a href="https://www.bloomberg.com/news/articles/2026-12-19/anglo-faces-copper-mine-shutdown-after-fresh-spill-in-chile">Bloomberg—Anglo Copper Shutdown</a> × <a href="https://www.ft.com/content/07ab6838-53b8-4cab-9712-bc8368fa07ff">FT—Shipowners Pivot to India</a> → interconnected supply-chain reconfiguration.</li>
+<li><strong>Israeli institutional fracture &amp; democracy stress-testing:</strong> <a href="https://www.dw.com/en/israel-protests-turn-violent-as-netanyahu-seeks-eisenkot-ouster/a-80267265">DW—Netanyahu Protests</a> + <a href="https://www.nytimes.com/2026/12/19/world/middleeast/israel-protest-netanyahu-eisenkot.html">NYT—Thousands Demonstrate</a> → precedent for other democracies facing polarization.</li>
 </ul>
 <hr />
-<p><em>Sources: RSS feeds (BBC, Le Monde, NYT, Bloomberg, TechCrunch, EU-Startups, Anthropic) — Saturday, December 19 2026</em></p>
+<p><em>Sources: RSS 24h — Sunday, December 20 2026</em></p>
 </div>
   </div>
 </div>
@@ -190,7 +163,7 @@ const dotsEl  = document.getElementById('dots');
 const progEl  = document.getElementById('prog');
 const titleEl = document.getElementById('bar-title');
 const slides  = Array.from(document.querySelectorAll('.slide'));
-const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
 let cur = 0;
 
 // Build dots
