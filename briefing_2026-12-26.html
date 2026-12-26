@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Conflict reshapes infrastructure &amp; public confidence.</strong> The Ukraine ceasefire breakdown and simultaneous attacks across Chad, Sudan, Ecuador, and Nigeria reveal how geopolitical instability compounds physical (water networks, transportation) and institutional damage (French state cybersecurity failures). For equity portfolios tilted toward developed markets, this amplifies rotation pressure toward defensive tech (defense contractors, resilience-focused infrastructure) and away from exposed emerging-market plays.</p>
+</li>
+<li>
+<p><strong>State intervention tightens capacity &amp; data controls.</strong> China accelerating AI training rules and production caps on solar/battery, Netherlands blocking Meta's AR hardware sales, and Finland downing a Russian missile signal an era where sovereigns actively constrain rather than liberate tech deployment. This fragments the global AI supply chain and favors incumbents (Nvidia, established defense primes) over edge-case innovators.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- Russia resumes Kyiv strikes 24 hours after Trump-brokered ceasefire collapses.
+- France's tabac bar network lost 20,000 venues; revival attempts begin.
+- 57 European unicorns founded in 2026; AI pace-quitting accelerates researcher exodus.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Russia Resumes Kyiv Bombardment Minutes After Holiday Truce Ends</h3>
+<p>The Trump administration's first planned seasonal ceasefire collapsed within hours on December 26, with Russian ballistic missiles striking Ukraine's capital and cutting water to eastern Kyiv. Finland also confirmed downing a probable Russian cruise missile, marking the first such interception by any NATO member. The pattern—tactical suspension followed by immediate escalation—suggests the conflict's underlying asymmetry remains unresolved and signals-based truces lack enforcement mechanism. <a href="https://www.nytimes.com/2026/12/25/world/europe/russia-ukraine-cease-fire.html">Source: <em>New York Times</em>, BBC, <em>Le Monde</em></a></p>
+<h3>Chad Military Suffers Heavy Casualties in Boko Haram Assault</h3>
+<p>At least 24 soldiers were killed and over 100 wounded in a Thursday attack on Lake Chad military positions, with the terrorist organization claiming responsibility. Emmanuel Macron publicly condemned the incident as state terrorism, flagging the Sahel's strategic fragility and France's lingering counterterrorism exposure in the region. This follows a pattern of resurgent jihadist operations across West Africa despite regional military deployments. <a href="https://www.lemonde.fr/afrique/article/2026/12/26/tchad-plusieurs-militaires-tues-lors-d-une-attaque-de-boko-haram-emmanuel-macron-denonce-un-nouvel-acte-de-terrorisme_6825361_3212.html">Source: <em>Le Monde</em></a></p>
+<h3>Natural Disasters Compound Climate &amp; Infrastructure Crises</h3>
+<p>Ecuador recorded 17+ deaths from torrential rains and landslides in Esmeraldas province; Sudan saw rival armies clash near Ethiopia, with spillover artillery fire injuring dozens of civilians; a stampede in Nigeria's Calabar killed at least 19 during a food-distribution event. These concurrent events underscore how climate volatility and institutional fragility converge to amplify humanitarian risk in mid-income regions. <a href="https://www.bbc.co.uk/news/articles/cqlyyvv34eydo">Source: BBC, DW, <em>New York Times</em></a></p>
+<h3>Civilian-Targeting Doctrine Erodes International Humanitarian Law</h3>
+<p>Belligerents across active theaters are systematically redefining "dual-use" infrastructure to justify civilian harm, circumventing decades-old protections. This legal drift—enabled by vague military definitions—establishes precedent for more expansive targeting in future conflicts and reduces incentives for distinction and proportionality. <a href="https://www.nytimes.com/2026/12/24/world/middleeast/wars-dual-use-targets-civilians.html">Source: <em>New York Times</em></a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>French State Cybersecurity Falters; Key Fine Portal Goes Offline</h3>
+<p>Amendes.gouv.fr, the government's unified penalties platform, ceased operation for two weeks following public CNIL warnings about security flaws in France's Finance Ministry infrastructure. The incident exposes gaps in state-critical digital resilience and raises questions about procurement standards for public tech services. Recovery timelines and affected transaction volume remain undisclosed. <a href="https://www.frenchweb.fr/breaking-news/amendes-gouv-fr-a-l-arret-quatorze-jours-apres-l-alerte-publique-de-la-cnil-sur-la-cybersecurite-de-bercy/c8bd8a1b-391d-4791-8ee8-d885bfcbf17b">Source: FrenchWeb</a></p>
+<h3>Dutch Court Blocks Meta's Smart Glasses Sales</h3>
+<p>Netherlands' judiciary issued an injunction preventing Meta from selling its connected eyewear, citing privacy and data-handling violations. The ruling sets an EU-wide precedent for hardware-linked consumer surveillance and signals regulatory appetite to constrain tech giants' consumer device expansion in core European markets. <a href="https://www.frenchweb.fr/breaking-news/la-justice-neerlandaise-interdit-a-meta-de-vendre-ses-lunettes-connectees/27ca1cef-bdc2-4826-99f3-157ee010c25d">Source: FrenchWeb</a></p>
+<h3>57 European Unicorns Born in 2026; Structural Deceleration Ahead</h3>
+<p>Europe produced more than one unicorn per week in 2026, sustaining growth momentum despite macro headwinds. However, concurrent reporting shows AI researcher pace-quitting—exodus driven by safety-ethics concerns over development velocity—suggests talent constraints will limit next-stage funding quality and reduce unicorn spawn rate in 2027. <a href="https://techcrunch.com/2026/12/25/meet-the-new-european-unicorns-of-2026/">Source: TechCrunch</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>China Targets Record $300B Tax Revenue via Ultra-High Net-Worth Enforcement</h3>
+<p>Beijing stepped up enforcement against wealthy individuals in 2026 to exceed historical tax collection. The aggressive stance signals state revenue pressure and willingness to constrain capital accumulation, reshaping incentives for entrepreneur wealth retention and offshore diversification strategies. <a href="https://www.ft.com.content/9e6def1b-13f7-42bb-899a-a4dd7c20beda">Source: <em>Financial Times</em></a></p>
+<h3>China Expedites Data-Access Ruleset for AI Model Training</h3>
+<p>State broadcaster CCTV reported Beijing will accelerate regulatory frameworks enabling AI developers to access legally obtained datasets for training and inference. The move de-risks Chinese LLM training operations against prior regulatory ambiguity and signals intent to establish national AI infrastructure competitive with US-based models by 2027. <a href="https://www.bloomberg.com/news/articles/2026-12-26/china-to-speed-up-data-rules-to-back-ai-training-cctv-reports">Source: Bloomberg</a></p>
+<h3>Production Capacity Controls Loom Across Chinese Solar &amp; Battery Sectors</h3>
+<p>China announced plans for 2027 output regulations on lithium-battery and solar capacity to curb "disorderly competition." Industry observers interpret this as state acknowledgment of overcapacity and margin compression, signaling potential consolidation and technology-locked tiers emerging. <a href="https://www.bloomberg.com/news/articles/2026-12-26/china-plans-controls-for-solar-battery-output-capacity-in-2027">Source: Bloomberg</a></p>
+<h3>Qatar Purchases US LNG Despite Vast Domestic Reserves</h3>
+<p>Qatar has begun importing liquefied natural gas from America, a strategic reversal driven by Strait of Hormuz transit risks heightened by Iran conflict. This signals energy supply-chain atomization and willingness by traditional producers to pay arbitrage premia for supply-chain diversification rather than rely on chokepoint logistics. <a href="https://www.nytimes.com/2026/12/25/business/qatar-lng-us-iran-war.html">Source: <em>New York Times</em></a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Thin Niobium Phosphide Wires Demonstrate Performance Gains Over Copper Interconnects</h3>
+<p>Materials science research shows NbP wires outperform copper in advanced semiconductor nodes, addressing thermal and electromigration bottlenecks in next-generation chip design. The finding opens a materials pathway for sub-3nm fab processes and reduces dependency on copper scaling. <a href="https://www.asminternational.org/thin-nbp-wires-outperform-copper-in-computer-chips/">Source: ASM International</a></p>
+<h3>Neural Networks Hardened for Space Radiation Resilience</h3>
+<p>UC Berkeley's BAIR lab published findings on radiation-tolerant AI architectures for orbital systems, addressing a critical gap in autonomous satellite payload robustness. This work directly enables autonomous Earth observation, communications relay, and deep-space missions dependent on on-board inference without ground-station control loops. <a href="https://bair.berkeley.edu/blog/2026/12/22/hardening-intelligence/">Source: Berkeley AI Research</a></p>
+<h3>Freenet Reaches 1.0 Milestone; Decentralized Anonymity Network Matures</h3>
+<p>After 23 years of development, the Freenet project released version 1.0, establishing a production-ready decentralized censorship-resistance platform. The milestone reflects sustained engineer effort in privacy infrastructure but also signals the ecosystem remains niche—lacking mainstream adoption despite geopolitical demand for encryption beyond state oversight. <a href="https://freenet.org/about/news/freenet-1-0/">Source: Freenet Project</a></p>
+<h3>Astronauts Conduct ISS Repair Spacewalk on Christmas Eve</h3>
+<p>Two crew members executed external repairs to the International Space Station during a Christmas Eve EVA, underscoring continuous operations and the ISS's utility for microgravity research and orbital infrastructure validation through 2026-2028. <a href="https://www.washingtonpost.com/world/2026/12/24/astronauts-conduct-christmas-eve-spacewalk-repair-iss/">Source: Washington Post</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Tabac Bar Paradox: Infrastructure Collapse as Political Wedge</strong></p>
+<p>French village bars—colloquially known as tabacs—have disappeared at a rate of ~1,000 per year since 2002, with nearly 20,000 closures between 2002–2022. A western French municipality is now attempting to reverse this trend through targeted reopening initiatives. At face value, this is local nostalgia; structurally, it reveals how market consolidation (supermarket alcohol sales, e-commerce delivery, low margins on traditional café services) systematizes the removal of non-monetizable community infrastructure.</p>
+<p>Bars serve as informal credit networks, dispute-resolution forums, and demographic density anchors for rural retention. Their loss correlates with rural flight and political alienation—a fact not lost on centrist and right-leaning French municipal leaders seeking to reestablish "third place" social cohesion. The reopening attempts signal government recognition that markets alone will not preserve rural social fabric, forcing implicit subsidies or regulatory protection (licensing favoritism, tax relief).</p>
+<p>For an aspiring tech founder in France, this pattern carries a lesson: infrastructure that generates social value but no venture-scale revenue requires either political capture, cooperative models, or regulatory arbitrage to survive. The tabac revival mirrors European interest in hyper-local digital infrastructure (municipal broadband, community energy platforms) where the unit economics demand policy support, not VC capital. If you're building for rural France, your customer is the state, not the consumer.</p>
+<p><a href="https://www.nytimes.com/2026/12/26/world/europe/france-tabac-bar-closures.html">Source: <em>New York Times</em></a></p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li>
+<p><strong>Europe's 2026 Unicorn Cohort: Talent Constraints Ahead</strong> — TechCrunch's year-end analysis flags 57 new unicorns but pairs the number with rising AI researcher pace-quitting, hinting at a 2027 slowdown in deep-tech funding quality. Worth tracking for portfolio concentration risk in European growth-stage VC.</p>
+</li>
+<li>
+<p><strong>China's AI Data Rules &amp; Capacity Caps: Implications for Global Chip Demand</strong> — Bloomberg's coverage of Beijing's regulatory acceleration suggests Chinese LLM development will stabilize around supervised datasets, reducing random trial-and-error compute spend but concentrating investment in state-aligned architecture. Bearish for commodity GPU demand; bullish for specialized inference chips.</p>
+</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h — Saturday, December 26 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
