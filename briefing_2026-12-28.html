@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul><li><strong>Energy sovereignty via sanctions redrawing global supply chains</strong>: The EU's LNG embargo on Russia (effective Jan 1) will force Moscow's gas shipments eastward, reshaping Asian markets and tightening European energy independence. For a SP500/NASDAQ portfolio, this signals sustained geopolitical risk premium on energy and defense sectors while pressuring commodity price stability.</li><li><strong>US strategic ambiguity on tech enclosure is creating bilateral volatility</strong>: Trump's refusal to sign (but allowing passage of) AI chip export controls—and simultaneous saber-rattling over Cuba—reveals domestic political fragmentation on technology nationalism vs. trade retaliation. Market sentiment will remain whipsawed between hawkish tech containment and dovish cross-border commerce through year-end.</li></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>EU bans Russian LNG imports starting January 1, forcing Asian redirection.</li><li>Singapore charges Megaspeed for Nvidia chip smuggling; February court hearing scheduled.</li><li>Trump allows chip export bill to pass without signature, citing China damage.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>EU Imposes Russian LNG Embargo; Energy Redistribution Underway</h3>
+<p>From January 1, the European Union stops all imports of Russian liquefied natural gas. The ban will push Moscow's gas cargoes toward Asia, disrupting an already-volatile market affected by Middle Eastern instability. This marks the EU's sharpest energy decoupling since the 2022 invasion; expect hedging across Asian LNG futures and intensified bidding for non-Russian supplies through Q1 2027. <a href="https://www.lemonde.fr/economie/article/2026/12/28/l-ue-s-apprete-a-bannir-le-gnl-russe-un-embargo-aux-enjeux-consequents-pour-l-europe-et-la-russie_6826031_3234.html">Source: <em>Le Monde</em></a></p>
+<h3>Trump Allows Chip Export Bill to Become Law Without Signature</h3>
+<p>President Trump declared new legislation restricting China's access to advanced semiconductors "bad and dangerous" for US national security and bilateral relations, but signaled he will not veto it. The measure proceeds under pocket-veto rules, underscoring Republican fracture on tech containment policy. Congressional messaging warned the bill could trigger a Chinese attack on Taiwan, amplifying volatility in defense and semiconductor supply-chain positioning. <a href="https://www.bbc.co.uk/news/articles/cr4ggw79p2qvo?at_medium=RSS&amp;at_campaign=rss">Source: <em>BBC</em>, <em>DW</em></a></p>
+<h3>Sheikh Hasina Heads for Bangladesh Border; Political Crisis Deepens</h3>
+<p>Former Prime Minister Sheikh Hasina, fleeing India's West Bengal, approaches the Petrapole-Benapole crossing into Bangladesh after a 2024 student-led revolution forced her into exile. Dhaka has vowed her arrest upon entry; her party claims imminent return as fresh violence erupts near the border. Military deployments in Jashore district signal escalating instability in one of South Asia's most critical democratic inflection points. <a href="https://www.dw.com/en/sheikh-hasina-on-her-way-to-bangladesh-border-reports/a-80302475?maca=en-rss-en-all-1573-rdf">Source: <em>DW</em>, <em>Bloomberg</em></a></p>
+<h3>Serbia's Student Movement Wins Presidency; Moscow Accountability Test Looms</h3>
+<p>Chemistry professor Radomir Saičić, backed by a student-led political movement, secured 84.75% of the presidential vote with only 33% turnout—a mandate mandate for institutional change. Serbia's incoming government now faces immediate pressure to address Russian responsibility in a factory bombing and broader Balkan security realignment. The outcome mirrors 2024 protest dynamics across Central Europe, signaling demographic rejection of geopolitical ambiguity. <a href="https://www.lemonde.fr/international/article/2026/12/27/en-serbie-radomir-saicic-le-candidat-des-etudiants-elu-president-selon-des-resultats-preliminaires_6825908_3210.html">Source: <em>Le Monde</em>, <em>BBC</em></a></p>
+<h3>Israel's Arab Citizens Face Escalating Right-Wing Violence</h3>
+<p>Since the new Israeli government took office (supported by Arab parties), incidents of racially motivated assault have multiplied during far-right demonstrations. Benyamin Netanyahu's political camp is employing tension-escalation tactics, with Arab citizens reporting fear of street violence. This internal fracturing compounds Gadi Eisenkot's two-week-old premiership, creating domestic instability that may constrain Israel's foreign policy maneuver room. <a href="https://www.lemonde.fr/international/article/2026/12/28/en-israel-les-citoyens-arabes-confrontes-a-un-deferlement-de-racisme-nous-nous-attendons-a-voir-des-gens-mourir-dans-les-rues_6826030_3210.html">Source: <em>Le Monde</em></a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>ALAN Secondary Liquidity: €89M in Employee Share Sales</h3>
+<p>At healthtech unicorn ALAN, 395 employees and former staff sold shares worth €89 million in a secondary round. The transaction underscores continued capital efficiency in the European insurtech space and signals founder/investor consensus on firm valuation momentum through 2026. No new external capital was raised; this represents internal wealth distribution and potential optionality for future institutional rounds. <a href="https://frenchweb.fr/breaking-news/chez-alan-395-salaries-et-anciens-salaries-ont-cede-pour-89-millions-d-euros-de-titres/b7dbc0e7-3a19-4484-a253-5f6544d35b26?utm_source=rss&amp;utm_medium=syndication&amp;utm_campaign=flux_general&amp;utm_content=breaking_news">Source: <em>FrenchWeb</em></a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Singapore Charges Megaspeed in Nvidia Chip Smuggling Case</h3>
+<p>Singapore brought the first criminal charges against Megaspeed International for alleged diversion of Nvidia AI chips to China. The firm received an eight-week extension; next hearing is scheduled for February. The prosecution signals coordinated multilateral enforcement against chip-trafficking networks and validates US export-control strategy—despite Trump's rhetorical reservations. <a href="https://www.bloomberg.com/news/articles/2026-12-28/megaspeed-granted-until-february-to-process-criminal-charges">Source: <em>Bloomberg</em>, <em>BBC</em></a></p>
+<h3>Mistral AI Discloses November Cyberattack; French AI Sector Under Siege</h3>
+<p>France's Mistral AI suffered a "security incident" in November affecting some sandboxes. This follows weeks of escalating breaches against Indian banks (Saraswat, Axis), Maybank Singapore, and US university systems. The pattern suggests adversarial focus on AI infrastructure and financial-sector APIs, raising insurance and compliance costs for emerging deeptech ventures. <a href="https://www.bloomberg.com/news/articles/2026-12-27/france-s-mistral-ai-suffered-cyberattack-in-november-afp-says">Source: <em>Bloomberg</em></a></p>
+<h3>China Curbs Infrastructure Spending; Export Dependence Rises</h3>
+<p>China announced a slowdown in public investment, shifting the world's second-largest economy's growth model toward exports. The move pressures global commodity markets and increases Beijing's vulnerability to Western trade restrictions—a factor constraining 2027 margin recovery for multinational cyclicals. For a NASDAQ-tilted portfolio, reduced China stimulus implies sustained tech sector volatility on trade-war assumptions. <a href="https://www.ft.com/content/992fce09-dec7-4c4d-83ca-2202b2c031af">Source: <em>Financial Times</em></a></p>
+<h3>India's Nifty Seeks to Extend 11-Year Winning Streak; Momentum at Risk</h3>
+<p>The Indian equity benchmark shed &gt;3% in December, undoing November gains. A decade-long bullish run faces late-year headwinds as the AI hedge fades. Renewed cybersecurity incidents across Indian banks (Saraswat, Axis) add to sentiment pressure; however, structural growth narratives remain intact for 2027. <a href="https://www.bloomberg.com/news/articles/2026-12-28/india-s-decade-long-stock-winning-run-at-risk-as-ai-hedge-fades">Source: <em>Bloomberg</em></a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Hong Kong IPO Rush: AI Supply-Chain Chips Lead Year-End Listings</h3>
+<p>Chip suppliers Alkaidsemi and XTX Technology are heading a cluster of Hong Kong IPOs in the final trading week, capping a "blowout year" for first-time share sales in the city. The surge reflects investor appetite for semiconductor-infrastructure plays amid intensifying US-China chip rivalry. <a href="https://www.bloomberg.com/news/articles/2026-12-28/ai-supply-chain-firms-crowd-hong-kong-s-year-end-ipo-rush">Source: <em>Bloomberg</em></a></p>
+<h3>Google Adds Guardrails to Prevent Gemini from Weakening Cryptography</h3>
+<p>Google announced new safeguards to prevent its Gemini AI model from providing code or guidance that could compromise encryption systems. This reflects industry-wide tension between capability expansion and security-by-design; similar constraints are under review across Claude (Anthropic) and DeepSeek implementations. The move signals regulatory expectation that frontier labs will embed cryptographic resilience into foundational model training. <a href="https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/">Source: <em>TechCrunch</em></a></p>
+<h3>Anthropic Engineer Discloses Security Incident in Claude Desktop</h3>
+<p>An Anthropic engineer revealed a trojan-like security issue in Claude Desktop for Windows device checks, sparking 600+ Hacker News comments on AI supply-chain trust. The incident underscores vulnerabilities in emerging agent-based tooling and raises questions about sandbox integrity as models gain system-level autonomy. Resolution status remains unclear as of Monday morning. <a href="https://news.ycombinator.com/item?id=51080837">Source: <em>Hacker News</em></a></p>
+<h3>Ansible Galaxy Outage Extends Beyond 24 Hours; No Recovery ETA</h3>
+<p>The Ansible community automation platform remains offline with no estimated time-to-recovery published. Infrastructure-as-code ecosystem fragility during year-end deployment cycles creates cascading risk for DevOps teams managing holiday-period production systems. <a href="https://news.ycombinator.com/item?id=51079983">Source: <em>Hacker News</em></a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Cyber-Insurance Arbitrage: Asia's Banking Sector as a Vulnerability Factory</strong></p>
+<p>Indian banks (Saraswat, Axis), Maybank Singapore, and French deeptech firms are experiencing coordinated or copycat cyberattacks within a 10-day window. These aren't isolated incidents: they reveal a broader pattern of adversarial focus on retail-facing APIs and AI sandbox infrastructure as the path of least resistance into mission-critical systems. Singapore's prosecution of Megaspeed shows state-level enforcement is accelerating, yet preventative investment in banking cyber resilience across Asia remains fragmented.</p>
+<p>For your portfolio—particularly positions in WPEA, BRES, and financial infrastructure plays—this signals a structural opportunity: cyber-insurance and zero-trust authentication vendors operating in APAC markets face rising demand curves as breaches normalize. Regulatory compliance costs will accelerate M&amp;A in this space, and insurance premiums will compress margins for unfortified fintechs. If you're considering venture exposure to Indian or Southeast Asian fintech, operational cyber maturity (SOC2, penetration testing, breach-response playbooks) is now a hard gate for due diligence, not a nice-to-have. The next 18 months will separate defensive winners (those building in-house cybersecurity capability) from vulnerable targets.</p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong>EU Energy Decoupling in Real Time</strong> — <em>Le Monde</em> analysis of LNG market redistribution mechanics and 2027 price-discovery risk. <a href="https://www.lemonde.fr/economie/article/2026/12/28/l-ue-s-apprete-a-bannir-le-gnl-russe-un-embargo-aux-enjeux-consequents-pour-l-europe-et-la-russie_6826031_3234.html">Read</a></li>
+<li><strong>Trump's Chip Policy Contradiction</strong> — <em>Bloomberg</em> explainer on why Trump refuses to sign but allows passage; implications for Taiwan risk pricing. <a href="https://www.bloomberg.com/news/articles/2026-12-28/megaspeed-granted-until-february-to-process-criminal-charges">Read</a></li>
+<li><strong>Central European Political Inflection: Serbia's Student Mandate</strong> — <em>Le Monde</em> longer-form on what 85% youth support means for Balkan realignment. <a href="https://www.lemonde.fr/international/article/2026/12/27/en-serbie-radomir-saicic-le-candidat-des-etudiants-elu-president-selon-des-resultats-preliminaires_6825908_3210.html">Read</a></li>
+</ul>
+<hr />
+<p><em>Sources: Reuters, BBC, Bloomberg, Le Monde, Financial Times, TechCrunch, Hacker News, DW — 24h coverage through Monday, December 28 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
