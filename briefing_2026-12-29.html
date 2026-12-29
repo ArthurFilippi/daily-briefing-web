@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Weaponized unilateralism is replacing rules-based order</strong>. The US strike on Cuba—justified by contested threat claims and executed without congressional approval before Democrats moved to curtail war powers—mirrors a broader fragmentation: Taiwan policy reversals, US-Iran deadlock, Hezbollah exploiting Assad's fall to rebuild. Meanwhile, Europe signals caution rather than solidarity, China/Russia denounce selectively, and protest movements proliferate globally. For NASDAQ/S&amp;P 500 portfolios, geopolitical risk premiums are fragmenting markets: defense/contractors rally, shipping booms (conflict premium), treasuries fall (fiscal concerns), while commodity volatility (aluminum down, gold steady, oil gains on Iran tensions) creates persistent hedging drag.</p>
+</li>
+<li>
+<p><strong>Climate and resource stress is rewriting commercial geography and valuation logic</strong>. The World Weather Attribution network attributes 2026's extreme weather directly to anthropogenic warming, not El Niño. This layered on top of a gold-rush cycle creating "unexpected, deadly consequences" globally, while tanker profits hit records (conflicts + droughts disrupting routes), and Sudan's cross-border refugee crisis threatens regional stability. For growth-tilted portfolios, this tilts capital allocation toward adaptation plays (shipping, energy resilience) over traditional expansion narratives.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- US airstrikes on Cuban naval facility; Trump warns "We're Not Finished."
+- 700 Ukrainian prisoners to be exchanged; second truce amid Russian offensive prep.
+- Hezbollah rebuilt Syrian arsenal stocks after Assad's fall; Iran-backed militia regrouping.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>US Strikes Cuba; Escalation Path Opens</h3>
+<p>Trump's pre-dawn strike on a Havana naval facility, justified as targeting offensive drone and weapons caches, marks the administration's sharpest move yet toward regime change. Experts dispute whether Cuba's aging military poses a credible threat to the US mainland; satellite images show warehouse-type structures. Commercial aircraft were flying near the capital during the strike. Democrats immediately moved to curtail presidential war powers, signaling constitutional collision ahead. Cuba faces asymmetric disadvantage—economically isolated, militarily outgunned, with Russia and China offering only rhetorical support. [Sources: BBC, NYT, FT]</p>
+<h3>Ukraine POW Exchange Scheduled; Russian Offensive Looms</h3>
+<p>Kyiv and Moscow announced a 700-prisoner exchange this week as a "second truce" approaches. Zelensky's Telegram statement warned of imminent large-scale Russian offensive preparations, suggesting any ceasefire is tactical breathing room rather than settlement momentum. [Source: Le Monde]</p>
+<h3>Hezbollah Exploits Assad's Wreckage for Arsenal Restart</h3>
+<p>Following Assad's December 2024 fall, Hezbollah systematized access to Syrian regime arms caches and recruits. NYT investigators spent months documenting clandestine weapons traders and displaced Syrian officers facilitating cash shipments and arms stashes. Iran's proxy is rebuilding operational capacity despite Israel's campaign—a structural shift in Levantine balance. [Source: NYT]</p>
+<h3>Sudan Crisis Spills Cross-Border; Climate Collides with Conflict</h3>
+<p>UN Humanitarian Chief raised alarms over mounting casualties and mass displacement near the Ethiopia border. The crisis compounds resource scarcity (droughts documented in World Weather Attribution's annual report) with armed competition, creating humanitarian bottleneck. [Sources: BBC, Le Monde]</p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Malmö Crowdlending Platform Raises €1.68M for European Expansion</h3>
+<p>Crowdster.eu secured pre-seed funding (SEK 19 million) to scale its real-estate crowdlending model across Europe. Danish entrepreneur Thomas Rolin spent two years closing the round. The capital deployment shows continued appetite for property-linked fintech despite macro uncertainty. [Source: eu-startups]</p>
+<h3>Oslo AI-Producer Platform SomebodyMakeIt Closes €570K Round</h3>
+<p>SomebodyMakeIt, connecting brands with producers and sales partners via AI, raised €570K from Innovation Norway and Nordic investors including Angry Birds founder Peter Vesterbacka. The fintech-adjacent positioning reflects Nordic strength in SME-facing automation. [Source: eu-startups]</p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>European IPOs Defy Global Contraction; 2026 Softness Ahead</h3>
+<p>European equity markets bucked the global downtrend to avoid IPO collapse, though many candidates postponed due to geopolitical volatility and software/defense sector turbulence. This resilience masks sector fragmentation: energy and logistics gained from conflict/drought premiums, tech stumbled. [Source: FT]</p>
+<h3>Tanker Profits Hit Historic Peaks on Conflict &amp; Weather Confluence</h3>
+<p>Shipping industry recorded record freight rates as Middle East attacks on vessels combined with drought-driven route disruptions (Suez congestion, Brazil weather impacts) to create sustained scarcity. Structural margin expansion for asset-heavy shipping operators persists into 2027. [Source: FT]</p>
+<h3>Treasuries Decline as Cuba Strikes Trigger Fiscal-Inflation Anxiety</h3>
+<p>US bond yields rose across the curve following military action, as markets repriced fiscal spillover risk (war spending) and inflation persistence. Dollar weakness accompanied equity futures strength—classic geopolitical risk-off pattern. [Source: Bloomberg]</p>
+<h3>China Property Tax Bill Eclipses Asset Value for Soho Developer</h3>
+<p>Zhang Xin (Soho China co-founder, Manhattan real estate investor) confronts a tax liability exceeding her remaining equity in the Chinese developer, exemplifying Beijing's property sector squeeze and capital outflow friction. [Source: Bloomberg]</p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Tipsy Chat (Chinese AI Companion) Doubles to $1B Valuation</h3>
+<p>The two-year-old AI app, barred from Apple's ecosystem but thriving in domestic monetization, reached $1B+ in a funding round. Reflects pragmatic investor appetite for AI products generating measurable revenue over capability benchmarks. [Source: Bloomberg]</p>
+<h3>Ant's Robbyant Humanoid Unit Raises $898M for Foundation Models</h3>
+<p>Ant Group subsidiary secured approximately 6 billion yuan for humanoid robot expansion and foundation model development. Capital intensity of embodied AI persists despite broader China tech selloff (CSI 300 tracking worst year since pandemic). [Source: Bloomberg]</p>
+<h3>HKMA Lender Outage Triggers Record Overnight Liquidity Facility Usage</h3>
+<p>Hong Kong Monetary Authority deployed record overnight lending after a local lender's payment operation delays disrupted interbank flows. Signals operational fragility in regional fintech infrastructure amid geopolitical uncertainty. [Source: Bloomberg]</p>
+<h3>Singapore Wealth Platform Endowus Suffers Christmas Eve Data Breach</h3>
+<p>Endowus (S$17 billion AUM as of June) disclosed client personal data access on December 24. Incident underscores cyber risk concentration in wealth-tech platforms managing high-net-worth portfolios. [Source: Bloomberg]</p>
+<h3>US Removes Chinese Memory Firm CXMT from Pentagon Blacklist</h3>
+<p>Surprise Pentagon decision to delist CXMT from accused-of-aiding-military companies, contradicting recent AI chip restriction posture toward Beijing. May signal tactical accommodation in US-China tech competition or error correction; timing unclear. [Source: Bloomberg]</p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>Weather Attribution Science Enters Policy &amp; Litigation Realm</strong></p>
+<p>The World Weather Attribution network's annual report directly attributing 2026's extreme weather (heatwaves, floods, droughts, storms) to anthropogenic warming—not cyclical El Niño—marks an inflection point. This scientific output is now being weaponized in litigation: Shell has become the "central character" in climate legal test cases, with courts increasingly prepared to hold emitters liable for predictable harms. The East Coast storm killed multiple people and left 700,000 without power; Bangladesh and Sudan are experiencing regime-destabilizing resource crises tied to climate stress.</p>
+<p>For founders and investors, this trend reveals two vectors: <em>First</em>, regulatory and litigation risk for carbon-intensive sectors (oil, shipping, agriculture) is crystallizing into balance-sheet liability, not abstract future cost. <em>Second</em>, the inverse opportunity lies in adaptation and resilience infrastructure—supply-chain repositioning, water/food security tech, insurance innovation, and cross-border resource arbitrage. Neither venture capital nor public markets have yet priced the full scale of climate liability cascading into commercial sectors, suggesting asymmetric returns for founders solving verifiable supply-chain resilience problems in agriculture, logistics, and industrial heat management.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong>World Weather Attribution Annual Report 2026</strong>: Definitive attribution science now embedded in litigation and policy. Essential for founders in climate-adjacent sectors.</li>
+<li><strong>FT Analysis: "How Trump's Cuba Campaign Unfolded"</strong>: Traces decision architecture behind strikes; contextualizes with Venezuela Maduro capture (January 2026) and broader hemispheric strategy.</li>
+<li><strong>NYT Investigation: "Inside Our Search for Hezbollah's Arms Smugglers"</strong>: Primary-source reporting on post-Assad Syria becoming weapons logistics hub; implications for Middle East stability and Iran's reach.</li>
+</ul>
+<hr />
+<p><em>Sources: Financial Times, BBC, NYT, Bloomberg, Le Monde, Sifted, eu-startups — Tuesday, December 29 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
