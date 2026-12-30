@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Unilateral power projection is eroding institutional constraints.</strong> Trump's strike on Cuba passed through the UN with rhetorical opposition but zero enforcement—a template now visible across geopolitics (Baltic states fear similar logic; North Korea accelerates missiles in response; Latin America's tacit acceptance at the South Florida dinner). This signals weakening multilateral veto power and suggests risk assets tied to rules-based trade (semiconductors, cloud infrastructure, cross-border IP flows) face renewed friction into 2027. Your NASDAQ/SP500 tilt benefits from US dominance but hedges via diversified supply chains become essential.</p>
+</li>
+<li>
+<p><strong>AI capability growth is now explicitly decoupled from deployment confidence.</strong> Google's Gemini code theft, North Korea's $7B crypto theft ring, Meta's AI chief's private dystopian framing, and regulatory scrutiny on model development all converge on a single fact: systems exist ahead of governance. This creates bifurcated markets—infrastructure winners (Nvidia chips via illicit channels; cloud providers selling to regulated buyers) versus application uncertainty. Expect 2027 to be marked by <em>capability ceiling</em> debates, not just growth.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong>
+- US bombed Cuba; UN condemned; Latin American allies attended Trump's loyalty dinner anyway.
+- North Korea stole $7B in crypto in 2026, targeting Web3 personnel via social engineering.
+- Google's Gemini AI code stolen in Christmas breach; no customer data accessed.</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>US Strike on Cuba Divides the World, Unites Latin American Leaders Behind Trump</h3>
+<p>The Trump administration bombed Cuban military installations on December 29, citing offensive weapons buildup. UN Security Council sessions saw China and Russia demand accountability while Washington drew parallels to the 1962 missile crisis—a framing dismissed as historically inaccurate by observers. Cuba claimed it posed no threat. Hours later, Trump hosted Latin American leaders for dinner at Mar-a-Lago; most lavished public praise despite the strike's international condemnation. The move signals Trump's willingness to act unilaterally on regional security while consolidating hemispheric political alignment through social pressure rather than consensus. [Sources: <em>New York Times</em>, <em>BBC</em>, <em>Le Monde</em>]</p>
+<h3>North Korea Steals Record $7 Billion in Crypto; FBI Flags Social Engineering Campaign</h3>
+<p>South Korean authorities accused North Korea of stealing $7 billion in cryptocurrencies in 2026—a record annual haul. Beyond headline breaches (including Binance), the FBI specified that Pyongyang deployed sophisticated social engineering against Web3 and crypto sector personnel, targeting individual vulnerability rather than pure technical exploits. This volume rivals state-level sanctions evasion pipelines and finances Kim Jong-un's nuclear arsenal expansion. The theft underscores how emerging tech sectors remain institutionally fragile against state-sponsored theft. [Source: <em>Le Monde</em>]</p>
+<h3>Russia Targets Baltic States; North Korea Vows Missile Expansion</h3>
+<p>Russian hybrid threats against Latvia, Estonia, and Lithuania intensify as Moscow deploys cyberattacks, disinformation, and military posturing. The Kremlin's historical narrative—"once ours, always ours"—frames Baltic NATO membership as illegitimate. Simultaneously, Kim Jong-un declared North Korea will accelerate long-range missile deployment in response to the US Cuba strikes, citing Washington's "savagery." Both moves reveal how US unilateral action abroad emboldens revisionist powers to accelerate their own coercive posturing. [Sources: <em>Le Monde</em>, <em>New York Times</em>]</p>
+<h3>Ukraine Pauses Combat; Third US-Brokered Ceasefire Enters Force</h3>
+<p>A second 48-hour truce negotiated by the US began December 30, the third such pause over the holiday period. Russia struck Kyiv minutes after midnight (killing one, injuring three in the capital; one more death in Boryspil), testing ceasefire credibility. The brief respite reflects Washington's diplomatic pressure but underscores fragile enforcement—a pattern matching the Cuba precedent of declarative international law met with selective compliance. [Sources: <em>Le Monde</em>, <em>DW</em>]</p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>IndraMind Acquires Graphext's AI Assets; Spanish Tech Consolidation Accelerates</h3>
+<p>Indra Group's sovereign AI subsidiary, IndraMind, agreed to acquire technological assets (not the full entity) from Madrid-based Graphext, a developer of AI-powered data analysis and visualization tools. The deal strengthens Indra's agentic AI capabilities and reflects Spanish tech consolidation around larger defense-linked conglomerates. No financial terms disclosed. This follows a pattern of European defense-tech integration ahead of NATO modernization cycles. [Source: <em>EU-Startups</em>]</p>
+<h3>MotorK Secures €4.625M Capital Raise; EIB Financing Path Clears</h3>
+<p>Milan-based MotorK (AI-enabled dealership management software) completed a €4.625 million reserved share increase, meeting a key condition for securing a €10 million first tranche from the European Investment Bank (EIB). The structured funding reflects EIB's bet on automotive-sector digitization and signals institutional capital's appetite for EU-based B2B SaaS scaling tools beyond pure VC. [Source: <em>EU-Startups</em>]</p>
+<h3>Ray Systems (UK DefenceTech) Raises €299.4K via SAFE Toward €2.4M Target</h3>
+<p>Ray Systems, developing uncrewed underwater vehicles for maritime defense, secured €299.4k from SEED Innovations (AIM-quoted) via a Simple Agreement for Future Equity, targeting €2.4 million total. DefenceTech remains a rare category where EU-US subsea collaboration is encouraged by policy, making underwater autonomous vehicles a structural advantage zone for European founders. [Source: <em>EU-Startups</em>]</p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Aluminum Hits 18-Month Low Amid Supply Glut and AI Demand Doubts</h3>
+<p>Aluminum fell to its lowest level since mid-2025 as supply forecasts improved while renewed skepticism over AI infrastructure buildout (data center capex cycles) dampened industrial metal demand. The move signals weakening conviction in the 2027 AI hardware super-cycle narrative that underpinned 2026 equity enthusiasm. Soft metal weakness typically precedes broader cyclical caution. [Source: <em>Bloomberg</em>]</p>
+<h3>Samsung Electronics Faces Worst Quarter Since 2000; Memory-Chip Margins Under Pressure</h3>
+<p>Samsung shares are tracking their worst quarter in 26 years as deteriorating sentiment on AI clouds the memory-chip profit outlook. The decline reflects oversupply in DRAM/NAND and slower enterprise capex than expected, undercutting the "AI demand is infinite" thesis that dominated early 2026. [Source: <em>Bloomberg</em>]</p>
+<h3>Dollar Posts Best Year Since 2024; Fed Rate Expectations Drive Positioning</h3>
+<p>The dollar capped its strongest year since 2024 on expectations of hawkish Federal Reserve policy and durable US economic growth. Bond yields rose on inflation fears tied to geopolitical risk (Cuba strikes, shipping lane disruption). Your SP500/NASDAQ holdings benefit from dollar strength's export headwind offset by nominal earnings lift. [Source: <em>Bloomberg</em>]</p>
+<h3>Gold Declines; Treasury Yields Rise on Inflation Concerns</h3>
+<p>Gold held losses (tracking toward a fourth consecutive monthly decline) as rising US Treasury yields reflected inflation risk from military escalation. The inverse relationship signals markets pricing durability of sticky price pressures into 2027. [Source: <em>Bloomberg</em>]</p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Google Gemini Code Stolen in Christmas Cloud-Testing Breach</h3>
+<p>Google disclosed a hacker breached its cloud-testing environment and copied code for Gemini 4 Hydrogen and Gemini 4 Carbon models. No customer or training data was accessed. The theft compounds cybersecurity concerns driving the S&amp;P 500's "death cross" technical signal (50-day MA below 200-day MA) on AI sector selloff and raises questions about model IP defensibility at scale. [Sources: <em>BBC</em>, <em>Bloomberg</em>]</p>
+<h3>Meta AI Chief Apologizes After Private Recording Surfaces; Calls Humans "Stupid"</h3>
+<p>Alexandr Wang, Meta's 29-year-old AI chief, apologized for remarks made at a private startup founders' event in which he called human intelligence deficient and predicted an AI-dominated society where humans don't work. A New York Times recording caught the slur. The incident underscores existential tension in AI leadership rhetoric versus public positioning and signals reputational risk for companies selling AI-as-solution narratives. [Sources: <em>TechCrunch</em>, <em>The Verge</em>]</p>
+<h3>Huawei Reports 1 Trillion Yuan ($150 Billion) Sales; Commits to AI Chip Investment</h3>
+<p>Huawei announced record 2026 revenue of 1 trillion yuan and pledged investment to overcome AI chip supply bottlenecks, signaling aggressive domestic alternative-to-Nvidia positioning. The milestone reflects illicit chip smuggling (Nvidia processors flowing through intermediaries like Megaspeed) and domestic innovation acceleration. Huawei's supply-chain autonomy play suggests Chinese bifurcation from US semiconductor ecosystems is structural, not cyclical. [Source: <em>Bloomberg</em>]</p>
+<h3>South Korea Blocks Naver's $10+ Billion Crypto Exchange Takeover</h3>
+<p>South Korean regulators rejected internet conglomerate Naver's acquisition of the country's largest cryptocurrency exchange, derailing a deal valued above $10 billion. The decision reflects regulatory tension over crypto financialization and cross-sector conglomerate consolidation in Seoul. [Source: <em>Bloomberg</em>]</p>
+<h3>XPeng CEO Forecasts Humanoid Robots Outpacing Car Profitability in 3–4 Years</h3>
+<p>XPeng founder He Xiaopeng told TechCrunch the company's humanoid robotics unit could generate more profit than automotive operations within three to four years. The statement mirrors Tesla's historical robotics promises but signals Chinese EV makers now view humanoid systems as the structural margin driver post-vehicle commoditization. [Source: <em>TechCrunch</em>]</p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Illicit Chip Pipeline Is Becoming Legitimate Tech Infrastructure</strong></p>
+<p>The convergence of three facts clarifies 2027's semiconductor reality: (1) North Korea stole $7B in crypto via social engineering; (2) Huawei reached $150B in sales while pledging AI chip autonomy; (3) Nvidia's smuggling through intermediaries like Megaspeed transformed from curiosity into structural supply pattern. What emerges is not a temporary sanctions-evasion workaround but an alternative architecture.</p>
+<p>Historically, US dominance in AI chips (Nvidia's H100/H200 lead) forced non-aligned states and Chinese enterprises into grey-market procurement. The <em>cost</em> of that evasion was high: legal exposure, premium pricing, supply unreliability. Now that cost is normalizing. Huawei's public $150B revenue target signals confidence in achieving functional AI-chip parity; North Korea's $7B annual crypto theft ring demonstrates willingness to fund tech-sector development via institutional cyber theft; smuggling networks (Megaspeed, others) have evolved from ad-hoc to operationalized.</p>
+<p>For you as a deeptech founder: this means the 2027 AI race no longer pivots on a single chokepoint (US chip export control). Instead, expect a <strong>dual-stack world</strong>—Nvidia-led for US/allied commercial deployments; Chinese/Russian/Korean alternatives for excluded jurisdictions. This bifurcation reduces the premium on semiconductor location arbitrage but <em>increases</em> the edge for founders building AI applications that work across hardware stacks, encryption-first security, and supply-chain agnostic architectures. The billion-dollar plays go to those solving <em>software-defined resilience</em>, not hardware monopoly.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong>"How Megaspeed Became a Conduit for Nvidia Chips to China"</strong> (<em>New York Times</em>, Dec 29) — Internal documents trace the mechanics of illicit Nvidia distribution; essential for understanding geopolitical tech fragmentation.</li>
+<li><strong>"From Firmus Debacle to CXMT Blockbuster: Asia's IPOs of 2026"</strong> (<em>Bloomberg</em>, Dec 29) — Asian semiconductor supply-chain IPOs dominated 2026 capital flows before AI momentum collapsed; maps the institutional bet structure now unwinding.</li>
+</ul>
+<hr />
+<p><em>Sources: RSS 24h feed — Wednesday, December 30 2026</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
