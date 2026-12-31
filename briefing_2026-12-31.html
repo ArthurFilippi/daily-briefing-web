@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">📄 TL;DR</div>
+  <p><strong>Macro trends:</strong></p>
+<ol>
+<li>
+<p><strong>Geopolitical fragmentation is triggering commodity and energy market volatility while accelerating deglobalization in trade and manufacturing.</strong> The US-Iran conflict, Cuban regime confrontation, and successive tariff impositions (15% on refined copper, bans on Chinese automotive imports) are fragmenting supply chains across metals, grains, and energy. For a NASDAQ/S&amp;P 500 tilted portfolio, this implies sustained elevated Treasury yields (now at 25-year highs above 5%) and compression of tech multiples tied to global margins—while commodity and defense exposure faces continued whipsaw.</p>
+</li>
+<li>
+<p><strong>AI-driven cyberattacks and supply-chain sabotage are creating systemic vulnerability across critical infrastructure and enterprise systems, outpacing defensive capability.</strong> France reports "unprecedented" AI-powered cyber operations on parliament; Woolworths suffered A$647m in breach costs; Maybank and Gemini model code compromised. This signals a structural shift where attack surface expands faster than remediation—creating recurring cost drag on enterprise IT budgets and regulatory liability for 2027.</p>
+</li>
+</ol>
+<p><strong>Top stories:</strong></p>
+<ul>
+<li>Trump bans Chinese cars from US market; China extends tariff relief on Canada agricultural goods.</li>
+<li>US-Iran conflict kills Khamenei, Ayatollah regime activates contingency; Cuba digs in for military fight.</li>
+<li>France hit by industrial-scale AI-powered cyberattacks; Woolworths: $647m breach cost; Gemini code stolen.</li>
+</ul>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Iran War Escalation: Khamenei Killed, Regime Activates Plan 110</h3>
+<p>Israeli-American initial strikes killed Ayatollah Ali Khamenei and senior military officials. Tehran has shifted to contingency protocol ("Plan 110"), signaling deep institutional disruption. This eliminates the symbolic authority anchor and forces the regime into decentralized command structures—raising risk of unpredictable escalation or proxy actions. Oil spiked on reports Trump may authorize fresh strikes; crude remains elevated into 2027.
+<em>Source: <a href="https://www.nytimes.com/2026/12/31/world/middleeast/how-tehrans-secret-plans-and-a-critical-mistake-reshaped-the-iran-war.html">New York Times</a></em></p>
+<h3>US Pressures Cuban Regime; Allies Refuse Mediation</h3>
+<p>Trump administration demands regime surrender. Cuban officials flatly refuse, signaling intent to fight rather than negotiate. Latin American allies offer only rhetorical support, leaving Havana diplomatically isolated. At the UN, Russia and China deployed "duplicity" (per Le Monde) while US force prevailed—crystallizing the collapse of post-Cold War international law norms. No timeline for military follow-up has been announced.
+<em>Source: <a href="https://www.nytimes.com/2026/12/31/world/americas/cuban-officials-say-they-are-digging-in-for-a-fight.html">New York Times</a>, <a href="https://lemonde.fr/idees/article/2026/12/31/">Le Monde</a></em></p>
+<h3>China Tariff Accord Extended; Trump Imposes Copper Duties</h3>
+<p>China extended tariff relief on Canadian agricultural imports through 2028 under a November Carney agreement. Simultaneously, Trump announced 15% import tariff on refined copper effective January 1—sending refined copper surging. This dual move signals Trump's willingness to weaponize commodity markets while maintaining bilateral deal optionality with Beijing. Wheat prices are set for first annual gain since 2022 on war supply disruptions.
+<em>Source: <a href="https://www.bloomberg.com/news/articles/2026-12-31/china-extends-tariff-relief-on-canada-under-deal-with-carney">Bloomberg</a>, <a href="https://www.ft.com/content/3550cf7d-9542-4ab7-ad07-83766778366b">Financial Times</a></em></p>
+<h3>Trump Bans Chinese Vehicles; Largest Auto Industry Tariff in Decades</h3>
+<p>Legislation signed targeting Chinese automakers on national security and job grounds. This is among the biggest motor-sector interventions by Washington in decades, following concerns over supply-chain espionage and EV battery dependency. No retroactive application timeline specified, but signals sustained focus on reshoring auto manufacturing and battery capacity.
+<em>Source: <a href="https://www.bbc.co.uk/news/articles/cr622xg3x9z9o">BBC</a></em></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Rerun (Stockholm): €33M Series Round at €151M Valuation</h3>
+<p>Physical AI robotics data infrastructure startup Rerun raised €33 million (SEK 380 million), valuation up 180%+ to €151 million. Demonstrates sustained deep-tech investor appetite for hardware-AI bridges despite broader VC slowdown. Company specializes in data annotation and infrastructure for robotic learning—a bottleneck limiting physical AI deployment.
+<em>Source: <a href="https://www.eu-startups.com/2026/12/physical-ai-startup-rerun-reportedly-raises-e33-million-as-valuation-nearly-triples/">eu-startups.com</a></em></p>
+<h3>HYTING (Germany): €1.14M EU Grant for Flameless Hydrogen Heating</h3>
+<p>Wiesbaden hydrogen heating startup secured €1.14 million ERDF grant as part of €2.93 million program. Targets industrial decarbonization via catalytic heat generation—critical for EU energy transition and emissions cuts in heavy manufacturing. Demonstrates EU structural fund deployment toward climate tech infrastructure.
+<em>Source: <a href="https://www.eu-startups.com/2026/12/germanys-hyting-secures-e1-14-million-eu-grant-to-bring-flameless-hydrogen-heating-to-factories/">eu-startups.com</a></em></p>
+<h3>Space Factory (Italy): €2.4M for Atmospheric Reentry &amp; Microgravity Research</h3>
+<p>Naples SpaceTech firm raised €2.4 million first close to fund orbital missions and industrial expansion. Focuses on reentry technologies and preclinical experimentation in microgravity—niche adjacent to growing EU space autonomy agenda. Signals EU appetite for sovereign space-segment capability outside traditional ESA channels.
+<em>Source: <a href="https://www.eu-startups.com/2026/12/italys-space-factory-raises-e2-4-million-to-develop-its-satellite-programme/">eu-startups.com</a></em></p>
+<h3>Orbit Capital (Prague): Growth Debt Fund II Closes at €120M Hard Cap</h3>
+<p>Czech venture debt specialist reached final close at €120 million (€20M above target). Third-party growth equity entering scaling rounds reflects maturing EU mid-market venture ecosystem. Fund will deploy into Series B/C companies—typical ticket €3–8M—supporting gap between seed and larger institutional capital.
+<em>Source: <a href="https://www.eu-startups.com/2026/12/prague-based-orbit-capital-reaches-final-close-for-growth-debt-fund-ii-at-its-hard-cap-of-e120-million/">eu-startups.com</a></em></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Fed Signals Inflation Stall; December Minutes Show Rate Hike Consideration</h3>
+<p>December Federal Reserve meeting minutes revealed inflation progress has "stalled." Some policymakers backed 50 basis point increase to push toward 2% target. US Treasury benchmark yield set to end year above 5% for first time since 2001—highest in 25 years. This keeps refinancing costs elevated into 2027 and restricts growth-company equity valuations.
+<em>Source: <a href="https://www.nytimes.com/2026/12/30/business/economy/inflation-fed-rates.html">New York Times</a>, <a href="https://www.bloomberg.com/news/articles/2026-12-31/the-us-benchmark-yield-is-set-to-end-the-year-at-25-year-peak">Bloomberg</a></em></p>
+<h3>SMFG Acquires Controlling Stake in Yes Bank India for $5.7B</h3>
+<p>Sumitomo Mitsui Financial Group (Japan) agreed to take control of Yes Bank Ltd. in $5.7 billion deal—largest foreign investment in India's financial sector. Marks Japanese bank's major pivot into India retail and commercial lending. Reflects Asia's geographic capital reallocation away from China amid geopolitical uncertainty.
+<em>Source: <a href="https://www.bloomberg.com/news/articles/2026-12-31/japan-s-smfg-to-get-control-of-yes-bank-in-5-7-billion-deal">Bloomberg</a></em></p>
+<h3>Gold Worst Year Since 2013; Copper Down Since 2022</h3>
+<p>Gold headed for biggest annual loss since 2013 as US-Iran war, unraveled AI bets, and tight monetary policy crushed precious-metals demand. Copper falling for first time since 2022 despite supply scrambles—reversing 2024–2025 mega-cycle. Signals broad commodities deflation risk if geopolitical premium fades and growth slows.
+<em>Source: <a href="https://www.bloomberg.com/news/articles/2026-12-31/gold-set-for-worst-year-since-2013-as-war-and-rate-hikes-bite">Bloomberg</a>, <a href="https://www.bloomberg.com/news/articles/2026-12-31/copper-to-cap-turbulent-year-with-first-annual-drop-since-2022">Bloomberg</a></em></p>
+<h3>China LNG Imports at 8-Year Low; War and Prices Crush Demand</h3>
+<p>Chinese liquefied natural gas imports falling to lowest in eight years. Elevated prices triggered by US-Iran conflict crimped demand from world's biggest LNG buyer. Signals energy demand destruction in China from both geopolitical premium and sluggish domestic growth. Oil bracing for 2027 supply surplus despite near-term Iran escalation jitters.
+<em>Source: <a href="https://www.bloomberg.com/news/articles/2026-12-31/china-s-lng-imports-set-for-eight-year-low-as-war-curbs-demand">Bloomberg</a></em></p>
+<h3>Offshore Wind: BP, TotalEnergies Delay/Cancel European Projects</h3>
+<p>Major oil majors reviewing European offshore wind licenses after surging costs. BP, TotalEnergies among operators reconsidering projects. Rising capex, permitting delays, and grid interconnection bottlenecks forcing developers to reprioritize. Signals 2027 risk to EU climate targets if energy transition capex discipline erodes under cost pressure.
+<em>Source: <a href="https://www.ft.com/content/59741e49-37ce-4e22-8287-28c6b276aa04">Financial Times</a></em></p>
+<h3>Hyundai-Kia $80M Settlement Over Fire-Prone Engines</h3>
+<p>50-state investigation found companies knew of defects but delayed recalls on 2.5 million vehicles for years. Payout reflects regulatory escalation on supply-chain quality and corporate accountability. No criminal charges announced but signals enforcement appetite under new administrations.
+<em>Source: <a href="https://www.nytimes.com/2026/12/30/automobiles/kia-hyundai-settlement-engine-fire-risk.html">New York Times</a></em></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Anthropic Removes Hidden Tracking Code After Backlash</h3>
+<p>Anthropic disabled undisclosed tool in Claude desktop app that collected user computer data. Tool designated "Umber Finch" then replaced with "Glistening Summit"—spawning spyware accusations and Reddit backlash. Company cited security research partnership but faced user trust hit. Signals emerging governance friction in AI labs over telemetry practices and consent transparency.
+<em>Source: <a href="https://www.bloomberg.com/news/articles/2026-12-30/anthropic-pulls-hidden-tracking-code-after-user-backlash">Bloomberg</a>, <a href="https://www.reddit.com/r/Anthropic/comments/1yxbzbi/">Reddit</a></em></p>
+<h3>Hacker Steals Gemini 4 Code; Google Security Breach</h3>
+<p>Attacker breached cloud-testing environment and stole copies of Google Gemini 4 Hydrogen and Gemini 4 Carbon model code. Alarms security experts on frontier model IP leakage. No evidence code reached adversarial state actors but demonstrates high-value attack surface targeting AI infrastructure. Compounds enterprise CTO anxiety on AI supply-chain risk.
+<em>Source: <a href="https://www.bloomberg.com/news/videos/2026-12-30/hacker-steals-gemini-ai-code-alarming-security-experts-video">Bloomberg</a></em></p>
+<h3>France Reports "Unprecedented" AI-Powered Cyberattacks on Parliament</h3>
+<p>French Prime Minister Sébastien Lecornu disclosed industrial-scale AI-driven cyber operations targeting National Assembly and parliamentary election website. Attack vectored on legislative infrastructure during sensitive governance window. Reflects emerging weaponization of generative AI for state-level operations targeting information systems. No attribution confirmed but timing suggests geopolitical origin.
+<em>Source: <a href="https://www.rss.dw.com/en/france-under-unprecedented-wave-of-ai-powered-cyberattacks-pm/">DW</a></em></p>
+<h3>Woolworths Reports A$647M Breach Cost</h3>
+<p>Australian supermarket giant Woolworths disclosed cyberattack cost and website shutdown earlier in December. Among largest single breach-remediation expenses reported globally. Signals sustained targeting of retail logistics and supply-chain systems for data exfiltration and operational disruption. No ransom paid status disclosed.
+<em>Source: <a href="https://www.bbc.co.uk/news/articles/cm933gg8dwl2o">BBC</a></em></p>
+<h3>Domyn (Italy) Makes Last-Minute EU AI Gigafactory Bid</h3>
+<p>Italian AI startup Domyn submitted late bid to build EU-planned AI data center in Italy. Signals emerging private-sector competition for state-backed compute infrastructure allocation. No decision timeline announced; reflects broader EU strategy to distribute AI capacity across member states and reduce single-country dependency.
+<em>Source: <a href="https://www.bloomberg.com/news/articles/2026-12-30/italy-startup-domyn-said-to-make-last-minute-ai-gigafactory-bid">Bloomberg</a></em></p>
+<h3>IBM Ends US Visa Sponsorship in Consulting Division</h3>
+<p>IBM halted visa sponsorship for most consulting roles effective December 31 deadline. Reflects broader tech-sector immigration policy tightening under Trump administration. Forces consulting talent pool consolidation toward US citizen labor and raises nearshoring/offshoring dependency on visa-exempt jurisdictions. Affects recruitment velocity for mid-market consulting.
+<em>Source: <a href="https://www.lawcommentary.com/articles/ibm-visa-green-card-sponsorship-december-31-deadline">Law Commentary</a></em></p>
+<h3>Trump Signs Prediction Market Betting Ban on War &amp; Death</h3>
+<p>White House signed legislation widening CFTC prohibitions on prediction market wagers involving war casualties and geopolitical death events. Targets Kalshi, Polymarket. Signals regulatory intent to constrain "morbid" betting infrastructure despite prediction market arguments around price discovery efficiency. Market operators now face compliance overhaul heading into 2027.
+<em>Source: <a href="https://www.theverge.com/news/1063637/death-bets-prediction-market-law">The Verge</a></em></p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>The Cyber-Physical Reckoning: Why 2026 Marked the Year Defenses Failed</strong></p>
+<p>The cascade of breaches today—Woolworths (A$647m), Maybank (authentication flaw), Gemini model code theft, France parliamentary targeting, Anthropic telemetry discovery—reveals a deeper structural inversion: attackers have achieved asymmetric advantage. AI-driven reconnaissance and exploitation now outpace human-led defense at scale. No single headline is novel; the pattern is.</p>
+<p>Historically, breach costs were viewed as amortizable risk: pay the fine, patch the vector, move forward. 2026 inverted this calculus. First, the <em>speed of AI-augmented attacks</em> (France's industrial-scale campaign, Maybank's real-time account drains) means detection windows compressed from weeks to hours. Second, <em>target value shifted upstream</em>: Gemini code theft matters more than customer data extraction because it front-runs competitive advantage and informs adversarial model training. Third, <em>compliance asymmetry deepened</em>: regulatory fines (CIMB: $1.7m) remain orders of magnitude below breach remediation costs (Woolworths: $647m), creating perverse incentive to accept residual breach probability.</p>
+<p>For founders: this is your 2027 inflection. Enterprise buyers will structurally demand either (a) <strong>hardened authentication primitives</strong> immune to AI social-engineering (biometric, geographic, behavioral confirmation), or (b) <strong>breach-agnostic architectures</strong> where data compartmentalization ensures single-vector compromise doesn't cascade. Cyber insurance will become a critical procurement lever—and pricing will reflect the new attack reality. Pure-play defensive tools (EDR, SIEM) face commoditization; <em>behavioral trust systems</em> and <em>cryptographic isolation frameworks</em> will command premium multiples as buyers pay for asymmetry reversal.</p>
+<hr />
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li><strong>"AI: The Predictions Missed in 2026"</strong> — <em>Le Grand Continent</em> year-end analysis of superintelligence forecasts that failed to materialize and what to expect</li>
+</ul>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "📄 TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
