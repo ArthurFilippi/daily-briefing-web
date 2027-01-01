@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>Kashmir avalanche kills 60+; rescue hampered by extreme weather conditions.</li><li>Trump weighs fresh Iran strikes; oil prices surge mid-year-end session.</li><li>Canada auto tariffs at 35%; US subsidizes domestic production until Dec 2027.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>Kashmir Avalanche: At Least 60 Dead, 34 Initially Missing</h3>
+<p>An avalanche struck Gund Gul Sheikh village in Kashmir's Gurez valley, with recovery efforts severely hampered by heavy snowfall and poor visibility. Indian rescue teams face ongoing operational constraints from extreme weather. The death toll marks one of the region's deadliest natural disasters in recent years. <a href="https://www.bbc.co.uk/news/articles/cw0778394981o">Source: BBC, DW, NYT</a></p>
+<h3>Trump Raises Canadian Auto Tariff to 35%; Domestic Capacity Incentive at 10%</h3>
+<p>President Trump announced a 35% tariff on Canadian vehicles, with a reduced 10% rate for manufacturers investing in US production by end-2027. Canada's government called the measure "unjustified"; analysts warn the North American auto sector—the world's second-largest—faces structural disruption. The tariff aims to force capacity relocations but risks supply-chain fragmentation across the integration-dependent sector. <a href="https://www.bbc.co.uk/news/articles/cxr556j571y1o">Source: BBC, FT, Le Monde</a></p>
+<h3>France Convenes Crisis Meeting on Coordinated Public-Sector Cyberattacks</h3>
+<p>French government announced Monday crisis talks following repeated intrusions targeting public services, with authorities temporarily shutting down affected digital systems to prevent data theft and malware propagation. The coordinated nature suggests state-level or organized criminal intent. France joins Virginia, four other US states in declaring cyber emergencies. <a href="https://www.lemonde.fr/pixels/article/2027/01/01/cyberattaques-en-serie-contre-les-services-publics-le-gouvernement-annonce-une-reunion-de-crise-lundi_6827110_4408996.html">Source: Le Monde</a></p>
+<h3>Iran War Echoes: Trump Weighs Fresh Strikes; Oil Climbs on Uncertainty</h3>
+<p>Trump indicated additional military action against Iran remains under consideration, with crude oil rising sharply on new war speculation. The move suggests continued brinkmanship over Iranian nuclear facilities and regional destabilization. Oil volatility signals sustained geopolitical risk premium through Q1 2027. <a href="https://www.ft.com/content/5f3fc329-58a8-4fd6-bba2-ca1a603dd800">Source: FT, Bloomberg, NYT</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">🇫🇷 🇷 French/European Entrepreneurship</div>
+  <h3>Arenko (UK CleanTech): €3.8M Raise; Valuation Approaches €82M</h3>
+<p>London-based Arenko, which optimizes battery energy storage and renewable assets via software, raised approximately €3.8 million (£3.24M) through share issuance per Companies House filings. The battery intelligence sector benefits from grid decarbonization mandates across Europe. <a href="https://eu-startups.com/2026/12/british-cleantech-scaleup-arenko-raises-e3-8-million-as-valuation-approaches-e82-million-filings-reveal/">Source: EU-Startups</a></p>
+<h3>IMPLANET (France MedTech): €4.1M Secured for Expansion &amp; Working Capital</h3>
+<p>French orthopaedic implant manufacturer IMPLANET raised ~€4.1M through dual financing: €2.7M loan from China Merchants Bank and ~€1.4M advance. Capital addresses working capital and international distribution scaling. <a href="https://eu-startups.com/2026/12/french-medtech-implanet-secures-about-e4-1-million-for-working-capital-and-international-expansion/">Source: EU-Startups</a></p>
+<h3>Vocals (Barcelona Voice AI): €1.3M Pre-Seed for Maintenance Tech Deployment</h3>
+<p>Barcelona-based Vocals, which provides voice AI copilot for maintenance technicians to diagnose and record faults via phone, closed €1.3M pre-seed led by Abac Nest Ventures with 4Founders Capital and Athena participation. Targets field service labor productivity. <a href="https://eu-startups.com/2026/12/barcelona-based-vocals-raises-e1-3-million-to-bring-its-voice-ai-copilot-to-more-maintenance-technicians/">Source: EU-Startups</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>China Evergrande Main Unit Declared Bankrupt by Chinese Court</h3>
+<p>A Chinese court formalized bankruptcy of China Evergrande's principal onshore property entity, completing another phase of dismantling what was once China's largest real estate developer. The ruling reflects broader systemic stress in China's property sector and debt restructuring timelines. <a href="https://www.bloomberg.com/news/articles/2027-01-01/chinese-court-declares-evergrande-s-main-onshore-unit-bankrupt">Source: Bloomberg</a></p>
+<h3>Australia Economy Faltering: Recession Fears Grow Amid Inflation, High Rates, Property Decline</h3>
+<p>Persistent inflation, elevated interest rates, and declining property values are straining Australian households and businesses; further contraction is forecast. The weakness signals broader emerging-market sensitivity to Fed policy normalization and commodity price volatility. <a href="https://www.nytimes.com/2027/01/01/business/australia-economy-recession-real-estate.html">Source: NYT</a></p>
+<h3>S&amp;P 500 Closes 2026 Up 6.1%; December Weakness Ends Four-Month Losing Streak</h3>
+<p>The benchmark index finished the year with modest gains after near-red close two weeks prior as AI-sector doubts intensified. Oil volatility and Middle East war risk dragged year-end session lower. <a href="https://www.nytimes.com/2026/12/31/business/stock-market-survival-2026-ai.html">Source: NYT</a></p>
+<h3>RBI Chief: India's Growth Resilient to December Rate Hike</h3>
+<p>Reserve Bank of India Governor Sanjay Malhotra said the economy has sufficient strength to absorb December's jumbo rate increase, downplaying slowdown concerns. India's growth trajectory remains intact despite monetary tightening. <a href="https://www.bloomberg.com/news/articles/2027-01-01/rbi-chief-sees-limited-hit-to-india-s-growth-from-rate-hike">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>US Cyberattacks Escalate: Virginia Fifth State to Declare Emergency</h3>
+<p>Virginia Governor Abigail Spanberger declared emergency after attacks on state social services and wildlife agencies, joining four other states in formal cyber-emergency declarations this month. The coordinated breach pattern suggests either state-sponsored reconnaissance or commodity malware proliferation targeting critical infrastructure. <a href="https://www.bloomberg.com/news/articles/2026-12-31/virginia-is-fifth-state-to-declare-emergency-after-cyberattacks">Source: Bloomberg</a></p>
+<h3>AI Chip Supply Constraints Expected to Persist Through 2027</h3>
+<p>Sandra Rivera (Equinix board, ex-Intel data-center executive) warns semiconductor demand will continue outpacing supply in 2027 as AI acceleration continues. Capital expenditure on chip fabrication and packaging remains insufficient to close the gap. <a href="https://www.bloomberg.com/news/videos/2026-12-31/why-ai-chip-supply-constraints-may-persist-through-2027-video">Source: Bloomberg</a></p>
+<h3>FAA Stakes Ownership in AI Air Traffic Startup</h3>
+<p>The Federal Aviation Administration is negotiating an equity stake (up to 10%) in an AI startup already contracted to help untangle air traffic congestion. The move blurs public procurement and venture-backed innovation boundaries, setting precedent for infrastructure-critical AI equity participation. <a href="https://techcrunch.com/2026/12/31/the-government-squeezes-in-one-more-startup-stake-before-2027/">Source: TechCrunch</a></p>
+<h3>Australian Retail Targeted: Smiggle, Chemist Warehouse Hacked</h3>
+<p>High-profile retail brands including Smiggle and Chemist Warehouse (owned by billionaire Solomon Lew's Premier Investments and Sigma Healthcare respectively) reported cyberattacks. Exposes Australian consumer retail and healthcare supply chains to credential and personal data exfiltration. <a href="https://www.bloomberg.com/news/articles/2027-01-01/smiggle-chemist-warehouse-are-latest-australian-hacking-targets">Source: Bloomberg</a></p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <h3><strong>Cybersecurity Moves from Reactive IT to Executive-Level Policy Instrument</strong></h3>
+<p><strong>The fact:</strong><br />
+France, US (five states), and Australia have all escalated cyberattack responses from post-breach forensics to <em>pre-attack emergency declarations</em> within 72 hours of New Year. France's government is convening crisis cabinet; Virginia's governor invoked formal emergency powers. This is the first time cyber incidents have triggered executive-level policy levers normally reserved for kinetic threats, natural disasters, or financial crises.</p>
+<p><strong>Broader pattern:</strong><br />
+Coordinated, cross-sector breaches targeting public infrastructure (health, transport, social services) are no longer viewed as localized IT incidents but as critical national-security events with cascading risk. The speed of government response escalation suggests: (1) breach sophistication has crossed thresholds where IT teams cannot contain impact alone; (2) data exfiltration scope (personal records, operational intelligence) creates political liability for elected officials; (3) breach timing (New Year, when skeleton crews staff systems) indicates adversary sophistication or inside knowledge.</p>
+<p><strong>Implication for entrepreneurs:</strong><br />
+Cybersecurity founders focused on <em>post-breach forensics</em> or <em>user-awareness training</em> are now competing in a market where governments will mandate <em>continuous zero-trust verification</em>, <em>immutable audit logs</em>, and <em>resilience-by-design</em> across supply chains. Regulatory moats are hardening fast. Early-stage deeptech plays in anomaly detection, identity hardening, and supply-chain transparency will compress margins as incumbent enterprise security vendors absorb government procurement directives. However, founders solving the <em>integrability</em> problem—how to bolt zero-trust onto legacy critical infrastructure without operational downtime—will own the next 18 months of deal flow.</p>
+<hr />
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li>
+<p><strong>[FT] "The world in business for 2027"</strong> — Sector-by-sector outlook on power, profit, and pressure points entering a year defined by tariff unpredictability, AI labor displacement, and geopolitical fragmentation. <a href="https://www.ft.com/content/7d0859f6-6813-4a54-964d-371945b87c80">ft.com</a></p>
+</li>
+<li>
+<p><strong>[Bloomberg] "The Year Ahead in AI: More Agents, IPOs and Wake-Up Calls"</strong> — Five predictions on AI deployment, IPO concentration (SpaceX, Anthropic, SK Hynix dominated 80% of 2026 dollar volume), and regulatory friction. <a href="https://www.bloomberg.com/news/newsletters/2026-12-31/the-year-ahead-in-ai-more-agents-ipos-and-wake-up-calls">bloomberg.com</a></p>
+</li>
+</ul>
+<hr />
+<p><em>Sources: RSS feeds + direct sources — Friday, January 01 2027</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "🇫🇷 🇷 French/European Entrepreneurship", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
