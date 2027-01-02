@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Briefing</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1a1a1a;--muted:#666;--accent:#1a4f8f;--sec:#f0efe9;--border:#e0ddd2;--slide-w:100vw}
+[data-theme=dark]{--bg:#16161a;--fg:#e8e8e3;--muted:#999;--accent:#6ea8ff;--sec:#222226;--border:#2e2e34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+
+/* Toolbar */
+.bar{position:fixed;top:0;left:0;right:0;height:44px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100}
+.bar-left{display:flex;align-items:center;gap:10px}
+.bar-title{font-size:13px;font-weight:600;opacity:.7}
+.bar button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:44px;left:0;height:2px;background:var(--accent);transition:width .3s;z-index:100}
+
+/* Slider */
+.slider-wrap{position:fixed;top:44px;left:0;right:0;bottom:56px;overflow:hidden}
+.slider{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.slide{min-width:100vw;height:100%;overflow-y:auto;padding:28px 32px 20px;scroll-behavior:smooth}
+
+/* Slide header */
+.slide-header{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Content */
+.slide h2{font-size:17px;padding:7px 12px;background:var(--sec);border-left:3px solid var(--fg);margin-bottom:14px;display:none}
+.slide h3{font-size:14px;font-weight:700;margin:18px 0 4px}
+.slide h3:first-of-type{margin-top:0}
+.slide p{font-size:14px;line-height:1.6;margin-bottom:10px;color:var(--fg)}
+.slide ul{padding-left:16px;margin-bottom:10px}
+.slide li{font-size:14px;line-height:1.65;margin-bottom:6px}
+.slide a{color:var(--accent);text-decoration:none}
+.slide strong{font-weight:700}
+.slide em{color:var(--muted)}
+.slide hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* Cover slide (TL;DR) */
+.slide.cover{display:flex;flex-direction:column;justify-content:center;padding:40px 48px}
+.cover .date{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.cover h1{font-size:26px;font-weight:700;border-bottom:2px solid var(--fg);padding-bottom:10px;margin-bottom:20px}
+.cover .trends-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.cover ul{list-style:none;padding:0;margin-bottom:18px}
+.cover ul li{font-size:14px;line-height:1.65;margin-bottom:8px;padding-left:14px;position:relative}
+.cover ul li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.cover .stories-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+
+/* Navigation */
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.nav-center{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:var(--accent);transform:scale(1.3)}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--sec)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-left">
+    <span class="bar-title" id="bar-title">Daily Briefing</span>
+  </div>
+  <div>
+    <button id="theme">🌓</button>
+    <button onclick="window.print()">🖨️</button>
+  </div>
+</div>
+
+<div class="progress-bar" id="prog"></div>
+
+<div class="slider-wrap">
+  <div class="slider" id="slider">
+    <div class="slide cover" id="slide-0">
+  <div class="date" id="briefing-date"></div>
+  <h1>Daily Briefing</h1>
+  <div class="trends-label">📊 Macro trends</div>
+  <ul><li><strong>Kinetic escalation replacing diplomacy as default statecraft.</strong> Trump explicitly rejected sanctions timelines in favor of "kinetic" action; simultaneous targeting of Iran's Supreme Leader, nuclear capacity, and regional proxies signals a shift toward decisive military intensity over negotiated settlement. Equities priced in volatility containment; renewed Middle East kinetics will pressure energy futures and Asia-Pacific equities Monday, likely strengthening USD as safe-haven flows resume—headwinds for NASDAQ's EM-exposed holdings (ESE, AWAT).</li><li><strong>Data-sharing governance failures accelerating regulatory tightening on AI vendors.</strong> Anthropic's unintended forwarding of Claude chat and location data to Sift over two years, coupled with Plaud's breach affecting encrypted voice recordings, expose how AI firms' operational maturity lags velocity of deployment. Incoming Speaker Jeffries's explicit call for advanced AI model pause signals Congress will weaponize these lapses; expect compliance friction for high-velocity training pipelines throughout 2027.</li></ul>
+  <div class="stories-label">🗞 Top stories</div>
+  <ul><li>US, Israel strike Iran; Supreme Leader targeting remains unclear.</li><li>Asian equities face selloff Monday; dollar strengthens on geopolitical premium.</li><li>Anthropic admits two-year data-sharing breach; Jeffries demands AI pause.</li></ul>
+</div>
+<script>
+  document.getElementById('briefing-date').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+<div class="slide" id="slide-1">
+  <div class="slide-header">🌍 Geopolitics & Policy</div>
+  <h3>US and Israel Launch Sustained Iran Campaign; Trump Confirms "Kinetic" Doctrine</h3>
+<p>President Trump confirmed in interview he is pursuing military victory over Iran rather than negotiated settlement, stating "I'm more of a kinetic person." US and Israeli forces deployed their largest conventional destructive payload on an Iranian island and simultaneously struck targets across the country targeting Supreme Leader Mojtaba Khamenei and nuclear infrastructure. Iraqi militias tied to Tehran, Saudi airspace, and regional air corridors experienced retaliatory Iranian missile fire; Kuwait, Jordan, and other Gulf states intercepted inbound ordnance. Israeli PM Eisenkot told citizens to prepare for "challenging days" of prolonged campaign. [<em>Sources: nytimes.com, lemonde.fr, dw.com</em>]</p>
+<h3>Congressional Democrats Mobilize Oversight; UAE Travel Advisory Raised to Level 4</h3>
+<p>Senate Democratic majority, now incoming majority, pledged to "use every constitutional tool" to constrain Trump's military authority; Chair of Senate Armed Services Committee criticized the strikes. House Democrats threatened funding withholding. State Department elevated UAE travel advisory to "do not travel" (Level 4). [<em>Sources: nytimes.com</em>]</p>
+<h3>Ukraine's Largest Counteroffensive Reverses Momentum; Operation Whale Shows Battlefield Shift</h3>
+<p>Ukraine launched Operation Whale, its largest counteroffensive of 2026, demonstrating momentum is no longer moving Russia's way on the battlefield after months of territorial losses. [<em>Source: nytimes.com</em>]</p>
+<h3>France's Budget Avoids Collapse But Credibility Damaged; Solvay Continues PFAS Pollution Despite 2025 Closure</h3>
+<p>Prime Minister Sébastien Lecornu navigated 2027 budget through Parliament via compromise, but reliance on partial reversibility undermined market confidence. Simultaneously, Solvay chemical complex in Salindres (Gard department), shuttered in 2025, continues illegal PFAS discharge into waters; the firm resists state-mandated remediation on cost grounds while state prosecutors investigate. [<em>Sources: lemonde.fr</em>]</p>
+<hr />
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-header">💼 Business & Finance</div>
+  <h3>Oil Flows Resume Through Strait of Hormuz; Regional Trade Redrawn</h3>
+<p>While crude exports initially halted following renewed strikes, energy shipments have resumed through Hormuz, though trade patterns have shifted structurally. Analysts expect Asian equities to face selloff Monday with intensity tied to crude market response; dollar likely to strengthen as safe-haven flows resume. [<em>Sources: nytimes.com, bloomberg.com</em>]</p>
+<h3>Indian Carriers Reroute International Flights; Airspace Restrictions Ripple Across Logistics</h3>
+<p>IndiGo and Air India suspended or redirected international services Saturday following Iranian airspace closures amid conflict escalation, signaling cascading friction on global air cargo and passenger flows. [<em>Source: bloomberg.com</em>]</p>
+<h3>Movie Ticket Sales Surge 20% to $10.6B in 2026; Premium Formats Drive Recovery</h3>
+<p>North American theatrical box office climbed 20% year-over-year to $10.6 billion in 2026, boosted by superhero sequels, breakout originals, and premium screening uptake. Industry observers caution momentum may not sustain into 2027. [<em>Source: nytimes.com</em>]</p>
+<h3>D.E. Shaw Multistrategy Hedge Funds Return Up to 35.5% in 2026</h3>
+<p>Elite hedge fund manager D.E. Shaw achieved top-decile performance (35.5% gain in flagship multistrategy fund) while peers faced bond market volatility and AI enthusiasm correction, reinforcing quant advantage in uncertain macro environments. [<em>Source: bloomberg.com</em>]</p>
+<hr />
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-header">🚀 Tech / Deeptech / VC</div>
+  <h3>Anthropic Data Breach: Two-Year Unintended Transfer of Chat and Location Data to Sift</h3>
+<p>Anthropic disclosed it "unintentionally" forwarded Claude chat titles and location metadata to third-party fraud prevention vendor Sift for over two years without user knowledge. The firm acknowledged "Sift doesn't need all this data, and we shouldn't have sent it." Combined with Plaud's simultaneous AI voice recorder breach (hackers accessed complete recordings, transcriptions, and AI summaries), the disclosures expose operational-maturity gap in rapid-deployment AI vendors. [<em>Sources: bloomberg.com, theverge.com</em>]</p>
+<h3>Jeffries Demands Advanced AI Model Pause; Congress Signals Regulatory Weaponization</h3>
+<p>Incoming House Speaker Hakeem Jeffries told Financial Times that AI companies should pause advanced model development, prioritizing "safety of the American people and humanity." Statement signals Democratic caucus will leverage vendor compliance failures (Anthropic, Plaud) to justify aggressive guardrails on frontier model training. [<em>Sources: ft.com, bloomberg.com</em>]</p>
+<h3>CES 2027 Convenes Next Week; SPACs Return as Robotics Financing Vehicle</h3>
+<p>Consumer Electronics Show opens in Las Vegas with robotics startups prominently lined up for SPAC mergers—reversal of 2023–25 SPAC collapse. Merger-via-blank-check reemergence suggests appetite for pre-revenue deeptech exits in capital-intensive hardware categories. [<em>Source: techcrunch.com</em>]</p>
+<h3>Google Raises Pixel 11 Pricing Up to $350; Flagship Smartphone Inflation Continues</h3>
+<p>Google increased Pixel 11 Pro base model from $1,099 to $1,199 (512GB variant: $1,019→$1,099), extending premium handset price creep despite AI feature parity across competitors. [<em>Source: theverge.com</em>]</p>
+<hr />
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-header">🔍 Signal of the Day</div>
+  <p><strong>Operational Immaturity in AI Vendors Now a Regulatory Pressure Point</strong></p>
+<p>Anthropic's two-year "unintentional" data-sharing incident and Plaud's simultaneous breach reveal a structural problem: rapid-deployment cultures in AI startups have outpaced security and data governance. Anthropic's casual tone ("shouldn't have sent it") mirrors early-stage engineering teams unaccustomed to regulated environments. Plaud's exposure of encrypted recordings with AI summaries shows voice-AI vendors have not internalized that intimacy of data (voice) requires institutional rigor comparable to healthcare or financial services.</p>
+<p>The broader pattern: as AI models enter production serving millions of users, vendor infrastructure is still 2015-era startup-grade. Governance, consent logging, third-party audit, and incident disclosure lag the complexity of data pipelines. This mismatch becomes policy ammunition. Speaker Jeffries's AI pause call is not abstract concern—it's tactical weaponization of these lapses by an incoming Democratic majority that will use vendor failures to justify statutory restrictions on model scale and training data retention.</p>
+<p><strong>For an entrepreneur:</strong> If you're building a deeptech AI product handling sensitive data (voice, location, chat), institutional-grade security and audit infrastructure is no longer optional—it is your go-to-market moat. Vendors that achieve SOC 2 Type II, implement privacy-by-design data minimization, and disclose incidents transparently will capture regulatory arbitrage as Congress tightens standards. The firms that treat security as afterthought will face forced compliance retrofits, killing margins.</p>
+<hr />
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-header">📚 Deep Dives</div>
+  <ul>
+<li>
+<p><strong>"How AI regulation is reshaping vendor infrastructure"</strong> — FT analysis (Jan 02) on why Jeffries's pause call targets deployment velocity, not research. Directly relevant to your PAEEM holdings (policy-exposed AI indices).</p>
+</li>
+<li>
+<p><strong>"The Iran strikes' energy market topology"</strong> — Bloomberg live tracker quantifying Strait of Hormuz flows resumption and crude curve reaction. Essential for volatility hedging in your SP500 ETF positions.</p>
+</li>
+</ul>
+<hr />
+<p><em>Sources: Reuters, NYT, Bloomberg, FT, DW, BBC, The Verge, TechCrunch — live feeds, 24 hours ending Saturday, 02 January 2027</em></p>
+</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>&#8592;</button>
+  <div class="nav-center" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+const slider  = document.getElementById('slider');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const dotsEl  = document.getElementById('dots');
+const progEl  = document.getElementById('prog');
+const titleEl = document.getElementById('bar-title');
+const slides  = Array.from(document.querySelectorAll('.slide'));
+const titles  = ["⚡ TL;DR", "🌍 Geopolitics & Policy", "💼 Business & Finance", "🚀 Tech / Deeptech / VC", "🔍 Signal of the Day", "📚 Deep Dives"];
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slider.style.transform = `translateX(-${cur * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+  titleEl.textContent = titles[cur] || 'Daily Briefing';
+  slides[cur].scrollTop = 0;
+}
+
+prevBtn.onclick = () => goTo(cur - 1);
+nextBtn.onclick = () => goTo(cur + 1);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')  goTo(cur - 1);
+});
+
+// Swipe — only trigger on predominantly horizontal gestures
+let tx = 0, ty = 0;
+slider.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, {passive:true});
+slider.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // Require: horizontal displacement > 50px AND more horizontal than vertical
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goTo(dx < 0 ? cur + 1 : cur - 1);
+  }
+}, {passive:true});
+
+// Theme
+const themeBtn = document.getElementById('theme');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+themeBtn.onclick = () => {
+  const c = document.documentElement.getAttribute('data-theme') || 'light';
+  const n = c === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  localStorage.setItem('theme', n);
+};
+
+goTo(0);
+</script>
+</body>
+</html>
